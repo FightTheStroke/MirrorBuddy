@@ -70,7 +70,7 @@ export const CSRF_EXCEPTIONS: Record<string, CsrfException> = {
     method: 'POST',
     authority:
       'Password verification authorizes session issuance; presented cookie is used only for rotation.',
-    sha256: 'c2c9dd35439a3b5f13a10a7a30541e1abbdc278aa050802b78ce87d965c3c499',
+    sha256: '9239b5baac2d109607b1dc1c88b55a70eb1a9f15812a23de6555c2a46f008191',
   },
   '/api/auth/forgot-password': {
     method: 'POST',
