@@ -2,13 +2,13 @@
 # Keeps the staging Supabase database awake and says so when it is not.
 #
 # The staging project is on the Supabase free tier, which pauses a project after
-# seven days without activity. On 2026-11-19 a release could not go live because
-# twelve days had passed since the previous one: the staging build could not
-# reach its database. One small query a few times a week counts as activity.
+# low database activity over seven days. Successful twice-weekly probes did not
+# prevent another pause. Read application metadata a few times daily instead:
+# https://supabase.com/docs/guides/platform/free-project-pausing
 #
 # Reads the Preview DATABASE_URL from Vercel (the same value the staging deploy
-# uses), never prints it, runs `select 1`, and exits 1 when the database does
-# not answer so the workflow can open an issue.
+# uses), never prints it, reads migration metadata, and exits 1 when the read
+# fails so the workflow can open an issue. No application data is changed.
 #
 # Env: VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_ORG_ID (team id).
 set -euo pipefail
@@ -43,12 +43,13 @@ url="${url//\?pgbouncer=true&/?}"
 url="${url//\?pgbouncer=true/}"
 
 for attempt in 1 2 3; do
-  if PGCONNECT_TIMEOUT=15 PGGSSENCMODE=disable psql "$url" -tAc "select 1" >/dev/null 2>&1; then
+  if PGCONNECT_TIMEOUT=15 PGGSSENCMODE=disable psql "$url" -X -v ON_ERROR_STOP=1 \
+    -tAc 'SELECT id FROM "_prisma_migrations" LIMIT 1' >/dev/null 2>&1; then
     echo "Staging database answered (attempt $attempt)"
     exit 0
   fi
   sleep 20
 done
 
-echo "::error::Staging database did not answer after 3 attempts — it is probably paused"
+echo "::error::Staging database read failed after 3 attempts — check project status and connection settings in Vercel/Supabase"
 exit 1

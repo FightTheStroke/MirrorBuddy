@@ -1,14 +1,13 @@
 name: Staging Database Keep-Alive
 
-# The staging Supabase project is on the free tier and pauses after seven days
-# without activity. A paused staging database blocks every release: the staging
-# build cannot reach it, so nothing is promoted to production (2026-11-19).
-# Twice a week keeps it inside the seven-day window with a margin.
+# Free Supabase projects can pause for low activity over seven days, even with
+# successful twice-weekly probes. A few daily database reads reduce that risk;
+# only a paid plan guarantees no automatic pausing. Keep failures visible.
 
 on:
   schedule:
-    # Monday and Thursday, 06:17 UTC
-    - cron: '17 6 * * 1,4'
+    # Three daily reads, 06:17 / 14:17 / 22:17 UTC.
+    - cron: '17 6,14,22 * * *'
   workflow_dispatch:
 
 permissions:
@@ -49,12 +48,12 @@ jobs:
           The staging Supabase database did not answer the keep-alive query
           (run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
 
-          Most likely Supabase paused it for inactivity (free tier). While it is paused,
-          the staging deploy fails and no release reaches production.
+          Check the database project status and connection settings. Free-tier Supabase
+          projects can pause for low activity, which blocks staging and new releases.
 
-          Fix: in the Supabase dashboard open the project linked to the Vercel Preview
-          `DATABASE_URL` (on 2026-11-19: `supabase-claret-horizon`) and press
-          **Restore project**. Then re-run this workflow to confirm.
+          In Vercel **Storage**, select the project linked to the Preview `DATABASE_URL`
+          and click **Open in Supabase**. If it is paused, click **Resume project**.
+          Then re-run this workflow to confirm the database answers.
           BODY
           )"
           exit 1
