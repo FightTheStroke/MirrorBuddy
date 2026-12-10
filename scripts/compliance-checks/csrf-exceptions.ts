@@ -64,7 +64,7 @@ export const CSRF_EXCEPTIONS: Record<string, CsrfException> = {
     method: 'POST',
     authority:
       'Single-use password reset token authorizes the change, not an existing session cookie.',
-    sha256: 'e10c9eb52b2e87282b7c3ff2183756dcd51739b3fc752220bc57cf1c48ca0663',
+    sha256: 'c35a390ea2bb7858b58f1d40b1da409ea1508b493c343c189bb619118ff1fd53',
   },
   '/api/webhooks/resend': {
     method: 'POST',

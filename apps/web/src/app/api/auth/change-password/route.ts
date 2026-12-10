@@ -15,7 +15,8 @@ import {
   setSessionCookies,
 } from '@/lib/auth/server';
 import { RATE_LIMITS } from '@/lib/rate-limit';
-import { pipe, withSentry, withCSRF, withRateLimit, withAuth, withJsonBody } from '@/lib/api/middlewares';
+import { pipe, withSentry, withCSRF, withRateLimit, withAuth } from '@/lib/api/middlewares';
+import { withJsonBody } from '@/lib/api/middlewares/with-json-body';
 import { safeReadJson } from '@/lib/api/safe-json';
 
 export const revalidate = 0;
