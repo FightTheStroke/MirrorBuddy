@@ -70,7 +70,7 @@ export const CSRF_EXCEPTIONS: Record<string, CsrfException> = {
     method: 'POST',
     authority:
       'Password verification authorizes session issuance; presented cookie is used only for rotation.',
-    sha256: '9239b5baac2d109607b1dc1c88b55a70eb1a9f15812a23de6555c2a46f008191',
+    sha256: '06ffca65c41e332c0f6b07f1b6f20a020bc8727db3b3e8a9a440322046f468a2',
   },
   '/api/auth/forgot-password': {
     method: 'POST',
@@ -82,7 +82,7 @@ export const CSRF_EXCEPTIONS: Record<string, CsrfException> = {
     method: 'POST',
     authority:
       'Single-use password reset token authorizes the change, not an existing session cookie.',
-    sha256: '5147270e8c962714786c884fb412e73bd3e61c39250ec4e7f2edebd270f5784e',
+    sha256: '3d395c2b5530e18a5276f37a4cd92b10a11097be5e0f98687b450ff656b553f8',
   },
   '/api/webhooks/resend': {
     method: 'POST',
