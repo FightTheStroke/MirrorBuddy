@@ -2031,12 +2031,41 @@ jobs:
           path: bundle-report/
           retention-days: 30
 
+      # lighthouserc.js serves the downloaded standalone build with `npm run start`.
+      # The app validates its environment at start-up, so give it the same
+      # non-secret test values the E2E jobs use; the static SEO pages need no data.
       - name: Run Lighthouse CI
         run: |
           npm install -g @lhci/cli@0.14.x
           lhci autorun || echo "Lighthouse completed with warnings"
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          NODE_ENV: production
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          SESSION_SECRET: e2e-test-session-secret-32-characters-min
+          PII_ENCRYPTION_KEY: e2e-test-pii-encryption-key-at-least-32-chars
+          OLLAMA_URL: http://localhost:11434
+          NEXT_PUBLIC_SITE_URL: https://www.mirrorbuddy.org
+
+      - name: Lighthouse assertion summary
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const file = '.lighthouseci/assertion-results.json';
+          if (!fs.existsSync(file)) {
+            console.log('::warning::Lighthouse produced no assertion results (the app or lhci did not run)');
+            process.exit(0);
+          }
+          const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const lines = rows.map(
+            (r) => `${r.level} ${r.auditId} ${r.url} actual=${r.actual} expected=${r.operator}${r.expected}`,
+          );
+          const out = lines.length ? lines.join('\n') : 'All Lighthouse assertions passed';
+          console.log(out);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Lighthouse assertions\n```\n' + out + '\n```\n');
+          NODE
 
       - name: Upload Lighthouse report
         if: always()

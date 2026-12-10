@@ -1,7 +1,7 @@
 /**
  * Lighthouse CI Configuration (SEO Focus)
  *
- * Run with: E2E_TESTS=1 TEST_DATABASE_URL="postgresql://testuser:testpass@localhost:5432/test" npx --yes @lhci/cli@0.14.x autorun
+ * Run with (after a build): DATABASE_URL=... SESSION_SECRET=... npx --yes @lhci/cli@0.14.x autorun
  * (same CLI version the CI performance job installs; it is not a project dependency)
  */
 
@@ -26,8 +26,9 @@ module.exports = {
         'http://localhost:3000/fr/terms',
       ],
       numberOfRuns: 1,
-      startServerCommand: 'npm run dev',
-      startServerReadyPattern: 'compiled client and server successfully',
+      // CI serves the downloaded standalone build; locally run `pnpm build` first.
+      startServerCommand: 'npm run start',
+      startServerReadyPattern: 'Ready in',
       startServerReadyTimeout: 60000,
     },
     assert: {
