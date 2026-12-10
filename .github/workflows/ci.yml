@@ -1954,6 +1954,23 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build]
     if: github.event_name != 'pull_request'
+
+    # Same literal test database as the browser-test jobs; holds only fixtures.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mirrorbuddy_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v7
       - name: Setup pnpm
@@ -1975,7 +1992,14 @@ jobs:
         if: steps.npm-cache.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile
 
-      - run: npx prisma generate
+      - name: Setup database
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       # Download pre-built .next from build job
       - name: Download build artifacts
@@ -1983,6 +2007,14 @@ jobs:
         with:
           name: build-output
           path: apps/web/.next
+
+      # Same regeneration as the browser-test jobs: the artifact bakes paths
+      # that resolve to the root node_modules/.prisma/client at runtime.
+      - name: Regenerate Prisma client post-download
+        run: pnpm exec prisma generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Check bundle sizes
         run: |
@@ -2032,19 +2064,24 @@ jobs:
           retention-days: 30
 
       # lighthouserc.js serves the downloaded standalone build with `npm run start`.
-      # The app validates its environment at start-up, so give it the same
-      # non-secret test values the E2E jobs use; the static SEO pages need no data.
+      # Environment mirrors the browser-test jobs (playwright.config.ts webServer.env):
+      # E2E_TESTS=1 selects the test-time environment schema, so the production-only
+      # secrets (admin credentials, encryption keys) are not required. No secrets here.
       - name: Run Lighthouse CI
         run: |
           npm install -g @lhci/cli@0.14.x
           lhci autorun || echo "Lighthouse completed with warnings"
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          E2E_TESTS: '1'
           NODE_ENV: production
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
           SESSION_SECRET: e2e-test-session-secret-32-characters-min
           PII_ENCRYPTION_KEY: e2e-test-pii-encryption-key-at-least-32-chars
+          CRON_SECRET: e2e-test-cron-secret
+          NEXT_PUBLIC_OLLAMA_ENABLED: 'true'
           OLLAMA_URL: http://localhost:11434
           NEXT_PUBLIC_SITE_URL: https://www.mirrorbuddy.org
 
