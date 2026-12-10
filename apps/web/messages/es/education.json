@@ -1166,7 +1166,6 @@
       "title": "¡Hora de un descanso!",
       "message": "Has estado trabajando un buen rato. Tómate un breve descanso antes de continuar el quiz.",
       "resumeButton": "Reanudar el quiz"
-    },
-    "flashcardKeyboardHint": "Teclado: 1 (Otra vez) • 2 (Difícil) • 3 (Bien) • 4 (Fácil) • Espacio (Mostrar)"
+    }
   }
 }

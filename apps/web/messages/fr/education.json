@@ -1166,7 +1166,6 @@
       "title": "C'est l'heure de la pause !",
       "message": "Tu travailles depuis un moment. Fais une courte pause avant de continuer le quiz.",
       "resumeButton": "Reprendre le quiz"
-    },
-    "flashcardKeyboardHint": "Clavier : 1 (À revoir) • 2 (Difficile) • 3 (Bien) • 4 (Facile) • Espace (Afficher)"
+    }
   }
 }

@@ -1166,7 +1166,6 @@
       "title": "Break time!",
       "message": "You've been working for a while. Take a short break before continuing the quiz.",
       "resumeButton": "Resume quiz"
-    },
-    "flashcardKeyboardHint": "Keyboard: 1 (Again) • 2 (Hard) • 3 (Good) • 4 (Easy) • Space (Show)"
+    }
   }
 }

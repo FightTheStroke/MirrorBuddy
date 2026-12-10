@@ -17,7 +17,6 @@ export * from './progress';
 export * from './select';
 export * from './skeleton';
 export * from './slider';
-export * from './spinner';
 export * from './staging-banner';
 export * from './status-badge';
 export * from './table';
