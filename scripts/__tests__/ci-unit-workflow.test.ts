@@ -61,7 +61,7 @@ describe('native two-shard unit workflow', () => {
     expect(aggregate).toContain('retention-days: 30');
     for (const section of [aggregate, job('unit-tests-shard')]) {
       expect(section).toContain('runs-on: ubuntu-latest');
-      expect(section).toContain('actions/checkout@v4');
+      expect(section).toContain('actions/checkout@v7');
       expect(section).not.toContain('working-directory:');
     }
   });

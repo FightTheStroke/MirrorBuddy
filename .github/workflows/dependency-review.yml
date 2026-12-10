@@ -13,12 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Dependency Review
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
-          fail-on-severity: high
+          fail-on-severity: low
           comment-summary-in-pr: always
           # Allowlist of licenses compatible with Apache-2.0 (MirrorBuddy license)
           # Using allow-licenses instead of deprecated deny-licenses (removed in v5)

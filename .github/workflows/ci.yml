@@ -57,8 +57,8 @@ jobs:
       e2e: ${{ steps.filter.outputs.e2e }}
       robot: ${{ steps.filter.outputs.robot }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -194,19 +194,19 @@ jobs:
     name: Build & Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -218,8 +218,9 @@ jobs:
 
       - run: npx prisma generate
 
-      - name: Cache Next.js build
-        uses: actions/cache@v4
+      - name: Restore Next.js build cache
+        id: next-cache
+        uses: actions/cache/restore@v6
         with:
           path: apps/web/.next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
@@ -264,7 +265,7 @@ jobs:
           ls -la apps/web/.next/standalone/apps/web/public/ | head -5 || echo "public copy failed!"
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-output
           path: |
@@ -274,17 +275,26 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
+      # A Turbo remote-cache replay leaves no apps/web/.next/cache, so saving
+      # unconditionally emits a "Path Validation Error" warning.
+      - name: Save Next.js build cache
+        if: steps.next-cache.outputs.cache-hit != 'true' && hashFiles('apps/web/.next/cache/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: apps/web/.next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
+
   # Lane 2a: Secret Scanning with TruffleHog (F-09: Entropy-based detection)
   secret-scanning:
     name: Secret Scanning
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Full history for accurate scanning
 
       - name: TruffleHog OSS
-        uses: trufflesecurity/trufflehog@main
+        uses: trufflesecurity/trufflehog@v3.100.1
         with:
           path: ./
           base: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -302,14 +312,14 @@ jobs:
       needs.detect-changes.outputs.src == 'true' ||
       needs.detect-changes.outputs.config == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install dependencies
@@ -332,18 +342,18 @@ jobs:
       needs.detect-changes.outputs.src == 'true' ||
       needs.detect-changes.outputs.config == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Full history so the guard can diff against the PR base branch and detect
           # edits to files already on the baseline.
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install dependencies
@@ -361,18 +371,18 @@ jobs:
     name: SBOM & Env Safety
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -388,7 +398,7 @@ jobs:
         run: npx @cyclonedx/cdxgen@^11 --type npm --output sbom.json
 
       - name: Upload SBOM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: sbom.json
@@ -408,17 +418,17 @@ jobs:
     name: LLM Safety Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -455,19 +465,19 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y ripgrep
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -492,7 +502,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://www.mirrorbuddy.org
 
       - name: Upload native unit blob
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-blob-${{ matrix.shard }}
           path: .vitest-reports/shard-${{ matrix.shard }}.json
@@ -513,17 +523,17 @@ jobs:
           echo "::error::Both unit shards must succeed before coverage can be accepted."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -536,7 +546,7 @@ jobs:
       - run: npx prisma generate
 
       - name: Download both native unit blobs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: unit-blob-*
           path: .vitest-reports
@@ -578,7 +588,7 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: apps/web/coverage/
@@ -589,7 +599,7 @@ jobs:
     name: Documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check required docs
         run: |
           for f in README.md CONTRIBUTING.md CHANGELOG.md LICENSE .env.example; do
@@ -608,8 +618,8 @@ jobs:
       github.event_name != 'pull_request' ||
       needs.detect-changes.outputs.robot == 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -631,7 +641,7 @@ jobs:
       github.event_name != 'pull_request' ||
       needs.detect-changes.outputs.prisma == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check migration naming convention
         run: |
@@ -664,7 +674,7 @@ jobs:
     name: Code Quality
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check for forbidden TODOs in critical areas
         run: |
@@ -687,15 +697,15 @@ jobs:
           echo "Clean - no console.log"
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -737,7 +747,7 @@ jobs:
     needs: [detect-changes]
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -753,7 +763,7 @@ jobs:
         run: bash scripts/ci/check-dead-exports.sh apps/web/src/lib
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -769,13 +779,13 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     steps:
       # Never run candidate code with hosting credentials on a pull request.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install dependencies without lifecycle scripts
@@ -802,20 +812,20 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -986,17 +996,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1017,7 +1027,7 @@ jobs:
 
       # Download pre-built .next from build job
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
@@ -1033,7 +1043,7 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1073,7 +1083,7 @@ jobs:
 
       - name: Upload smoke test report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: smoke-test-report
           path: |
@@ -1115,17 +1125,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1146,7 +1156,7 @@ jobs:
 
       # Download pre-built .next from build job
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
@@ -1162,7 +1172,7 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1210,7 +1220,7 @@ jobs:
           OLLAMA_URL: http://localhost:11434
 
       - name: Upload Playwright report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: accessibility-test-report-${{ matrix.shard }}
@@ -1251,17 +1261,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1282,7 +1292,7 @@ jobs:
 
       # Download pre-built .next from build job
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
@@ -1298,7 +1308,7 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1338,7 +1348,7 @@ jobs:
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mobile-smoke-report
           path: |
@@ -1362,25 +1372,25 @@ jobs:
        (github.event_name == 'push' && github.ref == 'refs/heads/main')) &&
       (needs.detect-changes.outputs.mobile == 'true' || needs.detect-changes.outputs.src == 'true')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1460,17 +1470,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1491,7 +1501,7 @@ jobs:
 
       # Download pre-built .next from build job
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
@@ -1507,7 +1517,7 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1547,7 +1557,7 @@ jobs:
 
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mobile-e2e-report
           path: test-results/
@@ -1601,17 +1611,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1632,7 +1642,7 @@ jobs:
 
       # Download pre-built .next from build job
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
@@ -1648,7 +1658,7 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1689,7 +1699,7 @@ jobs:
 
       - name: Upload test screenshots on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-test-failures
           path: |
@@ -1726,17 +1736,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1756,13 +1766,13 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1797,7 +1807,7 @@ jobs:
 
       - name: Upload security test report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: security-e2e-report
           path: |
@@ -1834,17 +1844,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1864,13 +1874,13 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -1905,7 +1915,7 @@ jobs:
 
       - name: Upload compliance test report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: compliance-e2e-report
           path: |
@@ -1923,13 +1933,13 @@ jobs:
     needs: [detect-changes]
     if: github.event_name != 'pull_request' || needs.detect-changes.outputs.config == 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: false
@@ -1944,18 +1954,35 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build]
     if: github.event_name != 'pull_request'
+
+    # Same literal test database as the browser-test jobs; holds only fixtures.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mirrorbuddy_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Cache node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: npm-cache
         with:
           path: node_modules
@@ -1965,14 +1992,29 @@ jobs:
         if: steps.npm-cache.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile
 
-      - run: npx prisma generate
+      - name: Setup database
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       # Download pre-built .next from build job
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-output
           path: apps/web/.next
+
+      # Same regeneration as the browser-test jobs: the artifact bakes paths
+      # that resolve to the root node_modules/.prisma/client at runtime.
+      - name: Regenerate Prisma client post-download
+        run: pnpm exec prisma generate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
 
       - name: Check bundle sizes
         run: |
@@ -2015,22 +2057,56 @@ jobs:
           du -sh apps/web/.next/static/chunks >> bundle-report/report.md
 
       - name: Upload bundle report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bundle-report
           path: bundle-report/
           retention-days: 30
 
+      # lighthouserc.js serves the downloaded standalone build with `npm run start`.
+      # Environment mirrors the browser-test jobs (playwright.config.ts webServer.env):
+      # E2E_TESTS=1 selects the test-time environment schema, so the production-only
+      # secrets (admin credentials, encryption keys) are not required. No secrets here.
       - name: Run Lighthouse CI
         run: |
           npm install -g @lhci/cli@0.14.x
           lhci autorun || echo "Lighthouse completed with warnings"
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          E2E_TESTS: '1'
+          NODE_ENV: production
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+          SESSION_SECRET: e2e-test-session-secret-32-characters-min
+          PII_ENCRYPTION_KEY: e2e-test-pii-encryption-key-at-least-32-chars
+          CRON_SECRET: e2e-test-cron-secret
+          NEXT_PUBLIC_OLLAMA_ENABLED: 'true'
+          OLLAMA_URL: http://localhost:11434
+          NEXT_PUBLIC_SITE_URL: https://www.mirrorbuddy.org
+
+      - name: Lighthouse assertion summary
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const file = '.lighthouseci/assertion-results.json';
+          if (!fs.existsSync(file)) {
+            console.log('::warning::Lighthouse produced no assertion results (the app or lhci did not run)');
+            process.exit(0);
+          }
+          const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const lines = rows.map(
+            (r) => `${r.level} ${r.auditId} ${r.url} actual=${r.actual} expected=${r.operator}${r.expected}`,
+          );
+          const out = lines.length ? lines.join('\n') : 'All Lighthouse assertions passed';
+          console.log(out);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Lighthouse assertions\n```\n' + out + '\n```\n');
+          NODE
 
       - name: Upload Lighthouse report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-report
           path: .lighthouseci/
@@ -2307,15 +2383,15 @@ jobs:
       needs.deployment-gate.result == 'success'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -2412,7 +2488,7 @@ jobs:
           fi
 
       - name: Post Staging URL Summary
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const url = process.env.DEPLOYMENT_URL;
@@ -2436,7 +2512,7 @@ jobs:
 
       - name: Update GitHub Deployment Status
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { data: deployment } = await github.rest.repos.createDeployment({
@@ -2459,7 +2535,7 @@ jobs:
 
       - name: Create Promotion Reminder Issue
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const label = 'staging-pending-promotion';
@@ -2541,12 +2617,12 @@ jobs:
       VERCEL_ORG_ID: ${{ needs.deploy-to-staging.outputs.org_id }}
     steps:
       - name: Checkout expected production source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
@@ -2578,7 +2654,7 @@ jobs:
 
       - name: Update GitHub Production deployment status
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { data: deployment } = await github.rest.repos.createDeployment({
@@ -2601,7 +2677,7 @@ jobs:
 
       - name: Close staging reminder issue
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const label = 'staging-pending-promotion';
@@ -2615,7 +2691,7 @@ jobs:
 
       - name: Post summary
         if: always()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const ok = '${{ job.status }}' === 'success';
@@ -2659,16 +2735,16 @@ jobs:
       github.ref == 'refs/heads/main' &&
       needs.auto-promote-production.result == 'success'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         timeout-minutes: 3
 
       - name: Setup pnpm
         timeout-minutes: 2
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         timeout-minutes: 2
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -2854,7 +2930,7 @@ jobs:
         id: upload
         timeout-minutes: 2
         if: always() && steps.revoke.outcome == 'success' && steps.student_revoke.outcome == 'success' && steps.smoke.outcome == 'failure' && steps.diagnostic.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: post-deploy-smoke-report
           path: ${{ runner.temp }}/readonly-smoke-outcome-${{ github.run_id }}-${{ github.run_attempt }}.json
@@ -2887,7 +2963,7 @@ jobs:
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Publish this release to the app store
         if: env.HF_TOKEN != ''
@@ -2920,9 +2996,9 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Collect CI execution summary
@@ -2932,7 +3008,7 @@ jobs:
         run: node scripts/collect-ci-evidence.mjs
 
       - name: Upload evidence pack
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-evidence-pack-${{ github.ref_name }}
           path: ${{ steps.evidence.outputs.report_path }}
@@ -2977,15 +3053,15 @@ jobs:
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Require integration comparison base
         run: git rev-parse --verify origin/main
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.33.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install verification dependencies
@@ -3038,7 +3114,7 @@ jobs:
       - name: Verify project health
         run: ./scripts/health-check.sh
       - name: Preserve public-safe release summary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: native-release-summary-${{ github.sha }}
           path: ${{ runner.temp }}/attachment-release-evidence/evidence-pack-*.md

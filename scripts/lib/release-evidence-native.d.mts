@@ -7,6 +7,8 @@ export interface UnitSummary {
 }
 export interface BrowserSummary extends UnitSummary {
   flaky: number;
+  /** `file:line › title [project]` of each test that passed only on retry. */
+  flakyTests: string[];
 }
 export interface CoverageResult {
   files: number;
