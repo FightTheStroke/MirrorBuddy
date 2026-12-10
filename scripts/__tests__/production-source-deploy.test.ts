@@ -273,7 +273,7 @@ describe('production source-build promotion boundary', () => {
   it('wires checked-out expected source and project metadata after the unchanged staging gate', () => {
     const workflow = readFileSync(resolve(root, '.github/workflows/ci.yml'), 'utf8');
     const job = workflow.split('\n  auto-promote-production:')[1].split('\n  # ROBOT APP STORE')[0];
-    expect(job).toContain('uses: actions/checkout@v4');
+    expect(job).toContain('uses: actions/checkout@v7');
     expect(job).toContain('ref: ${{ github.sha }}');
     expect(job).toContain('needs.deploy-to-staging.outputs.project_id');
     expect(job).toContain('needs.deploy-to-staging.outputs.org_id');

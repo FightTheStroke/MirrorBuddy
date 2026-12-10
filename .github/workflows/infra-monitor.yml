@@ -28,7 +28,7 @@ jobs:
     name: Azure Key Drift (GitHub secrets)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check every reachable store holds a live key
         env:
@@ -42,7 +42,7 @@ jobs:
     name: Azure OpenAI Models
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check for new models
         id: check
@@ -130,7 +130,7 @@ jobs:
     name: Claude EU Availability
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check Claude EU endpoints
         id: check
@@ -304,7 +304,7 @@ jobs:
     name: Critical Dependency Updates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check for major/minor updates
         id: check
@@ -388,7 +388,7 @@ jobs:
     name: Usage & Cost Alerts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Collect usage data
         id: usage
