@@ -27,6 +27,16 @@ const namespace = {
 };
 
 describe('plot expression dependency security', () => {
+  it('keeps the lockfile on the npm registry with sha512 integrity', () => {
+    const lockfile = readFileSync(join(__dirname, '../../pnpm-lock.yaml'), 'utf8');
+    const tarballs = [...lockfile.matchAll(/tarball: ([^,}\s]+)/g)].map((match) => match[1]);
+    expect(tarballs).toEqual([
+      'https://api.github.com/repos/mauriciopoppe/math-codegen/tarball/f57134077105b9e6c10ad75fd21c8f9a7b6372ec',
+    ]);
+    expect(lockfile).toMatch(/integrity: sha512-[^,]+, tarball: https:\/\/api\.github\.com\//);
+    expect(lockfile).not.toMatch(/integrity: sha1-/);
+  });
+
   it('keeps array string literals as data rather than evaluating their contents', () => {
     const expression = new CodeGenerator().parse('["1 + 2"]').compile(namespace);
     expect(expression.eval({})).toEqual(['1 + 2']);
