@@ -26,6 +26,12 @@ describe('manual activation readiness', () => {
     await expect(activateSessionLifecycle()).rejects.toMatchObject({ statusCode: 409 });
     expect(mocks.write).not.toHaveBeenCalled();
   });
+  it('never references the encrypted plaintext email column in the raw query', async () => {
+    await getSessionActivationReadiness();
+    const sql = (mocks.query.mock.calls[0][0] as readonly string[]).join('?');
+    expect(sql).not.toMatch(/"email"/);
+    expect(sql).toContain('"emailHash"');
+  });
   it('writes database time only after readiness succeeds in the same transaction', async () => {
     const result = await activateSessionLifecycle();
     expect(result.activatedAt).toEqual(now);

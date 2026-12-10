@@ -21,7 +21,7 @@ async function inspectReadiness(tx: Prisma.TransactionClient) {
            u."passwordHash" IS NULL OR
            u."passwordHash" !~ '^\\$2[aby]\\$[0-9]{2}\\$[./A-Za-z0-9]{53}$' OR
            (COALESCE(length(trim(u."username")), 0) = 0
-             AND COALESCE(length(trim(u."email")), 0) = 0)
+             AND COALESCE(length(trim(u."emailHash")), 0) = 0)
          )
          AND NOT EXISTS (
            SELECT 1 FROM "AuthSession" s WHERE s."userId" = u."id"
