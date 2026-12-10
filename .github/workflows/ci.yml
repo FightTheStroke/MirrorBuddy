@@ -218,8 +218,9 @@ jobs:
 
       - run: npx prisma generate
 
-      - name: Cache Next.js build
-        uses: actions/cache@v6
+      - name: Restore Next.js build cache
+        id: next-cache
+        uses: actions/cache/restore@v6
         with:
           path: apps/web/.next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
@@ -273,6 +274,15 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 1
+
+      # A Turbo remote-cache replay leaves no apps/web/.next/cache, so saving
+      # unconditionally emits a "Path Validation Error" warning.
+      - name: Save Next.js build cache
+        if: steps.next-cache.outputs.cache-hit != 'true' && hashFiles('apps/web/.next/cache/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: apps/web/.next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
 
   # Lane 2a: Secret Scanning with TruffleHog (F-09: Entropy-based detection)
   secret-scanning:
