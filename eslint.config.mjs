@@ -38,10 +38,12 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.tsx"],
     rules: jsxA11y.flatConfigs.recommended.rules,
   },
-  // Scripts, e2e, tests, public - not production code or controlled paths
+  // Scripts, dev tools, e2e, tests, public - not production code or controlled paths
   {
     files: [
       "scripts/**/*.ts",
+      "tools/**/*.ts",
+      "tools/**/*.mjs",
       "e2e/**/*.ts",
       "**/*.spec.ts",
       "**/*.test.ts",
@@ -83,8 +85,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "apps/web/next-env.d.ts",
-    // Coverage reports
-    "coverage/**",
+    // Coverage reports, including the app's own (apps/web/coverage) written by
+    // the release gate; its generated JS carries unused eslint-disable lines.
+    "**/coverage/**",
     // Playwright reports (generated files)
     "**/playwright-report/**",
     "**/test-results/**",
@@ -116,6 +119,9 @@ const eslintConfig = defineConfig([
       ],
       // ADR 0076: Prevent logger.error('msg', { error }) - Error objects serialize to {}
       "local-rules/no-logger-error-context": "error",
+      // App Router only: there is no pages/ directory, so this Pages Router rule
+      // can only print "Pages directory cannot be found" on every run.
+      "@next/next/no-html-link-for-pages": "off",
     },
   },
   // ADR 0075: Block hardcoded cookie names - use constants from cookie-constants.ts
@@ -475,6 +481,8 @@ const eslintConfig = defineConfig([
             "security",
             "compliance",
           ],
+          // Client-only React provider, deliberately kept out of the client barrel.
+          allowedSubpaths: ["auth/identity-provider"],
         },
       ],
     },
@@ -506,6 +514,8 @@ const eslintConfig = defineConfig([
             "security",
             "compliance",
           ],
+          // Client-only React provider, deliberately kept out of the client barrel.
+          allowedSubpaths: ["auth/identity-provider"],
         },
       ],
     },
@@ -515,8 +525,8 @@ const eslintConfig = defineConfig([
   // FEATURE (ai, education, rag) → may import CORE only
   // CROSS (auth, tier, accessibility, compliance) → may import CORE and FEATURE
   // Auth is universal: any module may import from auth.
-  // NOTE: "warn" + --max-warnings 0 in lint-staged = blocking for new violations.
-  // CI lint runs without --max-warnings 0 so existing warnings don't block.
+  // NOTE: "warn" is blocking: lint-staged and `npm run lint` (CI) both run with
+  // --max-warnings 0 since the warning count reached zero (2026-12-10).
   // Kept as "warn" during baseline reduction; escalate to "error" when violations reach 0.
   // Scope: src/lib only (inter-module boundaries). src/app and src/components are consumers, not checked.
   {

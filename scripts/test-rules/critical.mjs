@@ -17,6 +17,7 @@ export function globToRegExp(glob) {
     } else if (char === '*') source += '[^/]*';
     else source += char.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
   }
+  // eslint-disable-next-line security/detect-non-literal-regexp -- Built only from this repository's .test-critical globs, with every regex metacharacter escaped above.
   return new RegExp(`^${source}$`);
 }
 

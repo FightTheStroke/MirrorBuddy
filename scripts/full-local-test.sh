@@ -127,7 +127,7 @@ fi
 
 # PHASE 7: LIGHTHOUSE PERFORMANCE
 echo -e "${BLUE}[7/10] Lighthouse performance audit...${NC}"
-if npx lhci autorun > "$TEMP_DIR/lighthouse.log" 2>&1; then
+if npx --yes @lhci/cli@0.14.x autorun > "$TEMP_DIR/lighthouse.log" 2>&1; then
   echo -e "${GREEN}✓ Lighthouse passed${NC}"
   RESULTS+=("✓ Lighthouse")
 else

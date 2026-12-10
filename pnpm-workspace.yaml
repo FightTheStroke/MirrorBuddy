@@ -1,3 +1,10 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# pnpm settings. They live here rather than in .npmrc because npm, which runs
+# every `npm run` and `npx`, warns about pnpm-only keys found in .npmrc.
+nodeLinker: hoisted
+shamefullyHoist: true
+autoInstallPeers: true
+strictPeerDependencies: false

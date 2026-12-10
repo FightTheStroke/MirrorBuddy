@@ -1,6 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { useVoiceSessionStore } from '@/lib/stores/voice-session-store';
 
+// The hook is called outside a React render, so useCallback just returns the function.
+vi.mock('react', async () => {
+  const actual = await vi.importActual('react');
+  return {
+    ...actual,
+    useCallback: (fn: unknown) => fn,
+  };
+});
+
 describe('voice-session-store switchCharacter', () => {
   it('should update currentMaestro and clear transcript/tools', () => {
     const store = useVoiceSessionStore.getState();
@@ -59,15 +68,6 @@ describe('voice-session-store switchCharacter', () => {
 describe('useSwitchCharacter hook', () => {
   it('should return false when no data channel is available', async () => {
     const { useSwitchCharacter } = await import('@/lib/hooks/voice-session/switch-character');
-
-    // Mock React.useCallback to just return the function
-    vi.mock('react', async () => {
-      const actual = await vi.importActual('react');
-      return {
-        ...actual,
-        useCallback: (fn: unknown) => fn,
-      };
-    });
 
     const deps = {
       webrtcDataChannelRef: { current: null },

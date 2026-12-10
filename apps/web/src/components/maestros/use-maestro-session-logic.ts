@@ -70,7 +70,6 @@ export function useMaestroSessionLogic({
 
   const sessionStartTimeRef = useRef<number | null>(null);
   if (sessionStartTimeRef.current === null) {
-    // eslint-disable-next-line react-hooks/purity -- Intentional lazy initialization
     sessionStartTimeRef.current = Date.now();
   }
   const questionCount = useRef(0);
