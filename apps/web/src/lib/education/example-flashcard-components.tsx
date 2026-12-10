@@ -147,8 +147,7 @@ export function FlashcardSession({
       )}
 
       <div className="mt-4 text-center text-sm text-gray-500">
-        {}
-        <p>Keyboard: 1 (Again) • 2 (Hard) • 3 (Good) • 4 (Easy) • Space (Show)</p>
+        <p>{t('flashcardKeyboardHint')}</p>
       </div>
     </div>
   );

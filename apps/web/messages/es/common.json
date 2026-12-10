@@ -316,6 +316,7 @@
       "wrong": "Respuesta incorrecta. Inténtalo otra vez o pide a un mayor.",
       "submit": "Continuar",
       "cancel": "Volver"
-    }
+    },
+    "retry": "Reintentar"
   }
 }

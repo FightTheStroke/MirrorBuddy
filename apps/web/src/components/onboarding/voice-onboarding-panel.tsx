@@ -58,7 +58,7 @@ export function VoiceOnboardingPanel({
   existingUserData: _existingUserData,
 }: VoiceOnboardingPanelProps) {
   const tOnboarding = useTranslations('welcome.onboarding');
-  const tVoice = useTranslations('settings.voice');
+  const tVoice = useTranslations('chat.voice');
   const { data, voiceTranscript, clearVoiceTranscript } = useOnboardingStore();
   const hasInitializedRef = useRef(false);
   const hasAttemptedConnectionRef = useRef(false);

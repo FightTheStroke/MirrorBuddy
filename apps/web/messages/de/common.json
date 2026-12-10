@@ -316,6 +316,7 @@
       "wrong": "Falsche Antwort. Versuch es nochmal oder frag einen Erwachsenen.",
       "submit": "Weiter",
       "cancel": "Zurück"
-    }
+    },
+    "retry": "Erneut versuchen"
   }
 }

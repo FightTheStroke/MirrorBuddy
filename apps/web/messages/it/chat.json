@@ -623,6 +623,12 @@
       "generic": "Mi dispiace, ho avuto un problema. Puoi riprovare?",
       "photoFailed": "Mi dispiace, non sono riuscito ad analizzare la foto. Puoi descrivermi cosa vedi?",
       "photoConnectionLost": "La connessione si è interrotta e la foto non è arrivata. Quando la connessione torna, scattala di nuovo."
+    },
+    "conversationMessagesLabel": "Messaggi della conversazione",
+    "callingOverlay": {
+      "statusLabel": "Stato della connessione vocale",
+      "establishing": "Connessione vocale in corso",
+      "pressEscape": "Premi Esc per annullare"
     }
   }
 }

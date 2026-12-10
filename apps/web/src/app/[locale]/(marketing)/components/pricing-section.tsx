@@ -52,8 +52,6 @@ export function PricingSection() {
                   {t(`tiers.${tier}.price`)}
                   {tier === 'pro' && (
                     <span className="text-base font-normal text-gray-500">
-                      {/* Period from pricing namespace - eslint misresolves parent */}
-                      {}
                       {t('tiers.pro.period')}
                     </span>
                   )}

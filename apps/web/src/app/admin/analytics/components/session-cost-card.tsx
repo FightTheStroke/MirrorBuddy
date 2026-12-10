@@ -72,13 +72,12 @@ export function SessionCostCard({ data }: { data: SessionMetricsData | null }) {
           </div>
         )}
         <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-          {}
           <p className="text-[10px] text-slate-400">
-            €{data?.cost.pricing.textPer1kTokens ?? t('metricTruth.unknown')}/1K tokens · €
-            {data?.cost.pricing.voicePerMin ?? t('metricTruth.unknown')}
-            {t('minVoice')}
+            {t('sessionCostPricingSummary', {
+              textPer1k: data?.cost.pricing.textPer1kTokens ?? t('metricTruth.unknown'),
+              voicePerMin: data?.cost.pricing.voicePerMin ?? t('metricTruth.unknown'),
+            })}
           </p>
-          {}
         </div>
       </CardContent>
     </Card>

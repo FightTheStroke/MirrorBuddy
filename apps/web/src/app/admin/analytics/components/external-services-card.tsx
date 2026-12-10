@@ -80,14 +80,13 @@ export function ExternalServicesCard({ data }: { data: ExternalServicesData | nu
             </div>
           ))}
         <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-          {}
           <p className="text-[10px] text-slate-400">
-            Azure {data?.quotas.azureOpenAI.chatTpm.toLocaleString()} TPM · Drive{' '}
-            {data?.quotas.googleDrive.queriesPerMin.toLocaleString()}/min · Brave{' '}
-            {data?.quotas.braveSearch.monthlyQueries.toLocaleString()}
-            {t('month')}
+            {t('externalServicesQuotaSummary', {
+              azureTpm: data?.quotas.azureOpenAI.chatTpm.toLocaleString() ?? '',
+              driveQpm: data?.quotas.googleDrive.queriesPerMin.toLocaleString() ?? '',
+              braveMonthly: data?.quotas.braveSearch.monthlyQueries.toLocaleString() ?? '',
+            })}
           </p>
-          {}
         </div>
       </CardContent>
     </Card>

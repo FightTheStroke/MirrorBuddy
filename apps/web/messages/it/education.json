@@ -1166,6 +1166,7 @@
     "achievementDate": "Data traguardo: {date}",
     "azioniPerElementi": "Azioni per {count} elementi selezionati",
     "fingerPlacement": "Posizionamento dito per tasto {key}",
-    "keyAriaLabel": "Tasto {key}"
+    "keyAriaLabel": "Tasto {key}",
+    "flashcardKeyboardHint": "Tastiera: 1 (Di nuovo) • 2 (Difficile) • 3 (Bene) • 4 (Facile) • Spazio (Mostra)"
   }
 }

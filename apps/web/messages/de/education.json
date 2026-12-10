@@ -1166,6 +1166,7 @@
       "title": "Pausenzeit!",
       "message": "Du arbeitest schon eine Weile. Mach eine kurze Pause, bevor du mit dem Quiz fortfährst.",
       "resumeButton": "Quiz fortsetzen"
-    }
+    },
+    "flashcardKeyboardHint": "Tastatur: 1 (Nochmal) • 2 (Schwer) • 3 (Gut) • 4 (Leicht) • Leertaste (Anzeigen)"
   }
 }

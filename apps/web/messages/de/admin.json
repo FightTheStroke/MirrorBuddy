@@ -1977,6 +1977,28 @@
     "infrastructureDescription": "Vercel, Supabase, Redis und Wartungssteuerungen",
     "keyVaultDescription": "Sichere Verwaltung von API-Schlüsseln und Geheimnissen",
     "serviceHealthDescription": "Echtzeitstatus der externen Dienste",
-    "aiEmailMonitoringDescription": "Überwachung von KI-Anbietern und E-Mail-Versand"
+    "aiEmailMonitoringDescription": "Überwachung von KI-Anbietern und E-Mail-Versand",
+    "externalServicesQuotaSummary": "Azure {azureTpm} TPM · Drive {driveQpm}/Min. · Brave {braveMonthly}/Monat",
+    "sessionCostPricingSummary": "€{textPer1k}/1K Tokens · €{voicePerMin}/Min. Sprache",
+    "voiceCosts": {
+      "title": "Sprachkosten pro Nutzer",
+      "subtitle": "Berechnet aus den von Azure Realtime tatsächlich abgerechneten Tokens, nicht aus Minutenschätzungen.",
+      "period": "Zeitraum",
+      "periodDay": "Heute",
+      "periodWeek": "7 Tage",
+      "periodMonth": "Diesen Monat",
+      "refresh": "Aktualisieren",
+      "loading": "Kosten werden geladen …",
+      "unknownError": "Unbekannter Fehler",
+      "totalPeriod": "Gesamt im Zeitraum",
+      "activeUsers": "Aktive Nutzer",
+      "averagePerUser": "Durchschnitt pro Nutzer",
+      "tableCaption": "Sprachkosten pro Nutzer im gewählten Zeitraum",
+      "colUser": "Nutzer",
+      "colSessions": "Sitzungen",
+      "colMinutes": "Gesprochene Minuten",
+      "colCost": "Kosten",
+      "empty": "Keine Sprachnutzung in diesem Zeitraum."
+    }
   }
 }

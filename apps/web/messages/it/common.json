@@ -316,6 +316,7 @@
       "wrong": "Risposta sbagliata. Riprova o chiedi a un grande.",
       "submit": "Continua",
       "cancel": "Torna indietro"
-    }
+    },
+    "retry": "Riprova"
   }
 }

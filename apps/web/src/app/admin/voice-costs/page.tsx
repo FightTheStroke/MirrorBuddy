@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,10 +20,10 @@ interface VoiceCostsResponse {
   users: UserVoiceSpend[];
 }
 
-const PERIODS: { value: Period; label: string }[] = [
-  { value: 'day', label: 'Oggi' },
-  { value: 'week', label: '7 giorni' },
-  { value: 'month', label: 'Questo mese' },
+const PERIODS: { value: Period; labelKey: 'periodDay' | 'periodWeek' | 'periodMonth' }[] = [
+  { value: 'day', labelKey: 'periodDay' },
+  { value: 'week', labelKey: 'periodWeek' },
+  { value: 'month', labelKey: 'periodMonth' },
 ];
 
 const euro = (value: number): string =>
@@ -34,6 +35,7 @@ const euro = (value: number): string =>
   }).format(value);
 
 export default function VoiceCostsPage() {
+  const t = useTranslations('admin.voiceCosts');
   const [period, setPeriod] = useState<Period>('day');
   const [data, setData] = useState<VoiceCostsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,11 +49,11 @@ export default function VoiceCostsPage() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setData((await response.json()) as VoiceCostsResponse);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Errore sconosciuto');
+      setError(caught instanceof Error ? caught.message : t('unknownError'));
     } finally {
       setLoading(false);
     }
-  }, [period]);
+  }, [period, t]);
 
   useEffect(() => {
     void fetchData();
@@ -61,13 +63,11 @@ export default function VoiceCostsPage() {
     <main className="p-6 space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Costi voce per utente</h1>
-          <p className="text-sm text-muted-foreground">
-            Calcolati sui token realmente fatturati da Azure Realtime, non su stime al minuto.
-          </p>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label="Periodo" className="flex gap-1">
+          <div role="group" aria-label={t('period')} className="flex gap-1">
             {PERIODS.map((option) => (
               <Button
                 key={option.value}
@@ -76,7 +76,7 @@ export default function VoiceCostsPage() {
                 aria-pressed={period === option.value}
                 onClick={() => setPeriod(option.value)}
               >
-                {option.label}
+                {t(option.labelKey)}
               </Button>
             ))}
           </div>
@@ -84,7 +84,7 @@ export default function VoiceCostsPage() {
             variant="outline"
             size="sm"
             onClick={() => void fetchData()}
-            aria-label="Aggiorna"
+            aria-label={t('refresh')}
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -94,7 +94,7 @@ export default function VoiceCostsPage() {
       {loading && (
         <p className="flex items-center gap-2 text-sm" role="status" aria-live="polite">
           <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-          Caricamento dei costi…
+          {t('loading')}
         </p>
       )}
 
@@ -108,30 +108,28 @@ export default function VoiceCostsPage() {
       {data && !loading && (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Summary label="Totale periodo" value={euro(data.summary.totalCostEur)} />
-            <Summary label="Utenti attivi" value={String(data.summary.activeUsers)} />
-            <Summary label="Media per utente" value={euro(data.summary.costPerUserEur)} />
+            <Summary label={t('totalPeriod')} value={euro(data.summary.totalCostEur)} />
+            <Summary label={t('activeUsers')} value={String(data.summary.activeUsers)} />
+            <Summary label={t('averagePerUser')} value={euro(data.summary.costPerUserEur)} />
           </div>
 
           <Card>
             <CardContent className="p-0 overflow-x-auto">
               <table className="w-full text-sm">
-                <caption className="sr-only">
-                  Costo della voce per utente nel periodo selezionato
-                </caption>
+                <caption className="sr-only">{t('tableCaption')}</caption>
                 <thead>
                   <tr className="border-b text-left">
                     <th scope="col" className="p-3">
-                      Utente
+                      {t('colUser')}
                     </th>
                     <th scope="col" className="p-3 text-right">
-                      Sessioni
+                      {t('colSessions')}
                     </th>
                     <th scope="col" className="p-3 text-right">
-                      Minuti parlati
+                      {t('colMinutes')}
                     </th>
                     <th scope="col" className="p-3 text-right">
-                      Costo
+                      {t('colCost')}
                     </th>
                   </tr>
                 </thead>
@@ -139,7 +137,7 @@ export default function VoiceCostsPage() {
                   {data.users.length === 0 && (
                     <tr>
                       <td colSpan={4} className="p-6 text-center text-muted-foreground">
-                        Nessun uso della voce in questo periodo.
+                        {t('empty')}
                       </td>
                     </tr>
                   )}

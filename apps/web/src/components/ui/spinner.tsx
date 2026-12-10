@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 interface SpinnerProps {
@@ -13,7 +14,11 @@ const sizeClasses = {
 };
 
 export function Spinner({ className, size = 'md' }: SpinnerProps) {
+  const t = useTranslations('common');
   return (
-    <Loader2 className={cn('animate-spin', sizeClasses[size], className)} aria-label="Loading" />
+    <Loader2
+      className={cn('animate-spin', sizeClasses[size], className)}
+      aria-label={t('loading')}
+    />
   );
 }

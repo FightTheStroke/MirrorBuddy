@@ -312,10 +312,10 @@ const eslintConfig = defineConfig([
   // DEPRECATION: This rule is a subset of no-literal-strings-in-jsx below.
   // Once no-literal-strings-in-jsx is promoted to "error", remove this rule.
   {
-    files: ["src/**/*.tsx"],
+    files: ["apps/web/src/**/*.tsx"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-hardcoded-italian": "warn",
@@ -324,10 +324,11 @@ const eslintConfig = defineConfig([
   // i18n: Detect ALL hardcoded literal strings in JSX (language-agnostic)
   // Complements no-hardcoded-italian (Italian-specific) with broader coverage
   {
-    files: ["src/**/*.tsx"],
+    files: ["apps/web/src/**/*.tsx"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/__tests__/**",
+      "apps/web/src/**/*test-utils.tsx",
     ],
     rules: {
       "local-rules/no-literal-strings-in-jsx": "warn",
@@ -337,8 +338,8 @@ const eslintConfig = defineConfig([
   // providers.tsx and root layout run BEFORE LocaleProvider is mounted
   {
     files: [
-      "src/components/providers.tsx",
-      "src/app/layout.tsx",
+      "apps/web/src/components/providers.tsx",
+      "apps/web/src/app/layout.tsx",
     ],
     rules: {
       "local-rules/no-i18n-in-providers": "error",
@@ -347,11 +348,11 @@ const eslintConfig = defineConfig([
   // ADR 0091: Enforce camelCase for translation keys (no kebab-case)
   // Prevents mismatch between t("kebab-case") calls and camelCase JSON keys
   {
-    files: ["src/**/*.tsx", "src/**/*.ts"],
+    files: ["apps/web/src/**/*.tsx", "apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-kebab-case-i18n-keys": "error",
@@ -362,11 +363,11 @@ const eslintConfig = defineConfig([
   // NOTE: 1 false positive remains (admin.stripe is a nested object, not leaf key).
   // Escalate to "error" once the rule handles nested namespace keys correctly.
   {
-    files: ["src/**/*.tsx", "src/**/*.ts"],
+    files: ["apps/web/src/**/*.tsx", "apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-missing-i18n-keys": "warn",
