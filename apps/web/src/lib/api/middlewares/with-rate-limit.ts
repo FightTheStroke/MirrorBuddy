@@ -1,10 +1,6 @@
-import {
-  checkRateLimitAsync,
-  getRateLimitIdentifier,
-  rateLimitResponse,
-} from "@/lib/rate-limit";
-import type { RateLimitConfig } from "@/lib/rate-limit-types";
-import type { Middleware } from "./types";
+import { checkRateLimitAsync, getRateLimitIdentifier, rateLimitResponse } from '@/lib/rate-limit';
+import type { RateLimitConfig } from '@/lib/rate-limit-types';
+import type { Middleware } from './types';
 
 /**
  * Rate limiting middleware factory

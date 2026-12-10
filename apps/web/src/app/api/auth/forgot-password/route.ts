@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { sendEmail } from '@/lib/email';
 import { getPasswordResetEmail } from '@/lib/email/templates/password-reset-template';
 import { pipe, withSentry, withRateLimit } from '@/lib/api/middlewares';
+import { withJsonBody } from '@/lib/api/middlewares/with-json-body';
 import { RATE_LIMITS } from '@/lib/rate-limit';
 import { hashPII } from '@/lib/security';
 import crypto from 'crypto';
@@ -34,6 +35,7 @@ function generateSecureToken(): string {
 // eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public pre-login flow, no session to forge; rate-limited and anti-enumeration
 export const POST = pipe(
   withSentry('/api/auth/forgot-password'),
+  withJsonBody,
   withRateLimit(RATE_LIMITS.AUTH_LOGIN),
 )(async (ctx) => {
   const body = await ctx.req.json();

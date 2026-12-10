@@ -1,5 +1,5 @@
-import { requireCSRF } from "@/lib/security";
-import type { Middleware } from "./types";
+import { requireCSRF } from '@/lib/security';
+import type { Middleware } from './types';
 
 /**
  * CSRF protection middleware
@@ -23,9 +23,9 @@ import type { Middleware } from "./types";
 export const withCSRF: Middleware = async (ctx, next) => {
   // Validate CSRF token from cookie and header
   if (!requireCSRF(ctx.req)) {
-    return new Response(JSON.stringify({ error: "Invalid CSRF token" }), {
+    return new Response(JSON.stringify({ error: 'Invalid CSRF token' }), {
       status: 403,
-      headers: { "Content-Type": "application/json" },
+      headers: { 'Content-Type': 'application/json' },
     });
   }
 

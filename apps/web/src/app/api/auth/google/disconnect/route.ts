@@ -8,11 +8,12 @@
 import { NextResponse } from 'next/server';
 import { disconnectGoogleAccount } from '@/lib/google';
 import { pipe, withSentry, withCSRF, withAuth } from '@/lib/api/middlewares';
-
+import { withJsonBody } from '@/lib/api/middlewares/with-json-body';
 
 export const revalidate = 0;
 export const POST = pipe(
   withSentry('/api/auth/google/disconnect'),
+  withJsonBody,
   withCSRF,
   withAuth,
 )(async (ctx) => {

@@ -140,7 +140,8 @@ identity, provisions a user or writes credentials. The database URLs must match
 `PRODUCTION_DB_ID`; all production context checks run before database access.
 
 It then performs a normal username/password login at the fixed
-`https://mirrorbuddy.vercel.app/api/auth/login`, without a previous cookie. Username
+`https://mirrorbuddy.vercel.app/api/auth/login`, without a previous session cookie but
+with an anonymous CSRF token from `/api/session` (login enforces CSRF). Username
 login avoids the email-login historical backfill. Redirects are never followed.
 The response must contain a native `s2` cookie and the exact configured user, verified
 again through `/api/user` before browser handoff. Login can create the normal session

@@ -27,6 +27,7 @@ export type { Middleware, MiddlewareContext } from '../pipe';
 
 // Re-export middleware
 export { withCSRF } from './with-csrf';
+export { withJsonBody } from './with-json-body';
 export { withAuth } from './with-auth';
 export { withAdmin } from './with-admin';
 export { withAdminReadOnly } from './with-admin-readonly';

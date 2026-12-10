@@ -36,6 +36,12 @@ const response = (body: unknown, status = 200, cookie?: string) =>
   });
 const fetcher = vi.fn<typeof fetch>();
 const receipt = { starting: vi.fn(), token: vi.fn(), revoked: vi.fn() };
+const csrfResponse = () =>
+  response(
+    { csrfToken: 'c'.repeat(43) },
+    200,
+    `csrf-token=${'c'.repeat(43)}; Path=/; Secure; HttpOnly`,
+  );
 function cleanupResponses() {
   fetcher
     .mockResolvedValueOnce(
@@ -100,30 +106,37 @@ describe('normal password smoke bootstrap', () => {
   });
   it('logs in without an old cookie and verifies a native dedicated identity', async () => {
     fetcher
+      .mockResolvedValueOnce(csrfResponse())
       .mockResolvedValueOnce(response(loginBody, 200, authCookie))
       .mockResolvedValueOnce(response(account));
     expect(await loginStudent(identity, receipt, fetcher)).toBe(token);
     expect(receipt.starting).toHaveBeenCalledOnce();
     expect(receipt.token).toHaveBeenCalledWith(token);
-    const [url, options] = fetcher.mock.calls[0];
+    expect(fetcher.mock.calls[0][0]).toBe('https://mirrorbuddy.vercel.app/api/session');
+    const [url, options] = fetcher.mock.calls[1];
     expect(url).toBe('https://mirrorbuddy.vercel.app/api/auth/login');
     expect(options).toMatchObject({
       method: 'POST',
       redirect: 'manual',
       body: JSON.stringify({ username: identity.username, password: identity.password }),
+      headers: expect.objectContaining({ 'x-csrf-token': 'c'.repeat(43) }),
     });
-    expect(JSON.stringify(options?.headers)).not.toContain('Cookie');
+    const sent = JSON.stringify(options?.headers);
+    expect(sent).toContain(`csrf-token=${'c'.repeat(43)}`);
+    expect(sent).not.toContain('mirrorbuddy-user-id');
     expect(receipt.revoked).not.toHaveBeenCalled();
   });
   it.each([301, 302, 303, 307, 308, 401, 503])(
     'rejects HTTP %s without following redirects',
     async (status) => {
-      fetcher.mockResolvedValueOnce(response({ error: 'secret-data' }, status));
+      fetcher
+        .mockResolvedValueOnce(csrfResponse())
+        .mockResolvedValueOnce(response({ error: 'secret-data' }, status));
       await expect(loginStudent(identity, receipt, fetcher)).rejects.toThrow(
         'STUDENT_LOGIN_FAILED',
       );
-      expect(fetcher).toHaveBeenCalledOnce();
-      expect(fetcher.mock.calls[0][1]?.redirect).toBe('manual');
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(fetcher.mock.calls[1][1]?.redirect).toBe('manual');
     },
   );
   it.each([
@@ -133,7 +146,9 @@ describe('normal password smoke bootstrap', () => {
     { user: { ...account, role: 'ADMIN' } },
     { user: { ...account, mustChangePassword: true } },
   ])('revokes its received session even when the login body is wrong', async (body) => {
-    fetcher.mockResolvedValueOnce(response(body, 200, authCookie));
+    fetcher
+      .mockResolvedValueOnce(csrfResponse())
+      .mockResolvedValueOnce(response(body, 200, authCookie));
     cleanupResponses();
     await expect(loginStudent(identity, receipt, fetcher)).rejects.toThrow('STUDENT_LOGIN_FAILED');
     expect(receipt.token).toHaveBeenCalledWith(token);
@@ -141,6 +156,7 @@ describe('normal password smoke bootstrap', () => {
   });
   it('revokes after wrong /api/user test identity', async () => {
     fetcher
+      .mockResolvedValueOnce(csrfResponse())
       .mockResolvedValueOnce(response(loginBody, 200, authCookie))
       .mockResolvedValueOnce(response({ ...account, isTestData: false }));
     cleanupResponses();
@@ -148,7 +164,9 @@ describe('normal password smoke bootstrap', () => {
     expect(receipt.revoked).toHaveBeenCalledOnce();
   });
   it('revokes even when private token persistence fails', async () => {
-    fetcher.mockResolvedValueOnce(response(loginBody, 200, authCookie));
+    fetcher
+      .mockResolvedValueOnce(csrfResponse())
+      .mockResolvedValueOnce(response(loginBody, 200, authCookie));
     receipt.token.mockRejectedValueOnce(new Error('private write failed'));
     cleanupResponses();
     await expect(loginStudent(identity, receipt, fetcher)).rejects.toThrow();
@@ -161,7 +179,9 @@ describe('normal password smoke bootstrap', () => {
     expect(receipt.revoked).not.toHaveBeenCalled();
   });
   it('never accepts a legacy cookie', async () => {
-    fetcher.mockResolvedValueOnce(response(loginBody, 200, 'mirrorbuddy-user-id=legacy.signature'));
+    fetcher
+      .mockResolvedValueOnce(csrfResponse())
+      .mockResolvedValueOnce(response(loginBody, 200, 'mirrorbuddy-user-id=legacy.signature'));
     await expect(loginStudent(identity, receipt, fetcher)).rejects.toThrow('STUDENT_LOGIN_FAILED');
     expect(receipt.token).not.toHaveBeenCalled();
   });

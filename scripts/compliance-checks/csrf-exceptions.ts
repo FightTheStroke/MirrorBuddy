@@ -13,76 +13,58 @@ export const CSRF_EXCEPTIONS: Record<string, CsrfException> = {
   '/api/devices/pair': {
     method: 'POST',
     authority: 'One-time robot pairing code passed to redeemPairingCode; no browser identity.',
-    sha256: '5359c801d22ba2ef9597e13f29f92c8a977dcfaa4d801ae8c4fd334a284f2c64',
+    sha256: 'f176381e09ae4d410e7fb1a362e462ccb65211abfdc7c373caff4302eb7e8ee9',
   },
   '/api/coppa/verify': {
     method: 'POST',
     authority:
       'Email verification code authorizes approve/deny; authenticated GET is a separate method.',
-    sha256: 'd301beb2dd6c879313e5af425b005008c91a935b3b361ff1dfbc1c9c11f49823',
+    sha256: 'f37b80c3e33cdb778422e47995db0561e5dc95b203b67f27849723900567d86d',
   },
   '/api/email/preferences': {
     method: 'POST',
     authority: 'Unsubscribe token resolves the preference owner; cookies never select the user.',
-    sha256: 'b78af07ebc7d9c38152d7f8b2bded2366f5dcd8e2dbb64f1ca88f055cd9c46d0',
+    sha256: 'ce833acd14e576a6f4d82fe1ad0d5c86ccd6e883e96c4bc9a62816379dee4377',
   },
   '/api/contact': {
     method: 'POST',
     authority: 'Body supplies a new contact submission, not an existing cookie-owned resource.',
-    sha256: '698ceb075dcba28431126e48027b8a5019e236439bb9633641fc8737b399ec7b',
+    sha256: '15bd3139b0dcd7143d7ce23e3492128d628f5f2d7e1e97156405e2cd01764de0',
   },
   '/api/trial/verify': {
     method: 'POST',
     authority:
       'Body sessionId plus email code selects verification; no ambient visitor/user lookup.',
-    sha256: '47a8858e02545acc86b27567ab15628176d288e2e8885f659f1dc8bbf6811cd2',
-  },
-  '/api/search': {
-    method: 'POST',
-    authority:
-      'Body query drives a rate-limited search with server credentials; no cookie-owned state.',
-    sha256: '2b51e4d2ebd040a311022bd6b653b537e9f889f79bb8320b4882c2ee53fbc4c0',
-  },
-  '/api/homework/analyze': {
-    method: 'POST',
-    authority:
-      'Body image drives rate-limited analysis; provider selection uses configuration, not cookies.',
-    sha256: '7cc46b768c98dfbe127ece8e077aa79c7f00df4acb23eb3d18e217504f3a0900',
+    sha256: '19fa5f65108722b30ac675989b39e7dfccc1729218770e379b81a5ac497173b4',
   },
   '/api/invites/request': {
     method: 'POST',
     authority:
       'Body selects the new invite; visitor cookie is funnel attribution only, never resource authorization.',
-    sha256: '1049c5f1dddab09cbc1ebd597e516045b999702f185c966fbfaf23ff30af0a43',
+    sha256: '6a2d8e0d71f67b8ba8fe09a7659281f088a8e39e3ee675ea077b1b89fb43c3b7',
   },
   '/api/debug/log': {
     method: 'POST',
     authority:
       'Development-only body log ingestion; production rejects before parsing and no cookie identity is used.',
-    sha256: '245e71e0926fbf2f6cff2ab1354395cf9911f20c14031df4c6af87ab0f67b909',
+    sha256: '6ac6f3ff5ce5d378f9c12f90e38749f3dc979fb3d1b2df257ab3df9d8c193770',
   },
   '/api/waitlist/signup': {
     method: 'POST',
     authority: 'Body email and explicit consent create a new entry; no ambient account ownership.',
-    sha256: '0685dbb6ff4754bdd4329e82c00d8df455f1f00c9aefee11b9aa54af1f0f88b2',
-  },
-  '/api/auth/login': {
-    method: 'POST',
-    authority:
-      'Password verification authorizes session issuance; presented cookie is used only for rotation.',
-    sha256: '06ffca65c41e332c0f6b07f1b6f20a020bc8727db3b3e8a9a440322046f468a2',
+    sha256: '13f67bfc8d7d2f257e770cda9c92c3526c16fba654c041f44d43e202c2ffa7f1',
   },
   '/api/auth/forgot-password': {
     method: 'POST',
     authority:
       'Body email initiates reset delivery; no account access is authorized by ambient cookies.',
-    sha256: 'a8a769848b0a4350f72c92ff480caa1fdc360973dd99f83ce9c87f43eb1bead2',
+    sha256: '7bc7f093fd3d12ba689219fe57bf23383d2e0b3839312d8470afcbf03c5c0db4',
   },
   '/api/auth/reset-password': {
     method: 'POST',
     authority:
       'Single-use password reset token authorizes the change, not an existing session cookie.',
-    sha256: '3d395c2b5530e18a5276f37a4cd92b10a11097be5e0f98687b450ff656b553f8',
+    sha256: 'e10c9eb52b2e87282b7c3ff2183756dcd51739b3fc752220bc57cf1c48ca0663',
   },
   '/api/webhooks/resend': {
     method: 'POST',

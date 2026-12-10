@@ -7,10 +7,12 @@ import {
   clearSessionCookies,
 } from '@/lib/auth/server';
 import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
+import { withJsonBody } from '@/lib/api/middlewares/with-json-body';
 
 export const revalidate = 0;
 export const POST = pipe(
   withSentry('/api/auth/logout'),
+  withJsonBody,
   withCSRF,
 )(async (ctx) => {
   const text = await ctx.req.text();
