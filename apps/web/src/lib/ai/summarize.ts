@@ -7,6 +7,7 @@
 import { chatCompletion, getActiveProvider } from './providers';
 import { getDeploymentForModel } from './providers/deployment-mapping';
 
+// eslint-disable-next-line local-rules/enforce-dependency-direction -- ADR 0045 layering debt: tier-based AI config is resolved here; inverting it needs a separate refactor
 import { tierService } from '@/lib/tier/server';
 import { logger } from '@/lib/logger';
 

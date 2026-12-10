@@ -37,6 +37,7 @@ function resolveSource(value: unknown): string {
   return (ALLOWED_SOURCES as readonly string[]).includes(trimmed) ? trimmed : DEFAULT_SOURCE;
 }
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public signup, no session or cookie auth; rate-limited
 export const POST = pipe(
   withSentry('/api/waitlist/signup'),
   withRateLimit(WAITLIST_RATE_LIMIT),

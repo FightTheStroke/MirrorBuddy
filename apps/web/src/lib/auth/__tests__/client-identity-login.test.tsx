@@ -43,9 +43,11 @@ describe('real login form refresh seam', () => {
           .fn()
           .mockImplementation(async (url) =>
             Response.json(
-              url === '/api/auth/login'
-                ? { user: { id: account.userId, role: 'USER', mustChangePassword } }
-                : { identity: account },
+              url === '/api/session'
+                ? { csrfToken: 'page-token' }
+                : url === '/api/auth/login'
+                  ? { user: { id: account.userId, role: 'USER', mustChangePassword } }
+                  : { identity: account },
             ),
           ),
       );
@@ -56,6 +58,8 @@ describe('real login form refresh seam', () => {
         ),
       );
       expect(getClientIdentity()).toEqual(account);
+      const loginCall = vi.mocked(fetch).mock.calls.find(([url]) => url === '/api/auth/login');
+      expect(new Headers(loginCall?.[1]?.headers).get('X-CSRF-Token')).toBe('page-token');
       expect(fetch).toHaveBeenCalledWith(
         '/api/auth/me',
         expect.objectContaining({ cache: 'no-store' }),
@@ -68,9 +72,11 @@ describe('real login form refresh seam', () => {
       vi
         .fn()
         .mockImplementation(async (url) =>
-          url === '/api/auth/login'
-            ? Response.json({ user: { id: 'unconfirmed-user', role: 'ADMIN' } })
-            : Response.json({ code: 'SESSION_UNAVAILABLE' }, { status: 503 }),
+          url === '/api/session'
+            ? Response.json({ csrfToken: 'page-token' })
+            : url === '/api/auth/login'
+              ? Response.json({ user: { id: 'unconfirmed-user', role: 'ADMIN' } })
+              : Response.json({ code: 'SESSION_UNAVAILABLE' }, { status: 503 }),
         ),
     );
     submit();

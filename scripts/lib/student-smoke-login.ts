@@ -89,6 +89,23 @@ function requireSuccess(response: Response) {
   if (response.status !== 200 || response.redirected) throw new Error('STUDENT_RESPONSE_REJECTED');
 }
 
+async function fetchCsrf(fetcher: typeof fetch, auth?: string): Promise<string> {
+  const csrfResponse = await request(
+    fetcher,
+    '/api/session',
+    auth ? { headers: { Cookie: auth } } : {},
+  );
+  requireSuccess(csrfResponse);
+  const { csrfToken } = z
+    .object({
+      csrfToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    })
+    .parse(await csrfResponse.json());
+  if (cookie(csrfResponse, CSRF_TOKEN_COOKIE) !== csrfToken)
+    throw new Error('STUDENT_CSRF_REJECTED');
+  return csrfToken;
+}
+
 export async function loginStudent(
   identity: StudentIdentity,
   receipt: StudentReceipt,
@@ -98,9 +115,15 @@ export async function loginStudent(
   try {
     const expected = identitySchema.parse(identity);
     await receipt.starting();
+    const csrfToken = await fetchCsrf(fetcher);
     const response = await request(fetcher, '/api/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Origin: STUDENT_SMOKE_ORIGIN },
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: STUDENT_SMOKE_ORIGIN,
+        Cookie: `${CSRF_TOKEN_COOKIE}=${csrfToken}`,
+        [CSRF_TOKEN_HEADER]: csrfToken,
+      },
       body: JSON.stringify({ username: expected.username, password: expected.password }),
     });
     // Persist ownership before parsing the body or trusting status/identity.
@@ -144,15 +167,7 @@ export async function logoutStudent(token: string, fetcher: typeof fetch = fetch
   try {
     nativeSmokeToken.parse(token);
     const auth = `${AUTH_COOKIE_NAME}=${token}`;
-    const csrfResponse = await request(fetcher, '/api/session', { headers: { Cookie: auth } });
-    requireSuccess(csrfResponse);
-    const { csrfToken } = z
-      .object({
-        csrfToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-      })
-      .parse(await csrfResponse.json());
-    if (cookie(csrfResponse, CSRF_TOKEN_COOKIE) !== csrfToken)
-      throw new Error('STUDENT_CSRF_REJECTED');
+    const csrfToken = await fetchCsrf(fetcher, auth);
     const result = await request(fetcher, '/api/auth/logout', {
       method: 'POST',
       headers: {

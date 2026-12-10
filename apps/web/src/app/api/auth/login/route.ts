@@ -9,7 +9,8 @@ import {
 } from '@/lib/auth/server';
 import { safeReadJson } from '@/lib/api/safe-json';
 import { RATE_LIMITS } from '@/lib/rate-limit';
-import { pipe, withSentry, withRateLimit } from '@/lib/api/middlewares';
+import { pipe, withSentry, withCSRF, withRateLimit } from '@/lib/api/middlewares';
+import { withJsonBody } from '@/lib/api/middlewares/with-json-body';
 import { hashPII } from '@/lib/security';
 
 export const revalidate = 0;
@@ -27,6 +28,8 @@ function isValidRedirectUrl(url: unknown): boolean {
 
 export const POST = pipe(
   withSentry('/api/auth/login'),
+  withJsonBody,
+  withCSRF,
   withRateLimit(RATE_LIMITS.AUTH_LOGIN),
 )(async (ctx) => {
   const body = await safeReadJson(ctx.req);

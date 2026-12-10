@@ -37,6 +37,7 @@ export const DELETE = pipe(
   // Find protected users (search by hash and plain email for backward compat)
   const protectedUsers = await prisma.user.findMany({
     where: {
+      // eslint-disable-next-line local-rules/require-email-hash-lookup -- deliberate: also match legacy plaintext rows so protected accounts are never deleted
       OR: [{ emailHash: { in: protectedEmailHashes } }, { email: { in: protectedEmails } }],
     },
     select: { id: true, email: true },

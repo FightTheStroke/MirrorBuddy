@@ -4,7 +4,6 @@
 // Part of Phase 1-6: Conversation-First Architecture
 // ============================================================================
 
-import { NextRequest } from 'next/server';
 import { nanoid } from 'nanoid';
 import {
   registerClient,
@@ -40,7 +39,8 @@ const authenticatedMindmapStream = pipe(
  * - mindmap:modify - Mindmap modification (voice commands)
  */
 
-export async function GET(request: NextRequest) {
+export const GET = pipe(withSentry('/api/tools/sse'))(async (ctx): Promise<Response> => {
+  const request = ctx.req;
   if (new URL(request.url).searchParams.has('toolId')) return authenticatedMindmapStream(request);
   try {
     // #86: Authentication check - SSE requires authenticated user
@@ -141,4 +141,4 @@ export async function GET(request: NextRequest) {
       headers: { 'Content-Type': 'application/json' },
     });
   }
-}
+});

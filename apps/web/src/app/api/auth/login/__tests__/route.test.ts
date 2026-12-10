@@ -109,6 +109,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email: 'test@example.com', password: 'password' }),
     });
 
@@ -155,6 +156,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email: 'wrong@example.com', password: 'wrong' }),
     });
 
@@ -175,6 +177,7 @@ describe('POST /api/auth/login', () => {
     const response = (await POST(
       new NextRequest('http://localhost:3000/api/auth/login', {
         method: 'POST',
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: typed, password: 'wrong' }),
       }),
       { params: Promise.resolve({}) },
@@ -192,6 +195,7 @@ describe('POST /api/auth/login', () => {
     await POST(
       new NextRequest('http://localhost:3000/api/auth/login', {
         method: 'POST',
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: 'half.typed@example.com' }),
       }),
       { params: Promise.resolve({}) },
@@ -215,6 +219,7 @@ describe('POST /api/auth/login', () => {
     const response = await POST(
       new NextRequest('http://localhost/api/auth/login', {
         method: 'POST',
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: 'test@example.com', password: 'password' }),
       }),
       { params: Promise.resolve({}) },
@@ -239,6 +244,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: 'test@example.com',
         password: 'wrongpassword',
@@ -274,6 +280,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email: 'test@example.com', password: 'password' }),
     });
 
@@ -302,6 +309,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email: 'test@example.com', password: 'password' }),
     });
 
@@ -329,6 +337,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: 'admin@example.com',
         password: 'password',
@@ -359,6 +368,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: 'test@example.com',
         password: 'password',
@@ -390,6 +400,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: 'test@example.com',
         password: 'password',
@@ -422,6 +433,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: 'test@example.com',
         password: 'password',
@@ -454,6 +466,7 @@ describe('POST /api/auth/login', () => {
 
     const request = new NextRequest('http://localhost:3000/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         email: 'test@example.com',
         password: 'password',

@@ -7,6 +7,7 @@
  * Plan 104 - Wave 4: Pro Features [T4-05]
  */
 
+// eslint-disable-next-line local-rules/enforce-dependency-direction -- ADR 0045 layering debt: tier-based AI config is resolved here; inverting it needs a separate refactor
 import { tierService } from '@/lib/tier/server';
 import { chatCompletion, getDeploymentForModel } from '@/lib/ai/server';
 import type { StudentInsights } from './recommendation-insights';

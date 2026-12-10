@@ -344,6 +344,7 @@ export async function restoreUserFromBackup(
       const emailHashValue = await hashPII(payload.user.email as string);
       const emailOwner = await tx.user.findFirst({
         where: {
+          // eslint-disable-next-line local-rules/require-email-hash-lookup -- deliberate: also match legacy plaintext rows so a restore cannot duplicate an existing email
           OR: [{ emailHash: emailHashValue }, { email: payload.user.email as string }],
         },
         select: { id: true },

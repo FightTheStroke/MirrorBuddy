@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { Eye, EyeOff, LogIn, UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { requireIdentityRefresh } from '@/lib/auth';
+import { csrfFetch, requireIdentityRefresh } from '@/lib/auth';
 
 interface LoginResponse {
   user?: {
@@ -31,9 +31,8 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await csrfFetch('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
