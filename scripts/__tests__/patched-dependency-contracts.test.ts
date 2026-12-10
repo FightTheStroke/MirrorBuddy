@@ -58,57 +58,80 @@ describe('native tooling archive compatibility', () => {
     }
   });
 
-  it('installs native headers while checksumming the complete download, including a late gzip trailer', async () => {
-    const directory = mkdtempSync(join(tmpdir(), 'mirrorbuddy-native-headers-'));
-    const version = '24.20.0';
-    const root = `node-v${version}`;
-    const header = '// node.h\n'.repeat(100000);
-    const nodeLib = Buffer.from('node.lib fixture');
-    const sha256 = (value: Buffer) => createHash('sha256').update(value).digest('hex');
-    const server = createServer();
-    try {
-      mkdirSync(join(directory, root, 'include', 'node'), { recursive: true });
-      writeFileSync(join(directory, root, 'include', 'node', 'node.h'), header);
-      const archive = join(directory, 'headers.tar');
-      await create({ cwd: directory, file: archive }, [root]);
-      const bytes = gzipSync(readFileSync(archive));
-      const checksums = [
-        `${sha256(bytes)}  ${root}-headers.tar.gz`,
-        ...['win-arm64', 'win-x64', 'win-x86'].map(
-          (arch) => `${sha256(nodeLib)}  ${arch}/node.lib`,
-        ),
-      ].join('\n');
-      server.on('request', (request, response) => {
-        if (request.url?.endsWith('.tar.gz')) {
-          response.writeHead(200, { 'content-length': bytes.length });
-          response.write(bytes.subarray(0, -8));
-          setTimeout(() => response.end(bytes.subarray(-8)), 100);
-        } else {
-          response.end(request.url?.endsWith('.lib') ? nodeLib : checksums);
+  it.each(['valid', 'altered header', 'altered late trailer'] as const)(
+    'checks the complete native header download: %s',
+    async (mode) => {
+      const directory = mkdtempSync(join(tmpdir(), 'mirrorbuddy-native-headers-'));
+      const version = '24.20.0';
+      const root = `node-v${version}`;
+      const header = '// node.h\n'.repeat(100000);
+      const nodeLib = Buffer.from('node.lib fixture');
+      const sha256 = (value: Buffer) => createHash('sha256').update(value).digest('hex');
+      const server = createServer();
+      try {
+        mkdirSync(join(directory, root, 'include', 'node'), { recursive: true });
+        writeFileSync(join(directory, root, 'include', 'node', 'node.h'), header);
+        const archive = join(directory, 'headers.tar');
+        await create({ cwd: directory, file: archive }, [root]);
+        const archiveBytes = readFileSync(archive);
+        const bytes = gzipSync(archiveBytes);
+        let transferred = Buffer.from(bytes);
+        if (mode === 'altered header') {
+          const content = archiveBytes.indexOf(Buffer.from('// node.h'));
+          if (content < 0) throw new Error('Missing header contents in archive fixture');
+          archiveBytes.writeUInt8(120, content);
+          transferred = gzipSync(archiveBytes);
+        } else if (mode === 'altered late trailer') {
+          const last = transferred.length - 1;
+          transferred.writeUInt8(transferred.readUInt8(last) ^ 1, last);
         }
-      });
-      await new Promise<void>((resolve, reject) => {
-        server.once('error', reject);
-        server.listen(0, '127.0.0.1', resolve);
-      });
-      const address = server.address();
-      if (!address || typeof address === 'string') throw new Error('Missing local fixture port');
-      await promisify(execFile)(process.execPath, [
-        require.resolve('node-gyp/bin/node-gyp.js'),
-        'install',
-        `--target=${version}`,
-        `--devdir=${join(directory, 'installed')}`,
-        `--dist-url=http://127.0.0.1:${address.port}`,
-      ]);
-      expect(
-        readFileSync(join(directory, 'installed', version, 'include', 'node', 'node.h'), 'utf8'),
-      ).toBe(header);
-    } finally {
-      await new Promise<void>((resolve, reject) => {
-        if (!server.listening) return resolve();
-        server.close((error) => (error ? reject(error) : resolve()));
-      });
-      rmSync(directory, { recursive: true, force: true });
-    }
-  }, 20000);
+        const checksums = [
+          `${sha256(bytes)}  ${root}-headers.tar.gz`,
+          ...['win-arm64', 'win-x64', 'win-x86'].map(
+            (arch) => `${sha256(nodeLib)}  ${arch}/node.lib`,
+          ),
+        ].join('\n');
+        server.on('request', (request, response) => {
+          if (request.url?.endsWith('.tar.gz')) {
+            response.writeHead(200, { 'content-length': transferred.length });
+            response.write(transferred.subarray(0, -8));
+            setTimeout(() => response.end(transferred.subarray(-8)), 100);
+          } else {
+            response.end(request.url?.endsWith('.lib') ? nodeLib : checksums);
+          }
+        });
+        await new Promise<void>((resolve, reject) => {
+          server.once('error', reject);
+          server.listen(0, '127.0.0.1', resolve);
+        });
+        const address = server.address();
+        if (!address || typeof address === 'string') throw new Error('Missing local fixture port');
+        const installation = promisify(execFile)(process.execPath, [
+          require.resolve('node-gyp/bin/node-gyp.js'),
+          'install',
+          `--target=${version}`,
+          `--devdir=${join(directory, 'installed')}`,
+          `--dist-url=http://127.0.0.1:${address.port}`,
+        ]);
+        if (mode === 'valid') {
+          await installation;
+          expect(
+            readFileSync(
+              join(directory, 'installed', version, 'include', 'node', 'node.h'),
+              'utf8',
+            ),
+          ).toBe(header);
+        } else {
+          await expect(installation).rejects.toThrow(/checksum|incorrect (?:data|length) check/);
+        }
+      } finally {
+        await new Promise<void>((resolve, reject) => {
+          if (!server.listening) return resolve();
+          server.close((error) => (error ? reject(error) : resolve()));
+        });
+        rmSync(directory, { recursive: true, force: true });
+      }
+    },
+    20000,
+  );
 });
