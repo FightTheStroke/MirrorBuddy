@@ -10,15 +10,15 @@
 
 import { logger } from '@/lib/logger';
 import { isTransientNetworkError, retryNetworkRead } from '@/lib/resilience/network-read';
-import { csrfFetch } from '@/lib/auth';
 import {
+  csrfFetch,
   getClientIdentity,
   getUserIdFromCookie,
   IdentityUnavailableError,
   isSameAccount,
   requireClientUserId,
   whenIdentitySettled,
-} from '@/lib/auth/client-auth';
+} from '@/lib/auth';
 import type { CharacterType } from '@/types';
 import type { ConversationSummary } from './types';
 

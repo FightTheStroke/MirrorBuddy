@@ -4,13 +4,13 @@ import { pipe, withSentry, withCSRF, withAdmin } from '@/lib/api/middlewares';
 import { prisma } from '@/lib/db';
 import { createDeletedUserBackup } from '@/lib/admin/user-trash-service';
 import { executeUserDataDeletion } from '@/app/api/privacy/delete-my-data/helpers';
-import { invalidateAllSessions } from '@/lib/auth/session-revocation';
 import {
+  invalidateAllSessions,
   sessionTransaction,
   sessionDatabaseNow,
   assertAdminSession,
   requireActiveSession,
-} from '@/lib/auth/session-transaction';
+} from '@/lib/auth/server';
 
 export const revalidate = 0;
 export const PATCH = pipe(

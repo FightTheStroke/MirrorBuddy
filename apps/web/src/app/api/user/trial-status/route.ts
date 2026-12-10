@@ -6,10 +6,9 @@
  */
 
 import { NextResponse } from 'next/server';
-import { validateAuth } from '@/lib/auth/server';
+import { validateAuth, AuthenticationError } from '@/lib/auth/server';
 import { prisma } from '@/lib/db';
 import { pipe, withSentry } from '@/lib/api/middlewares';
-import { AuthenticationError } from '@/lib/auth/auth-error';
 
 export const revalidate = 0;
 export const GET = pipe(withSentry('/api/user/trial-status'))(async () => {

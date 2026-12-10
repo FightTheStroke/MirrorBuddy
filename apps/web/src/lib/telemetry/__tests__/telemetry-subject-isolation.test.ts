@@ -15,6 +15,7 @@ const db = vi.hoisted(() => ({
   insert: vi.fn(),
 }));
 vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
   validateAuth: async () => ({ authenticated: true, userId: db.owner }),
 }));
 vi.mock('@/lib/db', () => ({

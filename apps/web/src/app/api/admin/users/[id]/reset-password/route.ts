@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
 import { pipe, withSentry, withCSRF, withAdmin } from '@/lib/api/middlewares';
 import { prisma } from '@/lib/db';
-import { generateRandomPassword, hashPassword } from '@/lib/auth/server';
-import { resetUserPassword } from '@/lib/auth/session-revocation';
-import { requireActiveSession } from '@/lib/auth/session-transaction';
+import {
+  generateRandomPassword,
+  hashPassword,
+  resetUserPassword,
+  requireActiveSession,
+} from '@/lib/auth/server';
 import { sendEmail } from '@/lib/email';
 import { logAdminAction, getClientIp } from '@/lib/admin/audit-service';
 

@@ -7,7 +7,7 @@ import { subscribeMindmap, type MindmapRecoveryState } from '@/lib/mindmap/snaps
 import { clientLogger } from '@/lib/logger/client';
 import type { MindmapSnapshot } from '@/lib/mindmap/protocol';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { getClientIdentity, subscribeClientIdentity } from '@/lib/auth/client-auth';
+import { getClientIdentity, subscribeClientIdentity } from '@/lib/auth';
 
 const retained = new Map<string, MapEditor>();
 let retainedOwner: string | null = null;

@@ -14,8 +14,7 @@ import { LiveSummary } from './live-summary';
 import { StudentSummaryEditor } from './student-summary-editor';
 import { cn } from '@/lib/utils';
 import { clientLogger as logger } from '@/lib/logger/client';
-import { requireClientUserId as getUserId } from '@/lib/auth/client-auth';
-import { csrfFetch } from '@/lib/auth';
+import { requireClientUserId as getUserId, csrfFetch } from '@/lib/auth';
 import type { ToolState, SummaryData, StudentSummaryData } from '@/types/tools';
 import type { QuizRequest, FlashcardDeckRequest, MindmapRequest } from '@/types';
 interface ToolPanelProps {

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { logger } from '@/lib/logger';
-import { getClientIdentity } from '@/lib/auth/client-auth';
+import { getClientIdentity } from '@/lib/auth';
 import { useTelemetryStore } from '@/lib/telemetry/telemetry-store';
 import type { ActiveCharacter } from '@/lib/stores/conversation-flow-store';
 

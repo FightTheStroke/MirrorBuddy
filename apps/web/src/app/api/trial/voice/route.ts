@@ -10,7 +10,7 @@ import { cookies } from 'next/headers';
 import { logger } from '@/lib/logger';
 import { checkTrialLimits, addVoiceSeconds, TRIAL_LIMITS } from '@/lib/trial/trial-service';
 import { validateAuth } from '@/lib/auth/server';
-import { VISITOR_COOKIE_NAME, TRIAL_CONSENT_COOKIE } from '@/lib/auth/cookie-constants';
+import { VISITOR_COOKIE_NAME, TRIAL_CONSENT_COOKIE } from '@/lib/auth';
 import { findOwnedTrialSession, hasTrialConsent } from '@/lib/trial/trial-request';
 import { isSessionBlocked } from '@/lib/trial/anti-abuse';
 import { prisma } from '@/lib/db';

@@ -3,12 +3,7 @@ import { addBreadcrumb } from '@/lib/sentry';
 import { CreateMaterialSchema } from '@/lib/validation/schemas/materials';
 import type { ToolType } from '@/types/tools';
 import type { SavedMaterial } from '../types';
-import { csrfFetch } from '@/lib/auth';
-import {
-  getClientIdentity,
-  getUserIdFromCookie,
-  requireClientUserId,
-} from '@/lib/auth/client-auth';
+import { csrfFetch, getClientIdentity, getUserIdFromCookie, requireClientUserId } from '@/lib/auth';
 
 function assertOwner(userId: string | null): void {
   if (requireClientUserId() !== userId) throw new Error('Material identity changed');

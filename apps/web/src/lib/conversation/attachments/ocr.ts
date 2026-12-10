@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sanitizeUpstreamError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError } from '@/lib/ai';
 import { logger } from '@/lib/logger';
 
 // Stay under the 4.5MB Vercel request body limit.

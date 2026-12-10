@@ -2,14 +2,14 @@ import { prisma as database } from '@/lib/db';
 import { Prisma } from '@prisma/client';
 import { logger } from '@/lib/logger';
 import { hashPII } from '@/lib/security';
-import { invalidateAllSessions } from '@/lib/auth/session-revocation';
 import {
+  invalidateAllSessions,
   sessionTransaction,
   sessionDatabaseNow,
   requireUserId,
   assertAdminSession,
-} from '@/lib/auth/session-transaction';
-import type { AuthenticatedSession } from '@/lib/auth/session-auth';
+  type AuthenticatedSession,
+} from '@/lib/auth/server';
 import { restoredUserData } from './user-trash-auth';
 
 const GRACE_PERIOD_DAYS = 30;

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { pipe, withSentry, withCSRF, withAdmin } from '@/lib/api/middlewares';
 import { logger } from '@/lib/logger';
 import { restoreUserFromBackup } from '@/lib/admin/user-trash-service';
-import { requireActiveSession } from '@/lib/auth/session-transaction';
+import { requireActiveSession } from '@/lib/auth/server';
 
 export const revalidate = 0;
 export const POST = pipe(

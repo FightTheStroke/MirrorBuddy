@@ -20,7 +20,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
-import type { AuthenticatedSession } from '@/lib/auth/session-auth';
+import type { AuthenticatedSession } from '@/lib/auth/server';
 
 /**
  * Custom API Error with status code

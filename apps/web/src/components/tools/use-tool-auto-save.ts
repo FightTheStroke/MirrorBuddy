@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { getClientIdentity } from '@/lib/auth/client-auth';
+import { getClientIdentity } from '@/lib/auth';
 import { clientLogger as logger } from '@/lib/logger/client';
 import toast from '@/components/ui/toast';
 import {

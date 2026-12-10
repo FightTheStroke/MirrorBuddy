@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { refreshClientIdentity } from '@/lib/auth/client-auth';
+import { refreshClientIdentity } from '@/lib/auth';
 
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 

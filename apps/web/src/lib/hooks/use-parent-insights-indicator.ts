@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { csrfFetch } from '@/lib/auth';
-import { getClientIdentity, requireClientUserId } from '@/lib/auth/client-auth';
+import { csrfFetch, getClientIdentity, requireClientUserId } from '@/lib/auth';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
 
 const CHECK_INTERVAL_MS = 60000;

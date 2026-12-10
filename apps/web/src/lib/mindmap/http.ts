@@ -3,16 +3,15 @@ import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import { ZodError } from 'zod';
 import { ApiError, type Middleware } from '@/lib/api/pipe';
-import { validateAuth, type AuthenticatedSession } from '@/lib/auth/session-auth';
-import { AuthenticationError } from '@/lib/auth/auth-error';
 import {
-  VISITOR_COOKIE_NAME,
-  TRIAL_CONSENT_COOKIE,
-  validateVisitorId,
-} from '@/lib/auth/cookie-constants';
+  validateAuth,
+  type AuthenticatedSession,
+  AuthenticationError,
+  revalidateSession,
+} from '@/lib/auth/server';
+import { VISITOR_COOKIE_NAME, TRIAL_CONSENT_COOKIE, validateVisitorId } from '@/lib/auth';
 import { hasTrialConsent } from '@/lib/trial/trial-request';
 import { canAccessFullFeatures } from '@/lib/compliance/server';
-import { revalidateSession } from '@/lib/auth/session-reader';
 import { prisma } from '@/lib/db';
 import { checkRateLimitAsync, getRateLimitIdentifier, RATE_LIMITS } from '@/lib/rate-limit';
 import { MindmapError } from './protocol';

@@ -1,5 +1,5 @@
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { getClientIdentity, type ClientIdentity } from '@/lib/auth/client-auth';
+import { getClientIdentity, type ClientIdentity } from '@/lib/auth';
 
 export const isCurrentOwner = (identity: ClientIdentity) => getClientIdentity() === identity;
 

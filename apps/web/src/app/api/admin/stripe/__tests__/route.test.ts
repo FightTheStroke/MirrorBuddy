@@ -23,6 +23,7 @@ vi.mock('@/lib/logger', () => ({
 }));
 
 vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
   validateAdminAuth: vi.fn().mockResolvedValue({
     authenticated: true,
     isAdmin: true,

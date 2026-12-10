@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { refreshClientIdentity } from '@/lib/auth/client-auth';
+import { refreshClientIdentity } from '@/lib/auth';
 import { Button } from './button';
 import { LogoutActions } from './logout-actions';
 

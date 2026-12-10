@@ -1,6 +1,5 @@
 import { logger } from '@/lib/logger';
-import { getUserIdFromCookie } from '@/lib/auth';
-import { subscribeClientIdentity } from '@/lib/auth/client-auth';
+import { getUserIdFromCookie, subscribeClientIdentity } from '@/lib/auth';
 import { readStoredConsent } from './consent-migration';
 import {
   UNIFIED_CONSENT_KEY,

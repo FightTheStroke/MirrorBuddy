@@ -14,7 +14,7 @@ import {
 } from '@/lib/rate-limit';
 import { getRequestLogger, getRequestId } from '@/lib/tracing';
 import { isFeatureEnabled } from '@/lib/feature-flags/feature-flags-service';
-import { resolveRealtimeDeployment } from '@/lib/ai/realtime-deployment';
+import { resolveRealtimeDeployment } from '@/lib/ai';
 
 // WebSocket proxy port (must match instrumentation.ts)
 

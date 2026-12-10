@@ -8,8 +8,7 @@ import type { FlashcardDeck, Flashcard, Subject, Rating, Maestro } from '@/types
 import { getUserId } from '../utils/user-id';
 import { fsrs5Schedule } from '../utils/fsrs';
 import { sendAdaptiveSignals } from '@/lib/education';
-import { csrfFetch } from '@/lib/auth';
-import { getClientIdentity } from '@/lib/auth/client-auth';
+import { csrfFetch, getClientIdentity } from '@/lib/auth';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
 
 interface UseFlashcardsViewOptions {

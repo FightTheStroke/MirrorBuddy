@@ -2,7 +2,7 @@
  * Utility functions for tool canvas
  */
 
-import { requireClientUserId } from '@/lib/auth/client-auth';
+import { requireClientUserId } from '@/lib/auth';
 
 /**
  * Get user ID from cookie (secure, server-set authentication)

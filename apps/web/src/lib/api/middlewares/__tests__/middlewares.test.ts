@@ -17,6 +17,7 @@ vi.mock('@/lib/auth/server', () => ({
   validateAuth: vi.fn(),
   validateAdminAuth: vi.fn(),
   validateAdminReadOnlyAuth: vi.fn(),
+  validateSessionOwnership: vi.fn(),
 }));
 
 vi.mock('@/lib/rate-limit', () => ({

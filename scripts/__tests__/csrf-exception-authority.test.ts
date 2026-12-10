@@ -15,7 +15,10 @@ const mocks = vi.hoisted(() => ({
   preferences: vi.fn(),
 }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies, headers: async () => new Headers() }));
-vi.mock('@/lib/auth/server', () => ({ validateAuth: mocks.auth }));
+vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
+  validateAuth: mocks.auth,
+}));
 vi.mock('@/lib/observability/sentry-tier-context', () => ({ setSentryTierContext: vi.fn() }));
 vi.mock('@/lib/rate-limit', async (original) => ({
   ...(await original<typeof import('@/lib/rate-limit')>()),

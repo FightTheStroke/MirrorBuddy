@@ -2,9 +2,10 @@ import { logger } from '@/lib/logger';
 import {
   formatMaestroKnowledge,
   maestroKnowledgeSearchOptions,
-} from '@/lib/rag/maestro-knowledge-retriever';
-import { searchSimilarBatch } from '@/lib/rag/vector-search-batch';
-import type { SearchOptions, VectorSearchResult } from '@/lib/rag/vector-store';
+  searchSimilarBatch,
+  type SearchOptions,
+  type VectorSearchResult,
+} from '@/lib/rag/server';
 
 export type RAGLoad = {
   materials: VectorSearchResult[];

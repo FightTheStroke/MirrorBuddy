@@ -6,8 +6,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { pipe, withSentry, withAuth } from '@/lib/api/middlewares';
-import { projectSessionIdentity } from '@/lib/auth/server-identity';
-import { AuthenticationError } from '@/lib/auth/auth-error';
+import { projectSessionIdentity, AuthenticationError } from '@/lib/auth/server';
 
 export const revalidate = 0;
 export const GET = pipe(

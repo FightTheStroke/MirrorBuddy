@@ -10,7 +10,7 @@ import { NextResponse } from 'next/server';
 import { cookies as getCookies } from 'next/headers';
 import { pipe, withSentry, withCSRF, withAuth } from '@/lib/api/middlewares';
 import { getRequestLogger, getRequestId } from '@/lib/tracing';
-import { clearSessionCookies } from '@/lib/auth/session-cookies';
+import { clearSessionCookies } from '@/lib/auth/server';
 import { executeUserDataDeletion, getUserDataSummary, logDeletionAudit } from './helpers';
 
 export const revalidate = 0;

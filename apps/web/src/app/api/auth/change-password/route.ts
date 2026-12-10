@@ -7,11 +7,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { hashPassword, verifyPassword, validatePasswordStrength } from '@/lib/auth/server';
+import {
+  hashPassword,
+  verifyPassword,
+  validatePasswordStrength,
+  changeSessionPassword,
+  setSessionCookies,
+} from '@/lib/auth/server';
 import { RATE_LIMITS } from '@/lib/rate-limit';
 import { pipe, withSentry, withCSRF, withRateLimit, withAuth } from '@/lib/api/middlewares';
-import { changeSessionPassword } from '@/lib/auth/session-revocation';
-import { setSessionCookies } from '@/lib/auth/session-cookies';
 import { safeReadJson } from '@/lib/api/safe-json';
 
 export const revalidate = 0;

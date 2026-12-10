@@ -20,8 +20,7 @@ import {
 import { getBuddyById, type BuddyId } from '@/data/buddy-profiles';
 import { getMaestroById } from '@/data/maestri';
 import { logger } from '@/lib/logger';
-import { csrfFetch } from '@/lib/auth';
-import { IdentityUnavailableError } from '@/lib/auth/client-auth';
+import { csrfFetch, IdentityUnavailableError } from '@/lib/auth';
 import { inactivityMonitor } from '@/lib/conversation/inactivity-monitor';
 import { loadConversationSummariesFromDB } from '../persistence';
 import { isTransientNetworkError } from '@/lib/resilience/network-read';

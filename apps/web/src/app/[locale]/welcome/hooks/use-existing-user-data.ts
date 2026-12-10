@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { logger } from '@/lib/logger';
 import { useOnboardingStore } from '@/lib/stores/onboarding-store';
 import type { ExistingUserData } from '../types';
-import { getClientIdentity } from '@/lib/auth/client-auth';
+import { getClientIdentity } from '@/lib/auth';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
 
 function isTransientFetchError(error: unknown): boolean {

@@ -16,7 +16,7 @@ import { NextResponse } from 'next/server';
 import { pipe, withSentry, withRateLimit } from '@/lib/api/middlewares';
 import { RATE_LIMITS } from '@/lib/rate-limit';
 import { getDeviceProfile } from '@/lib/devices/device-service';
-import { resolveRealtimeDeployment } from '@/lib/ai/realtime-deployment';
+import { resolveRealtimeDeployment } from '@/lib/ai';
 import { isFeatureEnabled } from '@/lib/feature-flags/feature-flags-service';
 
 export const revalidate = 0;

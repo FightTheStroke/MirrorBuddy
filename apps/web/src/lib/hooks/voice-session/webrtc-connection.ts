@@ -5,7 +5,7 @@
 
 'use client';
 
-import { sanitizeUpstreamError, describeUpstreamError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError, describeUpstreamError } from '@/lib/ai';
 import { clientLogger as logger } from '@/lib/logger/client';
 import { csrfFetch } from '@/lib/auth';
 import { addBreadcrumb } from '@/lib/sentry';

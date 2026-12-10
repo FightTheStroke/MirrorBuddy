@@ -10,6 +10,7 @@ import { NextRequest } from 'next/server';
 import { CSRF_TOKEN_COOKIE, CSRF_TOKEN_HEADER } from '@/lib/auth';
 
 vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
   validateAuth: vi.fn(),
 }));
 

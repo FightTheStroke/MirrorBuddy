@@ -13,7 +13,10 @@ const mocks = vi.hoisted(() => ({
   existingEvents: vi.fn(),
   createActivity: vi.fn(),
 }));
-vi.mock('@/lib/auth/server', () => ({ validateAuth: mocks.auth }));
+vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
+  validateAuth: mocks.auth,
+}));
 vi.mock('@/lib/db', () => ({
   prisma: {
     settings: { findUnique: mocks.settings },

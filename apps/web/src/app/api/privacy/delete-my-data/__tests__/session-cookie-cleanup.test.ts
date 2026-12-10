@@ -13,7 +13,8 @@ const mocks = vi.hoisted(() => ({
   store: { set: vi.fn(), delete: vi.fn() },
 }));
 vi.mock('next/headers', () => ({ cookies: vi.fn().mockResolvedValue(mocks.store) }));
-vi.mock('@/lib/auth/server', () => ({
+vi.mock('@/lib/auth/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/server')>()),
   validateAuth: vi.fn().mockResolvedValue({ authenticated: true, userId: 'user-1' }),
 }));
 vi.mock('@/lib/security', () => ({ requireCSRF: () => true }));

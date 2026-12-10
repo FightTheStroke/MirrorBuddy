@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { hashPassword, validatePasswordStrength } from '@/lib/auth/server';
-import { consumePasswordReset } from '@/lib/auth/session-revocation';
+import { hashPassword, validatePasswordStrength, consumePasswordReset } from '@/lib/auth/server';
 import { pipe, withSentry, withRateLimit } from '@/lib/api/middlewares';
 import { safeReadJson } from '@/lib/api/safe-json';
 import { RATE_LIMITS } from '@/lib/rate-limit';
