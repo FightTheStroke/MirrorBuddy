@@ -8,6 +8,7 @@ import type { Page } from '@playwright/test';
 import type { Locale } from '@/i18n/config';
 import { verifyPageLocale, waitForLocale } from './locale-verification';
 import { buildLocalizedPath } from './locale-navigation';
+import { waitForSettledPage } from '../helpers/page-settle';
 
 /**
  * Supported locales
@@ -79,6 +80,7 @@ export const localePatterns = {
     for (const path of paths) {
       const localizedPath = buildLocalizedPath(locale, path);
       await page.goto(localizedPath);
+      await waitForSettledPage(page);
       await waitForLocale(page, locale);
 
       const verification = await verifyPageLocale(page, locale);
