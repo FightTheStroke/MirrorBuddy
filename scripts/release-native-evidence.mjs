@@ -157,6 +157,7 @@ export function collect(directory, identity = inputIdentity(root)) {
     '',
     `Unit: ${summary.unit.passed} passed, ${summary.unit.skipped} existing skips.`,
     `Browser: ${summary.e2e.passed} expected, ${summary.e2e.flaky} flaky, ${summary.e2e.skipped} skipped.`,
+    ...summary.e2e.flakyTests.map((name) => `- Flaky (passed only on retry): ${name}`),
     ...['branches', 'statements', 'functions', 'lines'].map((key) => {
       const metric = summary.coverage.metrics[key];
       return `Coverage ${key}: ${metric.covered}/${metric.total} (${metric.pct}%).`;

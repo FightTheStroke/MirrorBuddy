@@ -52,5 +52,6 @@ describe('complete native release evidence', () => {
     data.e2e.suites[0].specs[0].tests[0].status = 'flaky';
     data.e2e.suites[0].specs[0].tests[0].results = [{ status: 'failed' }, { status: 'passed' }];
     expect(validateNativeEvidence(data).e2e.flaky).toBe(1);
+    expect(validateNativeEvidence(data).e2e.flakyTests).toEqual(['a.spec.ts › case-a [chromium]']);
   });
 });

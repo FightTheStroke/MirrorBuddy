@@ -89,6 +89,7 @@ export function validateBrowser(report) {
     reject('Missing or unsuccessful native browser report');
   }
   const tests = [];
+  const flakyTests = [];
   const identities = new Set();
   function visit(suites) {
     for (const suite of suites) {
@@ -102,6 +103,10 @@ export function validateBrowser(report) {
             reject('Duplicate browser test');
           identities.add(id);
           tests.push(test);
+          if (test.status === 'flaky') {
+            const location = spec.line === undefined ? spec.file : `${spec.file}:${spec.line}`;
+            flakyTests.push(`${location} › ${spec.title ?? spec.id} [${test.projectId}]`);
+          }
         }
       }
       if (suite.suites !== undefined && !Array.isArray(suite.suites))
@@ -129,6 +134,7 @@ export function validateBrowser(report) {
   return {
     passed: stats.expected,
     flaky: stats.flaky,
+    flakyTests,
     skipped: stats.skipped,
     total: tests.length,
   };
