@@ -5,9 +5,10 @@
 > Complete visual documentation of the MirrorBuddy platform architecture.
 > All diagrams are in Mermaid format for easy maintenance and version control.
 
-**Version**: 0.44.1
+**Version**: 0.44.11
 **Technical Layout Review**: 2026-09-14 (workspace paths, provider boundaries, tier caps, ADR relationships)
 **Release Boundary Review**: 2026-10-16 (single-model tiers, FightTheStroke Azure tenant, tool-request protocol; not production acceptance)
+**Release Boundary Review**: 2026-12-10 (v0.44.1 to 0.44.11: chat attachments, reply formatting, observability, staging keepalive and dependency updates; no structural change)
 **Update Policy**: Release owners review diagrams and explicitly update both version markers to `VERSION`. Checks never modify this file.
 
 This is a structural reference, not proof of a successful production release or
@@ -3571,7 +3572,7 @@ graph TB
 
 ---
 
-_Version: 0.44.1_
+_Version: 0.44.11_
 _Technical layout reviewed: 14 September 2026_
 _Generated from codebase analysis and ADR documentation_
 _Release owner updates both version markers after review; validation is read-only._

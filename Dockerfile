@@ -16,6 +16,7 @@ RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
 
 # Copy workspace config + packages/ so pnpm can resolve workspace:* deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY patches ./patches/
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages ./packages/
 COPY prisma.config.ts ./
