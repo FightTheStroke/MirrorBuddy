@@ -13,7 +13,7 @@ import {
   logDeletionAudit,
 } from '@/app/api/privacy/delete-my-data/helpers';
 import { cookies } from 'next/headers';
-import { clearSessionCookies } from '@/lib/auth/session-cookies';
+import { clearSessionCookies } from '@/lib/auth/server';
 
 /**
  * GET /api/user/data - Export all user data (GDPR portability)

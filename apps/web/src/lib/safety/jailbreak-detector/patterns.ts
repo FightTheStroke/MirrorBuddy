@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-unsafe-regex -- hand-audited constant jailbreak patterns; no nested quantifiers over user input (no ReDoS). Reviewed in PR #541. */
 /**
  * Jailbreak Detection Patterns
  * Pattern definitions for detecting prompt injection attempts

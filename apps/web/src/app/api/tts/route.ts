@@ -17,7 +17,7 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit';
 import { logger } from '@/lib/logger';
-import { sanitizeUpstreamError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError } from '@/lib/ai';
 import { pipe } from '@/lib/api/pipe';
 import { withSentry, withCSRF, withAuth } from '@/lib/api/middlewares';
 import { isFeatureEnabled } from '@/lib/feature-flags/feature-flags-service';

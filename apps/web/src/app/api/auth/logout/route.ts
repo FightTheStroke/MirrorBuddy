@@ -1,8 +1,11 @@
 import { cookies } from 'next/headers';
-import { validateAuth, type AuthResult } from '@/lib/auth/session-auth';
-import { AuthenticationError } from '@/lib/auth/auth-error';
-import { revokeSession } from '@/lib/auth/session-revocation';
-import { clearSessionCookies } from '@/lib/auth/session-cookies';
+import {
+  validateAuth,
+  type AuthResult,
+  AuthenticationError,
+  revokeSession,
+  clearSessionCookies,
+} from '@/lib/auth/server';
 import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
 
 export const revalidate = 0;

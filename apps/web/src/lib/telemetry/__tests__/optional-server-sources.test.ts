@@ -32,6 +32,7 @@ vi.mock('@/lib/logger', () => {
 });
 vi.mock('@/lib/auth/server', () => ({
   validateAuth: async () => ({ authenticated: true, userId: 'eligible-user' }),
+  validateSessionOwnership: vi.fn(),
 }));
 vi.mock('@/lib/db', () => ({
   prisma: {

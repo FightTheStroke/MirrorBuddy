@@ -1,15 +1,15 @@
 /** Manages onboarding progress, profile data and voice session state. */
 
 import { create } from 'zustand';
-import { csrfFetch } from '@/lib/auth';
-import { AUTH_COOKIE_NAME } from '@/lib/auth';
 import {
+  csrfFetch,
+  AUTH_COOKIE_NAME,
   getUserIdFromCookie,
   getClientIdentity,
   requireClientUserId,
   setClientIdentity,
   whenIdentitySettled,
-} from '@/lib/auth/client-auth';
+} from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import {
   type OnboardingStep,

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   limit: vi.fn(),
 }));
 vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
   validateAuth: async () => ({ authenticated: true, userId: 'eligible-user' }),
 }));
 vi.mock('@/lib/db', () => ({

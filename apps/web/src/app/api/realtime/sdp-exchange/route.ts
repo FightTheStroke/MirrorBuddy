@@ -3,7 +3,7 @@
 // Handles CORS issues by proxying the SDP exchange server-side
 // ============================================================================
 
-import { sanitizeUpstreamError, describeUpstreamError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError, describeUpstreamError } from '@/lib/ai';
 import { NextResponse } from 'next/server';
 import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
 import { checkRateLimitAsync, getClientIdentifier, rateLimitResponse } from '@/lib/rate-limit';

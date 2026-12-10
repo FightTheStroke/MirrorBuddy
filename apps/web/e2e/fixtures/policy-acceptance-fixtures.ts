@@ -75,7 +75,6 @@ export const test = base.extend<object, { policy: PolicyAcceptance }>({
       const contexts: APIRequestContext[] = [];
       let window: Awaited<ReturnType<typeof claimPolicyWindow>> | undefined;
       const record = (name: string, evidence: unknown) =>
-        // eslint-disable-next-line security/detect-non-literal-fs-filename -- Trusted runner metadata supplies the directory; basename is fixed.
         appendFileSync(
           join(options.directory, 'case-evidence.jsonl'),
           JSON.stringify({ at: new Date().toISOString(), name, evidence }) + '\n',
@@ -216,7 +215,6 @@ export const test = base.extend<object, { policy: PolicyAcceptance }>({
               where: { userId: { in: [adminId, memberId] } },
             }),
           };
-          // eslint-disable-next-line security/detect-non-literal-fs-filename -- Trusted runner metadata supplies the directory; basename is fixed.
           writeFileSync(join(options.directory, 'owned-cleanup.json'), JSON.stringify(remaining));
           expect(remaining).toEqual({ flags: 0, users: 0, audits: 0, sessions: 0 });
           await disconnectPrisma();

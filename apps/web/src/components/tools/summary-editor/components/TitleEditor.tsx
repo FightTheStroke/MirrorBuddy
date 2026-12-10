@@ -8,7 +8,7 @@
  */
 
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+
 import { Edit2, Check, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { EditState } from '../types';
@@ -63,23 +63,18 @@ export function TitleEditor({
         </div>
       ) : (
         <>
-          {}
-          <h2
-            className={cn(
-              'flex-1 text-xl font-bold text-slate-900 dark:text-white',
-              !readOnly && 'cursor-pointer hover:text-primary transition-colors',
+          <h2 className="flex-1 text-xl font-bold text-slate-900 dark:text-white">
+            {readOnly ? (
+              title
+            ) : (
+              <button
+                type="button"
+                className="w-full cursor-pointer rounded-sm text-left hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onClick={() => onStartEdit({ type: 'title' }, title)}
+              >
+                {title}
+              </button>
             )}
-            role={!readOnly ? 'button' : undefined}
-            tabIndex={!readOnly ? 0 : undefined}
-            onClick={() => !readOnly && onStartEdit({ type: 'title' }, title)}
-            onKeyDown={(e) => {
-              if (!readOnly && (e.key === 'Enter' || e.key === ' ')) {
-                e.preventDefault();
-                onStartEdit({ type: 'title' }, title);
-              }
-            }}
-          >
-            {title}
           </h2>
           {!readOnly && (
             <Button

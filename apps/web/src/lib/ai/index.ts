@@ -11,7 +11,7 @@ export {
   quickRoute,
   type RoutingResult,
   type RoutingContext,
-} from "./character-router";
+} from './character-router';
 
 // Handoff management
 export {
@@ -19,15 +19,11 @@ export {
   mightNeedHandoff,
   type HandoffContext,
   type HandoffAnalysis,
-} from "./handoff-manager";
+} from './handoff-manager';
 
 // Intent detection
-export {
-  detectIntent,
-  getCharacterTypeLabel,
-  shouldSuggestRedirect,
-} from "./intent-detection";
-export type { DetectedIntent, CharacterType } from "./intent-detection";
+export { detectIntent, getCharacterTypeLabel, shouldSuggestRedirect } from './intent-detection';
+export type { DetectedIntent, CharacterType } from './intent-detection';
 
 // Parent mode
 export {
@@ -35,7 +31,7 @@ export {
   formatLearningsForParentMode,
   generateParentModePrompt,
   getParentModeGreeting,
-} from "./parent-mode";
+} from './parent-mode';
 
 // Provider check
 export {
@@ -43,13 +39,19 @@ export {
   hasOllamaProvider,
   hasAnyProvider,
   getProviderCheckStatus,
-} from "./provider-check";
+} from './provider-check';
 
 // Provider types (client-safe type-only exports)
-export type { AIProviderType } from "./providers/provider-interface";
+export type { AIProviderType } from './providers/provider-interface';
 
 // Transparency (client-safe)
+export { assessResponseTransparency, type TransparencyContext } from './transparency';
+
+// Upstream (Azure) error sanitising and realtime deployment resolution (pure, client-safe)
 export {
-  assessResponseTransparency,
-  type TransparencyContext,
-} from "./transparency";
+  sanitizeUpstreamError,
+  describeUpstreamError,
+  AzureHttpError,
+  type SanitizedUpstreamError,
+} from './providers/azure-errors';
+export { resolveRealtimeDeployment } from './realtime-deployment';

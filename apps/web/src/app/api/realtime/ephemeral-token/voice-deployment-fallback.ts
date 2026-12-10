@@ -15,7 +15,7 @@
  * `azure-errors.sanitizer.test.ts`.
  */
 
-import type { SanitizedUpstreamError } from '@/lib/ai/providers/azure-errors';
+import type { SanitizedUpstreamError } from '@/lib/ai';
 
 /** Azure error codes meaning "this deployment cannot serve the request at all". */
 const DEPLOYMENT_GONE_CODES = [

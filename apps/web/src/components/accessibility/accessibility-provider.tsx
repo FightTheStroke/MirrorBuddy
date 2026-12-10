@@ -2,8 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
-import { useAccessibilityStore } from '@/lib/accessibility';
-import { resolveSpeechLanguage, selectSpeechVoice } from '@/lib/accessibility/speech-locale';
+import {
+  useAccessibilityStore,
+  resolveSpeechLanguage,
+  selectSpeechVoice,
+} from '@/lib/accessibility';
 import { SkipLink } from './skip-link';
 import { plainReplyText } from '@/lib/text/inline-markdown';
 

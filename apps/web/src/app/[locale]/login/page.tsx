@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { Eye, EyeOff, LogIn, UserPlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { requireIdentityRefresh } from '@/lib/auth/client-auth';
+import { requireIdentityRefresh } from '@/lib/auth';
 
 interface LoginResponse {
   user?: {

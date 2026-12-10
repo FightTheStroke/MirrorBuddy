@@ -10,8 +10,7 @@ import { NextResponse } from 'next/server';
 import { pipe, withSentry, withCSRF, withAdmin } from '@/lib/api/middlewares';
 import { logAdminAction } from '@/lib/admin/audit-service';
 import { prisma } from '@/lib/db';
-import { setUserDisabled } from '@/lib/auth/session-revocation';
-import { requireActiveSession } from '@/lib/auth/session-transaction';
+import { setUserDisabled, requireActiveSession } from '@/lib/auth/server';
 import { logger } from '@/lib/logger';
 
 export const revalidate = 0;

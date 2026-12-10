@@ -204,67 +204,87 @@ export const noMissingI18nKeys = {
       return {};
     }
 
-    // Track the current namespace in scope
-    let currentNamespace = null;
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+
+    // Namespace argument of useTranslations("ns") / getTranslations("ns" | { namespace })
+    function translatorNamespace(init) {
+      let expr = init;
+      if (expr && expr.type === "AwaitExpression") expr = expr.argument;
+      if (
+        !expr ||
+        expr.type !== "CallExpression" ||
+        expr.callee.type !== "Identifier" ||
+        (expr.callee.name !== "useTranslations" &&
+          expr.callee.name !== "getTranslations")
+      ) {
+        return null;
+      }
+      const arg = expr.arguments[0];
+      if (!arg) return null;
+      if (arg.type === "Literal" && typeof arg.value === "string") return arg.value;
+      if (arg.type === "ObjectExpression") {
+        for (const prop of arg.properties) {
+          if (
+            prop.type === "Property" &&
+            !prop.computed &&
+            ((prop.key.type === "Identifier" && prop.key.name === "namespace") ||
+              (prop.key.type === "Literal" && prop.key.value === "namespace")) &&
+            prop.value.type === "Literal" &&
+            typeof prop.value.value === "string"
+          ) {
+            return prop.value.value;
+          }
+        }
+      }
+      return null;
+    }
+
+    // Resolve the translator variable (lexically scoped) to its own namespace
+    function namespaceForCallee(node) {
+      let scope = sourceCode.getScope(node);
+      while (scope) {
+        const variable = scope.set.get(node.callee.name);
+        if (variable) {
+          const def = variable.defs[0];
+          if (def && def.node.type === "VariableDeclarator" && def.node.id.type === "Identifier") {
+            return translatorNamespace(def.node.init);
+          }
+          return null;
+        }
+        scope = scope.upper;
+      }
+      return null;
+    }
 
     return {
       CallExpression(node) {
-        // Check useTranslations("namespace") and getTranslations("namespace")
-        if (node.callee.type === "Identifier") {
-          const funcName = node.callee.name;
+        if (node.callee.type !== "Identifier" || node.arguments.length === 0) return;
+        const funcName = node.callee.name;
 
-          if (
-            (funcName === "useTranslations" ||
-              funcName === "getTranslations") &&
-            node.arguments.length > 0
-          ) {
-            const arg = node.arguments[0];
-            if (arg.type === "Literal" && typeof arg.value === "string") {
-              const namespace = arg.value;
-
-              // Validate namespace exists
-              if (!namespaceExists(namespace)) {
-                context.report({
-                  node: arg,
-                  messageId: "missingNamespace",
-                  data: {
-                    namespace,
-                    available: NAMESPACES.join(", "),
-                  },
-                });
-                return;
-              }
-
-              // Set current namespace for subsequent t() calls
-              currentNamespace = namespace;
-            }
+        if (funcName === "useTranslations" || funcName === "getTranslations") {
+          const namespace = translatorNamespace(
+            node.parent && node.parent.type === "AwaitExpression" ? node.parent : node,
+          );
+          if (namespace && !namespaceExists(namespace)) {
+            context.report({
+              node: node.arguments[0],
+              messageId: "missingNamespace",
+              data: { namespace, available: NAMESPACES.join(", ") },
+            });
           }
+          return;
+        }
 
-          // Check t("key") calls
-          if (funcName === "t" && node.arguments.length > 0) {
-            const arg = node.arguments[0];
-            if (arg.type === "Literal" && typeof arg.value === "string") {
-              const key = arg.value;
-
-              // Skip validation if we don't know the namespace
-              if (!currentNamespace) {
-                return;
-              }
-
-              // Validate key exists
-              if (!keyExists(currentNamespace, key)) {
-                context.report({
-                  node: arg,
-                  messageId: "missingKey",
-                  data: {
-                    namespace: currentNamespace,
-                    key,
-                    locale: REFERENCE_LOCALE,
-                  },
-                });
-              }
-            }
-          }
+        const arg = node.arguments[0];
+        if (arg.type !== "Literal" || typeof arg.value !== "string") return;
+        const namespace = namespaceForCallee(node);
+        if (!namespace || !namespaceExists(namespace)) return;
+        if (!keyExists(namespace, arg.value)) {
+          context.report({
+            node: arg,
+            messageId: "missingKey",
+            data: { namespace, key: arg.value, locale: REFERENCE_LOCALE },
+          });
         }
       },
     };

@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { logoutClient, type LogoutScope } from '@/lib/auth/client-auth';
+import { logoutClient, type LogoutScope } from '@/lib/auth';
 import { Button } from './button';
 
 export function LogoutActions({ testId = 'logout-button' }: { testId?: string }) {

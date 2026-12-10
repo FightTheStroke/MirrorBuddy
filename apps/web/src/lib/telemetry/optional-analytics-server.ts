@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { COPPA_AGE_THRESHOLD } from '@/lib/compliance/coppa-service';
+import { COPPA_AGE_THRESHOLD } from '@/lib/compliance/server';
 import { migrateConsent } from '@/lib/consent/consent-migration';
 import { CONSENT_VERSION, isConsentTimestamp } from '@/lib/consent/unified-consent';
 

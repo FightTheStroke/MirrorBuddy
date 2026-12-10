@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { validateAuth } from '@/lib/auth/server';
+import {
+  validateAuth,
+  createGuestSession,
+  setSessionCookies,
+  AuthenticationError,
+} from '@/lib/auth/server';
 import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
-import { createGuestSession } from '@/lib/auth/session-issuance';
-import { setSessionCookies } from '@/lib/auth/session-cookies';
-import { AuthenticationError } from '@/lib/auth/auth-error';
 import { calculateAndPublishAdminCounts } from '@/lib/helpers/publish-admin-counts';
 import {
   COPPA_AGE_THRESHOLD,

@@ -13,6 +13,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, PhoneOff, CheckCircle2 } from 'lucide-react';
 import { isFeatureEnabled } from '@/lib/feature-flags/client';
@@ -35,6 +36,7 @@ export function CallingOverlay({
   errorMessage,
   onCancel,
 }: CallingOverlayProps) {
+  const t = useTranslations('chat.callingOverlay');
   const [hiddenAfterConnect, setHiddenAfterConnect] = useState(false);
 
   // Check feature flag BEFORE any hooks to maintain consistent hook order
@@ -97,7 +99,7 @@ export function CallingOverlay({
         className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm"
         role="dialog"
         aria-modal="true"
-        aria-label="Voice connection status"
+        aria-label={t('statusLabel')}
       >
         <motion.div
           initial={disableAnimations ? undefined : { scale: 0.9, opacity: 0 }}
@@ -162,11 +164,8 @@ export function CallingOverlay({
 
               {state === 'ringing' && (
                 <>
-                  {}
-                  <p className="text-sm text-slate-400">Establishing voice connection</p>
-                  {onCancel && (
-                    <p className="text-xs text-slate-500 mt-2">Press Escape to cancel</p>
-                  )}
+                  <p className="text-sm text-slate-400">{t('establishing')}</p>
+                  {onCancel && <p className="text-xs text-slate-500 mt-2">{t('pressEscape')}</p>}
                 </>
               )}
             </div>

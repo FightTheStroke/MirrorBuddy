@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { VISITOR_COOKIE_NAME, TRIAL_CONSENT_COOKIE } from '@/lib/auth/cookie-constants';
+import { VISITOR_COOKIE_NAME, TRIAL_CONSENT_COOKIE } from '@/lib/auth';
 import { findOwnedTrialSession, hasTrialConsent } from '@/lib/trial/trial-request';
 import { requestTrialEmailVerification, updateTrialEmail } from '@/lib/trial/trial-service';
 import { logger } from '@/lib/logger';

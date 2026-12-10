@@ -21,7 +21,7 @@
 import { useTranslations } from 'next-intl';
 import { Info, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { resolveBlockExplanation } from '@/lib/safety/ui';
+import { resolveBlockExplanation } from '@/lib/safety';
 
 export interface SafetyBlockExplanationProps {
   /** Raw internal filter category from the safety layer (e.g. 'pii', 'stem_x'). */

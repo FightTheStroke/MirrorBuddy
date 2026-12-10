@@ -5,8 +5,7 @@ import { useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { csrfFetch } from '@/lib/auth';
-import { requireClientUserId, requireIdentityRefresh } from '@/lib/auth/client-auth';
+import { csrfFetch, requireClientUserId, requireIdentityRefresh } from '@/lib/auth';
 type FormState = 'idle' | 'submitting' | 'success' | 'error';
 interface PasswordRequirement {
   label: string;

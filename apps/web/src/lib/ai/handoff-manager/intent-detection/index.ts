@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-regexp -- RegExp built from hardcoded subjectPatterns constants, not user input. Reviewed in PR #541. */
 /**
  * Intent detection for handoff analysis
  */

@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-unsafe-regex -- hand-audited constant patterns; no nested quantifiers over user input (no ReDoS). Reviewed in PR #541. */
 /**
  * Jailbreak Flagging Service
  * Part of Ethical Design Hardening (F-15)

@@ -316,6 +316,7 @@
       "wrong": "Wrong answer. Try again or ask a grown-up.",
       "submit": "Continue",
       "cancel": "Go back"
-    }
+    },
+    "retry": "Retry"
   }
 }

@@ -24,3 +24,5 @@ export type { MindmapKeyboardNavOptions } from './mindmap-keyboard-nav';
 
 export { resolveSpeechLanguage, selectSpeechVoice } from './speech-locale';
 export type { SpeechVoiceLike, SpeechVoiceMatch, SpeechVoiceSelection } from './speech-locale';
+
+export { resolveReadableTextOnColor, resolveAccessibleAccentColor } from './accent-contrast';

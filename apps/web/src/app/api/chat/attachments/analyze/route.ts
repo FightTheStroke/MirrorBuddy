@@ -4,7 +4,7 @@ import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
 import { extractUserIdWithCoppaCheck } from '@/app/api/chat/auth-handler';
 import { checkAndIncrementTrialToolUsage } from '@/app/api/chat/trial-handler';
 import { getActiveProvider } from '@/lib/ai/server';
-import { TRIAL_CONSENT_COOKIE, VISITOR_COOKIE_NAME } from '@/lib/auth/cookie-constants';
+import { TRIAL_CONSENT_COOKIE, VISITOR_COOKIE_NAME } from '@/lib/auth';
 import { canUseAttachmentTool } from '@/lib/conversation/attachments/server';
 import {
   MAX_OCR_REQUEST_CHARS,

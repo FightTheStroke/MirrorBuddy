@@ -15,7 +15,11 @@ vi.mock('@/lib/db', async () => {
   return { prisma: createMockPrisma() };
 });
 
-vi.mock('@/lib/auth/server');
+vi.mock('@/lib/auth/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/server')>()),
+  hashPassword: vi.fn(),
+  validatePasswordStrength: vi.fn(),
+}));
 vi.mock('@/lib/logger', () => ({
   logger: {
     info: vi.fn(),

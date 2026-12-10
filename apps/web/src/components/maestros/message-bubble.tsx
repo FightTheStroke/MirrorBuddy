@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Volume2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FormattedReply } from '@/components/chat/formatted-reply';
-import { resolveReadableTextOnColor } from '@/lib/accessibility/accent-contrast';
+import { resolveReadableTextOnColor } from '@/lib/accessibility';
 import type { ChatMessage, Maestro } from '@/types';
 import { useTranslations } from 'next-intl';
 

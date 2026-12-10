@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-regexp -- keywords are sanitized to word chars by extractKeywords before RegExp construction. Reviewed in PR #541. */
 /**
  * Hybrid Retrieval Service
  * Combines semantic (vector) and keyword search for improved retrieval accuracy.

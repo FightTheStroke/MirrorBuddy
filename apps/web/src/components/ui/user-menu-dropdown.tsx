@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { User, Key, Settings, LogOut } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { logoutClient, type LogoutScope } from '@/lib/auth/client-auth';
+import { logoutClient, type LogoutScope } from '@/lib/auth';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
 import { cn } from '@/lib/utils';
 

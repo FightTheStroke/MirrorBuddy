@@ -12,6 +12,7 @@
 
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRef, useEffect, type ReactNode } from 'react';
 
 export interface ConversationShellProps {
@@ -37,6 +38,7 @@ export function ConversationShell({
   className = '',
   autoScroll = true,
 }: ConversationShellProps) {
+  const t = useTranslations('chat');
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -58,7 +60,7 @@ export function ConversationShell({
         className="flex-1 overflow-y-auto px-4 py-2"
         role="log"
         aria-live="polite"
-        aria-label="Conversation messages"
+        aria-label={t('conversationMessagesLabel')}
       >
         {children}
 

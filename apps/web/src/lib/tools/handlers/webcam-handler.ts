@@ -4,7 +4,7 @@
 // F-02: All tools available during conversations
 // ============================================================================
 
-import { sanitizeUpstreamError, AzureHttpError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError, AzureHttpError } from '@/lib/ai';
 import { registerToolHandler } from '../tool-executor';
 import { nanoid } from 'nanoid';
 import { logger } from '@/lib/logger';

@@ -11,6 +11,7 @@ import {
 } from '@/lib/telemetry/__tests__/analytics-fixtures';
 
 vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
   validateAuth: async () => ({ authenticated: true, userId: 'eligible-user' }),
 }));
 vi.mock('@/lib/db', async () => {

@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
-import { validateAuth, validateSessionOwnership } from '@/lib/auth/session-auth';
-import { VISITOR_COOKIE_NAME, validateVisitorId } from '@/lib/auth/cookie-constants';
+import { validateAuth, validateSessionOwnership } from '@/lib/auth/server';
+import { VISITOR_COOKIE_NAME, validateVisitorId } from '@/lib/auth';
 
 export interface StreamingAuthResult {
   authenticated: boolean;

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { validateVisitorId } from '@/lib/auth/cookie-constants';
+import { validateVisitorId } from '@/lib/auth';
 
 export function hasTrialConsent(value: string | null | undefined): boolean {
   if (!value) return false;

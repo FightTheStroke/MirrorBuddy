@@ -5,7 +5,7 @@
  */
 
 import { logger } from '@/lib/logger';
-import { sanitizeUpstreamError, AzureHttpError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError, AzureHttpError } from '@/lib/ai';
 
 /**
  * Result from embedding generation

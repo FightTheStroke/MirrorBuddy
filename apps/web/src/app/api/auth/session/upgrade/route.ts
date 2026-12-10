@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { pipe, withSentry, withCSRF, withAuth } from '@/lib/api/middlewares';
-import { upgradeLegacySession } from '@/lib/auth/session-issuance';
-import { setSessionCookies } from '@/lib/auth/session-cookies';
+import { upgradeLegacySession, setSessionCookies } from '@/lib/auth/server';
 
 export const POST = pipe(
   withSentry('/api/auth/session/upgrade'),

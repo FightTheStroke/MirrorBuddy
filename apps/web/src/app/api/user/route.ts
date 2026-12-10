@@ -8,10 +8,12 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { validateAuth } from '@/lib/auth/server';
-import { createGuestSession } from '@/lib/auth/session-issuance';
-import { setSessionCookies } from '@/lib/auth/session-cookies';
-import { AuthenticationError } from '@/lib/auth/auth-error';
+import {
+  validateAuth,
+  createGuestSession,
+  setSessionCookies,
+  AuthenticationError,
+} from '@/lib/auth/server';
 import { calculateAndPublishAdminCounts } from '@/lib/helpers/publish-admin-counts';
 import { assignBaseTierToNewUser } from '@/lib/tier/server';
 import { pipe, withSentry } from '@/lib/api/middlewares';

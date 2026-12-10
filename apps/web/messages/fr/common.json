@@ -316,6 +316,7 @@
       "wrong": "Mauvaise réponse. Réessaie ou demande à un grand.",
       "submit": "Continuer",
       "cancel": "Retour"
-    }
+    },
+    "retry": "Réessayer"
   }
 }

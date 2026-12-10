@@ -21,6 +21,7 @@
 
 import { test, expect, toLocalePath } from './fixtures/a11y-fixtures';
 import AxeBuilder from '@axe-core/playwright';
+import { waitForSettledPage } from './helpers/page-settle';
 
 // Main user-facing pages (excludes admin, showcase, test pages)
 const PAGES_TO_TEST = [
@@ -56,8 +57,7 @@ test.describe('WCAG 2.1 AA Compliance', () => {
   for (const page of PAGES_TO_TEST) {
     test(`${page.name} (${page.path}) passes axe-core`, async ({ page: playwrightPage }) => {
       await playwrightPage.goto(page.path);
-      await playwrightPage.waitForLoadState('domcontentloaded');
-      await playwrightPage.waitForTimeout(500);
+      await waitForSettledPage(playwrightPage);
 
       const results = await new AxeBuilder({ page: playwrightPage })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

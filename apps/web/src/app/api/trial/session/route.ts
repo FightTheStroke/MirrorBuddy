@@ -8,11 +8,7 @@ import {
 } from '@/lib/trial/trial-service';
 import { logger } from '@/lib/logger';
 import { validateAuth } from '@/lib/auth/server';
-import {
-  VISITOR_COOKIE_NAME,
-  TRIAL_CONSENT_COOKIE,
-  validateVisitorId,
-} from '@/lib/auth/cookie-constants';
+import { VISITOR_COOKIE_NAME, TRIAL_CONSENT_COOKIE, validateVisitorId } from '@/lib/auth';
 import { findOwnedTrialSession, hasTrialConsent } from '@/lib/trial/trial-request';
 import { checkAbuse, incrementAbuseScore } from '@/lib/trial/anti-abuse';
 import { prisma } from '@/lib/db';

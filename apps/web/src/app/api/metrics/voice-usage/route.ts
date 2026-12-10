@@ -14,7 +14,7 @@ import { recordVoiceUsage } from '@/lib/metrics/voice-usage-service';
 import { resolveVoiceModel } from '@/lib/metrics/voice-model';
 import { isVoiceUsageId } from '@/lib/metrics/voice-usage-validation';
 import { VoiceUsageConflictError } from '@/lib/metrics/voice-usage-identity';
-import { validateSessionOwnership } from '@/lib/auth/session-auth';
+import { validateSessionOwnership } from '@/lib/auth/server';
 
 export const revalidate = 0;
 

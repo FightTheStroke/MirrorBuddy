@@ -13,7 +13,7 @@ import {
   IdentityUnavailableError,
   isSameAccount,
   whenIdentitySettled,
-} from '@/lib/auth/client-auth';
+} from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { isTransientNetworkError, retryNetworkRead } from '@/lib/resilience/network-read';
 

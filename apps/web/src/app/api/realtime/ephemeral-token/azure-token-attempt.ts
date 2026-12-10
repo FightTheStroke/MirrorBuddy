@@ -7,10 +7,7 @@
  * patience and no fallback is ever tried.
  */
 
-import {
-  sanitizeUpstreamError,
-  type SanitizedUpstreamError,
-} from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError, type SanitizedUpstreamError } from '@/lib/ai';
 import {
   resolveGaFallbackChain,
   shouldTryNextDeployment,

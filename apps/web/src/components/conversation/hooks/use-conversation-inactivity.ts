@@ -9,7 +9,7 @@ import { logger } from '@/lib/logger';
 import { inactivityMonitor } from '@/lib/conversation/inactivity-monitor';
 import { endConversationWithSummary } from '../utils/conversation-helpers';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { getClientIdentity } from '@/lib/auth/client-auth';
+import { getClientIdentity } from '@/lib/auth';
 import type { ActiveCharacter } from '@/lib/stores/conversation-flow-store';
 
 interface ConversationsByCharacter {

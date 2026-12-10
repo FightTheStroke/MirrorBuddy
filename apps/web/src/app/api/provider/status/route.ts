@@ -7,7 +7,7 @@
 import { NextResponse } from 'next/server';
 import { pipe, withSentry } from '@/lib/api/middlewares';
 import { isFeatureEnabled } from '@/lib/feature-flags/feature-flags-service';
-import { resolveRealtimeDeployment } from '@/lib/ai/realtime-deployment';
+import { resolveRealtimeDeployment } from '@/lib/ai';
 
 export const revalidate = 0;
 interface EnvVarStatus {

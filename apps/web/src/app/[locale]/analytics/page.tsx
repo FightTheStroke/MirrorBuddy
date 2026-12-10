@@ -14,7 +14,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Loader2, RefreshCw, AlertCircle, Target, Lightbulb, Brain, Lock } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
+import { RefreshCw, AlertCircle, Target, Lightbulb, Brain, Lock } from 'lucide-react';
 import { useTierFeatures } from '@/hooks/useTierFeatures';
 import { AnalyticsScoreCard } from './components/analytics-score-card';
 import { AnalyticsListCard } from './components/analytics-list-card';
@@ -98,7 +99,7 @@ export default function StudentAnalyticsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+        <Spinner className="text-slate-400" />
         <span className="ml-2 text-sm text-slate-500">{t('loading')}</span>
       </div>
     );

@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   cookie: vi.fn(),
 }));
 vi.mock('@/lib/auth/server', () => ({
+  validateSessionOwnership: vi.fn(),
   validateAuth: mocks.auth,
   VISITOR_COOKIE_NAME: 'mirrorbuddy-visitor-id',
   TRIAL_CONSENT_COOKIE: 'mirrorbuddy-trial-consent',

@@ -3,7 +3,7 @@
  * @brief User ID utility
  */
 
-import { requireClientUserId } from '@/lib/auth/client-auth';
+import { requireClientUserId } from '@/lib/auth';
 
 export function getUserId(): string {
   return requireClientUserId();

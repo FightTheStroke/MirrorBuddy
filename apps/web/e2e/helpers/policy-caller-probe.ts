@@ -16,7 +16,6 @@ async function main() {
       control: z.string().url(),
       controlToken: z.string().min(16),
     })
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- CLI input file comes from the trusted local acceptance runner.
     .parse(JSON.parse(readFileSync(process.argv[2], 'utf8')));
   if (new URL(input.control).hostname !== '127.0.0.1') throw new Error('Loopback control required');
   const [flags, writer, degradation, voice, { prisma, dbPool }] = await Promise.all([
@@ -227,7 +226,6 @@ async function main() {
       listenerAfter: process.listenerCount('unhandledRejection'),
       unhandled,
     };
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Trusted runner-config directory and fixed evidence basename.
     writeFileSync(join(input.directory, 'caller-evidence.json'), JSON.stringify(evidence), {
       mode: 0o600,
     });

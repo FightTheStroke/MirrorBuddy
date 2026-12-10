@@ -136,3 +136,6 @@ export {
   makeGrownUpChallenge,
   type GrownUpChallenge,
 } from './grown-up-gate-state';
+
+// Block explanations for the safety UI (pure, client-safe)
+export { resolveBlockExplanation } from './ui';

@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 interface SpinnerProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  /** Spoken text for a wait that nothing visible describes; omit it when a visible label sits next to the spinner. */
+  label?: string;
 }
 
 const sizeClasses = {
@@ -12,8 +14,12 @@ const sizeClasses = {
   lg: 'w-8 h-8',
 };
 
-export function Spinner({ className, size = 'md' }: SpinnerProps) {
+export function Spinner({ className, size = 'md', label }: SpinnerProps) {
   return (
-    <Loader2 className={cn('animate-spin', sizeClasses[size], className)} aria-label="Loading" />
+    <Loader2
+      className={cn('animate-spin', sizeClasses[size], className)}
+      aria-hidden={label ? undefined : true}
+      aria-label={label}
+    />
   );
 }

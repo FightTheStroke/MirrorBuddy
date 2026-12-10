@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({
   audit: vi.fn(),
   hash: vi.fn(),
 }));
-vi.mock('@/lib/auth/server', () => ({
+vi.mock('@/lib/auth/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/server')>()),
   validateAdminAuth: mocks.auth,
   generateRandomPassword: () => 'temporary-password',
   hashPassword: mocks.hash,

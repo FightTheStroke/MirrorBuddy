@@ -1,7 +1,7 @@
 'use client';
 
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { refreshClientIdentity } from '@/lib/auth/client-auth';
+import { refreshClientIdentity } from '@/lib/auth';
 
 export function useAdminStatus() {
   const identity = useClientIdentity();

@@ -14,7 +14,7 @@ import {
   subscribeClientIdentity,
   whenIdentitySettled,
   type ClientIdentity,
-} from '@/lib/auth/client-auth';
+} from '@/lib/auth';
 import {
   allowConfirmedRead,
   confirmAnalyticsPermission,

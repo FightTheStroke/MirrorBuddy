@@ -2,7 +2,7 @@
  * Homework analysis helpers
  */
 
-import { sanitizeUpstreamError } from '@/lib/ai/providers/azure-errors';
+import { sanitizeUpstreamError } from '@/lib/ai';
 import { logger } from '@/lib/logger';
 
 export interface HomeworkStep {

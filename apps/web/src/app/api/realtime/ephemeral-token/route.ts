@@ -4,7 +4,7 @@
 // SECURITY: API key is NEVER exposed to client
 // ============================================================================
 
-import { describeUpstreamError } from '@/lib/ai/providers/azure-errors';
+import { describeUpstreamError } from '@/lib/ai';
 import { NextResponse } from 'next/server';
 import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
 import {

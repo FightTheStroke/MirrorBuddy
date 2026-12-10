@@ -35,8 +35,15 @@ const eslintConfig = defineConfig([
   // eslint-config-next only enables 6/34 rules as "warn". This enforces all recommended rules.
   // All violations fixed — enforced as "error" to prevent regressions.
   {
-    files: ["src/**/*.tsx"],
-    rules: jsxA11y.flatConfigs.recommended.rules,
+    files: ["apps/web/src/**/*.tsx"],
+    rules: {
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // Scrollable regions must be keyboard-focusable (axe scrollable-region-focusable)
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
+    },
   },
   // Scripts, dev tools, e2e, tests, public - not production code or controlled paths
   {
@@ -44,12 +51,12 @@ const eslintConfig = defineConfig([
       "scripts/**/*.ts",
       "tools/**/*.ts",
       "tools/**/*.mjs",
-      "e2e/**/*.ts",
+      "apps/web/e2e/**/*.ts",
       "**/*.spec.ts",
       "**/*.test.ts",
       "**/__tests__/**/*.ts",
-      "public/**/*.js",
-      "src/lib/storage/**/*.ts", // Local storage with controlled paths
+      "apps/web/public/**/*.js",
+      "apps/web/src/lib/storage/**/*.ts", // Local storage with controlled paths
     ],
     rules: {
       "security/detect-non-literal-fs-filename": "off",
@@ -59,17 +66,17 @@ const eslintConfig = defineConfig([
   // Safety/content filter patterns - intentionally complex regex for security
   {
     files: [
-      "src/lib/safety/**/*patterns*.ts",
-      "src/lib/safety/jailbreak-*.ts",
-      "src/lib/safety/output-sanitizer-*.ts",
-      "src/lib/safety/versioning/*.ts",
-      "src/lib/safety/escalation/*.ts",
-      "src/lib/ai/intent-detection/**/*.ts",
-      "src/lib/ai/handoff-manager/**/*.ts",
-      "src/lib/education/frustration-detection/**/*.ts",
-      "src/lib/privacy/anonymization-service.ts",
-      "src/lib/rag/hybrid-retrieval.ts",
-      "src/components/tools/webcam-capture/hooks/use-webcam-capture.ts",
+      "apps/web/src/lib/safety/**/*patterns*.ts",
+      "apps/web/src/lib/safety/jailbreak-*.ts",
+      "apps/web/src/lib/safety/output-sanitizer-*.ts",
+      "apps/web/src/lib/safety/versioning/*.ts",
+      "apps/web/src/lib/safety/escalation/*.ts",
+      "apps/web/src/lib/ai/intent-detection/**/*.ts",
+      "apps/web/src/lib/ai/handoff-manager/**/*.ts",
+      "apps/web/src/lib/education/frustration-detection/**/*.ts",
+      "apps/web/src/lib/privacy/anonymization-service.ts",
+      "apps/web/src/lib/rag/hybrid-retrieval.ts",
+      "apps/web/src/components/tools/webcam-capture/hooks/use-webcam-capture.ts",
     ],
     rules: {
       "security/detect-unsafe-regex": "off", // Intentional: security patterns
@@ -183,17 +190,17 @@ const eslintConfig = defineConfig([
   // Server: import { logger } from '@/lib/logger'
   // Client: import { clientLogger } from '@/lib/logger/client'
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
       // Logger implementations (they use console internally)
-      "src/lib/logger/**/*.ts",
+      "apps/web/src/lib/logger/**/*.ts",
       // Test files and setup
       "**/*.test.ts",
       "**/*.test.tsx",
       "**/__tests__/**",
-      "src/test/**",
+      "apps/web/src/test/**",
       // E2E test utilities
-      "src/e2e/**",
+      "apps/web/src/e2e/**",
     ],
     rules: {
       "no-console": [
@@ -209,19 +216,19 @@ const eslintConfig = defineConfig([
   // ADR 0015: Block localStorage writes outside authorized files
   // Only consent, trial visitor tracking, and accessibility settings are allowed
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
       // Authorized localStorage uses per ADR 0015
-      "src/lib/consent/**/*.ts", // GDPR consent management
-      "src/lib/storage/**/*.ts", // Legacy cleanup and migrations
-      "src/lib/trial/**/*.ts", // Trial visitor tracking (ADR 0056)
-      "src/components/trial/**/*.tsx", // Trial UI email capture (ADR 0056)
-      "src/lib/accessibility/**/*.ts", // Device-specific a11y settings
-      "src/app/cookies/**/*.tsx", // Cookie documentation page
-      "src/components/pwa/**/*.tsx", // PWA install banner dismissal
-      "src/lib/hooks/use-permissions.ts", // Browser permission caches
-      "src/lib/hooks/voice-session/transport-cache.ts", // WebRTC probe cache (device-specific)
-      "src/hooks/use-staging-data-filter.ts", // Dev tool: staging data toggle
+      "apps/web/src/lib/consent/**/*.ts", // GDPR consent management
+      "apps/web/src/lib/storage/**/*.ts", // Legacy cleanup and migrations
+      "apps/web/src/lib/trial/**/*.ts", // Trial visitor tracking (ADR 0056)
+      "apps/web/src/components/trial/**/*.tsx", // Trial UI email capture (ADR 0056)
+      "apps/web/src/lib/accessibility/**/*.ts", // Device-specific a11y settings
+      "apps/web/src/app/cookies/**/*.tsx", // Cookie documentation page
+      "apps/web/src/components/pwa/**/*.tsx", // PWA install banner dismissal
+      "apps/web/src/lib/hooks/use-permissions.ts", // Browser permission caches
+      "apps/web/src/lib/hooks/voice-session/transport-cache.ts", // WebRTC probe cache (device-specific)
+      "apps/web/src/hooks/use-staging-data-filter.ts", // Dev tool: staging data toggle
       // Test files
       "**/*.test.ts",
       "**/*.test.tsx",
@@ -234,10 +241,10 @@ const eslintConfig = defineConfig([
   // TF-03: Block direct imports of generateEmbedding - enforce privacy-aware wrapper
   // Prevents PII leakage into vector embeddings by requiring use of privacy-aware-embedding.ts
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
-      "src/lib/rag/embedding-service.ts", // Source of truth
-      "src/lib/rag/privacy-aware-embedding.ts", // Needs to import embedding-service
+      "apps/web/src/lib/rag/embedding-service.ts", // Source of truth
+      "apps/web/src/lib/rag/privacy-aware-embedding.ts", // Needs to import embedding-service
       "**/*.test.ts",
       "**/*.test.tsx",
       "**/__tests__/**",
@@ -247,12 +254,13 @@ const eslintConfig = defineConfig([
     },
   },
   // ADR 0005, 0034: EventSource must be closed in cleanup
-  // Warns about EventSource usage to remind developers about .close() in useEffect cleanup
+  // Reports `new EventSource` in a file that never calls .close() and does not hand the
+  // instance back to its caller (factory), so a leaking stream cannot ship.
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
       // SSE server-side implementations
-      "src/app/api/**/*.ts",
+      "apps/web/src/app/api/**/*.ts",
       // Test files
       "**/*.test.ts",
       "**/*.test.tsx",
@@ -265,7 +273,7 @@ const eslintConfig = defineConfig([
   // Plan 145 TF-03: Block .slice() truncation on system prompts
   // Voice prompts should use voice-prompt-builder.ts, not arbitrary truncation
   {
-    files: ["src/lib/hooks/voice-session/**/*.ts"],
+    files: ["apps/web/src/lib/hooks/voice-session/**/*.ts"],
     ignores: ["**/*.test.ts"],
     rules: {
       "local-rules/no-arbitrary-prompt-truncation": "warn",
@@ -305,10 +313,10 @@ const eslintConfig = defineConfig([
   // DEPRECATION: This rule is a subset of no-literal-strings-in-jsx below.
   // Once no-literal-strings-in-jsx is promoted to "error", remove this rule.
   {
-    files: ["src/**/*.tsx"],
+    files: ["apps/web/src/**/*.tsx"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-hardcoded-italian": "warn",
@@ -317,10 +325,11 @@ const eslintConfig = defineConfig([
   // i18n: Detect ALL hardcoded literal strings in JSX (language-agnostic)
   // Complements no-hardcoded-italian (Italian-specific) with broader coverage
   {
-    files: ["src/**/*.tsx"],
+    files: ["apps/web/src/**/*.tsx"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/__tests__/**",
+      "apps/web/src/**/*test-utils.tsx",
     ],
     rules: {
       "local-rules/no-literal-strings-in-jsx": "warn",
@@ -330,8 +339,8 @@ const eslintConfig = defineConfig([
   // providers.tsx and root layout run BEFORE LocaleProvider is mounted
   {
     files: [
-      "src/components/providers.tsx",
-      "src/app/layout.tsx",
+      "apps/web/src/components/providers.tsx",
+      "apps/web/src/app/layout.tsx",
     ],
     rules: {
       "local-rules/no-i18n-in-providers": "error",
@@ -340,11 +349,11 @@ const eslintConfig = defineConfig([
   // ADR 0091: Enforce camelCase for translation keys (no kebab-case)
   // Prevents mismatch between t("kebab-case") calls and camelCase JSON keys
   {
-    files: ["src/**/*.tsx", "src/**/*.ts"],
+    files: ["apps/web/src/**/*.tsx", "apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-kebab-case-i18n-keys": "error",
@@ -355,11 +364,11 @@ const eslintConfig = defineConfig([
   // NOTE: 1 false positive remains (admin.stripe is a nested object, not leaf key).
   // Escalate to "error" once the rule handles nested namespace keys correctly.
   {
-    files: ["src/**/*.tsx", "src/**/*.ts"],
+    files: ["apps/web/src/**/*.tsx", "apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.tsx",
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.tsx",
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-missing-i18n-keys": "warn",
@@ -368,10 +377,10 @@ const eslintConfig = defineConfig([
   // ADR 0105: Detect Prisma find-then-create race conditions (P2002)
   // Warns on prisma.model.create() preceded by prisma.model.find*() in same scope
   {
-    files: ["src/**/*.ts"],
+    files: ["apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-prisma-race-condition": "error",
@@ -409,8 +418,8 @@ const eslintConfig = defineConfig([
   // Fixtures provide /api/tos mock and wall bypasses. Without them, TosGateProvider
   // blocks all pointer events, causing systematic test failures.
   {
-    files: ["e2e/**/*.spec.ts"],
-    ignores: ["e2e/fixtures/**"],
+    files: ["apps/web/e2e/**/*.spec.ts"],
+    ignores: ["apps/web/e2e/fixtures/**"],
     rules: {
       "local-rules/require-e2e-fixtures": "warn",
     },
@@ -459,7 +468,7 @@ const eslintConfig = defineConfig([
   // All 465 violations fixed (Plan 136). Enforced as error to prevent regressions.
   // Use `npm run lint:boundaries` to check violations locally.
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
       "**/*.test.ts",
       "**/*.test.tsx",
@@ -490,7 +499,7 @@ const eslintConfig = defineConfig([
   // ADR 0045: Enforce barrel paths in test mocks and dynamic imports
   // vi.mock("@/lib/auth/session-auth") must use barrel "@/lib/auth/server"
   // await import("@/lib/auth/session-auth") must also use barrel paths
-  // "warn" during baseline reduction; escalate to "error" when violations reach 0.
+  // Violations are at 0 in apps/web, so this is enforced as "error" like the source block.
   {
     files: [
       "**/*.test.ts",
@@ -500,7 +509,7 @@ const eslintConfig = defineConfig([
     ],
     rules: {
       "local-rules/enforce-module-boundaries": [
-        "warn",
+        "error",
         {
           protectedModules: [
             "safety",
@@ -542,9 +551,9 @@ const eslintConfig = defineConfig([
   // ADR 0130: Enforce AI provider router - no direct provider imports
   // Use aiRouter from "@/lib/ai/providers/router" for automatic failover
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
-      "src/lib/ai/providers/**/*.ts", // Provider implementations and router
+      "apps/web/src/lib/ai/providers/**/*.ts", // Provider implementations and router
       "**/*.test.ts",
       "**/*.test.tsx",
       "**/__tests__/**",
@@ -568,7 +577,7 @@ const eslintConfig = defineConfig([
   // Plan 091: TODO/FIXME must reference a GitHub issue for tracking
   // Project policy is zero TODOs; this catches untracked ones at commit time
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
       "**/*.test.ts",
       "**/*.test.tsx",
@@ -581,9 +590,9 @@ const eslintConfig = defineConfig([
   // ADR 0128: Enforce media-bridge abstraction for camera/mic access
   // Raw navigator.mediaDevices breaks on Capacitor native builds
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
-      "src/lib/native/**/*.ts", // Media-bridge implementation (uses navigator.mediaDevices internally)
+      "apps/web/src/lib/native/**/*.ts", // Media-bridge implementation (uses navigator.mediaDevices internally)
       "**/*.test.ts",
       "**/*.test.tsx",
       "**/__tests__/**",

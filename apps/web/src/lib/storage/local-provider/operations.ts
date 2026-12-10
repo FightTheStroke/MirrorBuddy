@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-fs-filename -- paths are system-generated/sanitized (separators stripped, type whitelisted); local dev-only provider. Reviewed in PR #541. */
 /**
  * Local Provider Operations
  * File upload, download, delete, and list operations

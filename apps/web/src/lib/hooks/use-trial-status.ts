@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { z } from 'zod';
 import { trackTrialStart } from '@/lib/telemetry/trial-events';
 import { useClientIdentity } from '@/lib/auth/identity-provider';
-import { refreshClientIdentity } from '@/lib/auth/client-auth';
+import { refreshClientIdentity } from '@/lib/auth';
 
 interface TrialStatus {
   isTrialMode: boolean;

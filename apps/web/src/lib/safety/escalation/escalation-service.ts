@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-unsafe-regex -- hand-audited constant redaction patterns; no nested quantifiers over user input (no ReDoS). Reviewed in PR #541. */
 /**
  * Human Escalation Service
  * F-06 - AI Act Article 14: Escalate critical safety events to human admins

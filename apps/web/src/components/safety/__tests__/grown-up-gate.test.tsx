@@ -24,6 +24,11 @@ function answerFromQuestion(): number {
 }
 
 describe('GrownUpGate', () => {
+  it('moves focus to the answer input when the gate opens', () => {
+    render(<GrownUpGate open onPass={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByTestId('grown-up-gate-input')).toHaveFocus();
+  });
+
   it('calls onPass and marks the session verified on the correct answer', () => {
     const onPass = vi.fn();
     render(<GrownUpGate open onPass={onPass} onCancel={vi.fn()} />);

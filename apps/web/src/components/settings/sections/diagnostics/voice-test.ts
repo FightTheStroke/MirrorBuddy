@@ -3,7 +3,7 @@ import {
   isWebRTCSupported,
   getWebRTCSupportReport,
 } from '@/lib/hooks/voice-session/webrtc-detection';
-import { csrfFetch } from '@/lib/auth/csrf-client';
+import { csrfFetch } from '@/lib/auth';
 
 /**
  * What this diagnostic checks, and what it deliberately does not.

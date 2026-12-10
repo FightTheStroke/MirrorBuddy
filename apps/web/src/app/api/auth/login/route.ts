@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
-import { verifyPassword } from '@/lib/auth/server';
-import { issuePasswordSession } from '@/lib/auth/session-issuance';
-import { setSessionCookies } from '@/lib/auth/session-cookies';
+import {
+  verifyPassword,
+  issuePasswordSession,
+  setSessionCookies,
+  getPresentedSessionToken,
+} from '@/lib/auth/server';
 import { safeReadJson } from '@/lib/api/safe-json';
-import { getPresentedSessionToken } from '@/lib/auth/session-auth';
 import { RATE_LIMITS } from '@/lib/rate-limit';
 import { pipe, withSentry, withRateLimit } from '@/lib/api/middlewares';
 import { hashPII } from '@/lib/security';

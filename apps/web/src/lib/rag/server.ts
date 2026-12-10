@@ -76,3 +76,10 @@ export {
   retrieveMaestroKnowledgeRaw,
   type MaestroKnowledgeResult,
 } from './maestro-knowledge-retriever';
+
+// Server-only exports - maestro knowledge retrieval and batched vector search (use @/lib/db)
+export {
+  formatMaestroKnowledge,
+  maestroKnowledgeSearchOptions,
+} from './maestro-knowledge-retriever';
+export { searchSimilarBatch } from './vector-search-batch';

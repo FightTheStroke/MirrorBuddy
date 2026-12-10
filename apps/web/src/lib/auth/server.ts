@@ -16,13 +16,22 @@ export {
   validateAdminAuth,
   validateAdminReadOnlyAuth,
   requireAuthenticatedUser,
+  getPresentedSessionToken,
   type AuthResult,
   type AdminAuthResult,
   type AdminReadOnlyAuthResult,
   type AuthenticatedSession,
 } from './session-auth';
 
-export { resolveSessionToken } from './session-reader';
+export { resolveSessionToken, revalidateSession } from './session-reader';
+export {
+  sessionTransaction,
+  sessionDatabaseNow,
+  requireActiveSession,
+  assertAdminSession,
+  requireUserId,
+} from './session-transaction';
+export { getServerIdentity, projectSessionIdentity } from './server-identity';
 export { AuthenticationError } from './auth-error';
 export { SessionReadError, type SessionResolution } from './session-policy';
 export {
@@ -37,6 +46,7 @@ export {
   resetUserPassword,
   consumePasswordReset,
   setUserDisabled,
+  invalidateAllSessions,
 } from './session-revocation';
 export { setSessionCookies, clearSessionCookies } from './session-cookies';
 

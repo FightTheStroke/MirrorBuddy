@@ -623,6 +623,12 @@
       "generic": "Sorry, something went wrong. Can you try again?",
       "photoFailed": "Sorry, I couldn't analyse the photo. Can you describe what you see?",
       "photoConnectionLost": "The connection dropped and the photo didn't arrive. When you're online again, take it again."
+    },
+    "conversationMessagesLabel": "Conversation messages",
+    "callingOverlay": {
+      "statusLabel": "Voice connection status",
+      "establishing": "Establishing voice connection",
+      "pressEscape": "Press Escape to cancel"
     }
   }
 }

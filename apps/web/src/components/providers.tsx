@@ -17,10 +17,9 @@ import { initializeTelemetry } from '@/lib/telemetry';
 import { ActivityTracker } from '@/lib/telemetry/use-activity-tracker';
 import { migrateSessionStorageKey } from '@/lib/storage/migrate-session-key';
 import { registerOfflineServiceWorker } from '@/lib/pwa/offline-sw-registration';
-import { resolveAccessibleAccentColor } from '@/lib/accessibility/accent-contrast';
+import { resolveAccessibleAccentColor } from '@/lib/accessibility';
 import { IdentityProvider, useClientIdentity } from '@/lib/auth/identity-provider';
-import type { ClientIdentity } from '@/lib/auth/identity-types';
-import { getClientIdentity, IdentityUnavailableError } from '@/lib/auth/client-auth';
+import { type ClientIdentity, getClientIdentity, IdentityUnavailableError } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { IdentityNotice } from '@/components/ui/identity-notice';
 
