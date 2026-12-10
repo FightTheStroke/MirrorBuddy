@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.13] - 2026-12-10
+
+- Resolved every known dependency advisory (0 at every severity) and removed lint, package-manager and test-runner warnings; no user-facing behaviour change.
+
 ## [0.44.12] - 2026-12-10
 
 - Updated sanitization and dependency security fixes while preserving native build download integrity.
