@@ -32,8 +32,11 @@ jobs:
       - name: Run pnpm audit
         id: audit
         run: |
-          pnpm audit --audit-level=high > audit-report.txt 2>&1 || echo "AUDIT_FAILED=true" >> "$GITHUB_OUTPUT"
+          pnpm audit --audit-level=low > audit-report.txt 2>&1 || echo "AUDIT_FAILED=true" >> "$GITHUB_OUTPUT"
 
+      # Weekly and scheduled, so it never gates a release: any finding (low and
+      # up) opens the tracking issue and turns this run red, while PRs and
+      # urgent releases are not blocked by third-party advisories.
       # One tracking issue, updated in place. Opening a fresh issue every week
       # produced #631, #581 and #573 for the same finding, which buried the
       # root cause instead of surfacing it.
@@ -48,13 +51,13 @@ jobs:
               ? report.substring(0, 3000) + '\n\n... (truncated)'
               : report;
 
-            const TITLE = 'Security: pnpm audit found high-severity vulnerabilities';
+            const TITLE = 'Security: pnpm audit found vulnerabilities';
             const body = [
               '## Weekly Security Audit',
               '',
               `Last run: ${new Date().toISOString()} (${context.sha.substring(0, 7)})`,
               '',
-              '`pnpm audit --audit-level=high` found vulnerabilities:',
+              '`pnpm audit --audit-level=low` found vulnerabilities (every severity):',
               '',
               '```',
               truncated,
@@ -72,13 +75,17 @@ jobs:
               labels: 'security,dependencies',
               per_page: 100,
             });
-            const tracking = existing.find((i) => i.title === TITLE && !i.pull_request);
+            const LEGACY_TITLE = 'Security: pnpm audit found high-severity vulnerabilities';
+            const tracking = existing.find(
+              (i) => (i.title === TITLE || i.title === LEGACY_TITLE) && !i.pull_request,
+            );
 
             if (tracking) {
               await github.rest.issues.update({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: tracking.number,
+                title: TITLE,
                 body,
               });
               core.info(`Updated tracking issue #${tracking.number}`);
@@ -92,3 +99,9 @@ jobs:
               });
               core.info(`Opened tracking issue #${created.data.number}`);
             }
+
+      - name: Fail the run on any finding
+        if: steps.audit.outputs.AUDIT_FAILED == 'true'
+        run: |
+          echo "::error::pnpm audit found vulnerabilities; see the tracking issue"
+          exit 1
