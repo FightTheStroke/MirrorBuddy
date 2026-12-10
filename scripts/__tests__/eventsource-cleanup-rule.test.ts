@@ -17,6 +17,13 @@ tester.run('require-eventsource-cleanup', rule, {
     },
     { code: 'function connect() { const es = new EventSource(u); es.onopen = f; return es; }' },
     { code: 'const make = (u) => { return new EventSource(u); };' },
+    { code: 'const make = (u) => new EventSource(u);' },
+    {
+      code: 'function open() { const es = new EventSource(u); esRef.current = es; } function stop() { esRef.current?.close(); }',
+    },
+    {
+      code: 'function open() { let es; es = new EventSource(u); return () => es.close(); }',
+    },
   ],
   invalid: [
     {
@@ -25,6 +32,14 @@ tester.run('require-eventsource-cleanup', rule, {
     },
     {
       code: 'function open() { ref.current = new EventSource(u); }',
+      errors: [{ messageId: 'closeEventSource' }],
+    },
+    {
+      code: 'useEffect(() => { const es = new EventSource(u); const socket = connect(); return () => socket.close(); }, []);',
+      errors: [{ messageId: 'closeEventSource' }],
+    },
+    {
+      code: 'function open() { const a = new EventSource(u); const b = new EventSource(v); return () => a.close(); }',
       errors: [{ messageId: 'closeEventSource' }],
     },
   ],
