@@ -21,6 +21,7 @@ interface InviteRequestBody {
   guardianDeclared?: boolean;
 }
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public beta request form, no session; rate-limited per client
 export const POST = pipe(withSentry('/api/invites/request'))(async (ctx) => {
   // Rate limit invite requests (3 per hour - public endpoint, strict)
   const clientId = getClientIdentifier(ctx.req);

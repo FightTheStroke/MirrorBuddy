@@ -71,6 +71,7 @@ export const GET = pipe(
  * Update email preferences by unsubscribe token
  */
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public, authenticated by the unsubscribe token from the email link; rate-limited
 export const POST = pipe(
   withSentry('/api/email/preferences'),
   withRateLimit({

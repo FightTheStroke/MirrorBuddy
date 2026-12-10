@@ -21,6 +21,7 @@ import { analyzeHomeworkWithAzure } from './helpers';
  */
 export const revalidate = 0;
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- no cookie auth and no user state mutated (stateless vision proxy); rate-limited per client
 export const POST = pipe(withSentry('/api/homework/analyze'))(async (ctx) => {
   const clientId = getClientIdentifier(ctx.req);
   const rateLimit = checkRateLimit(`homework:${clientId}`, RATE_LIMITS.HOMEWORK);

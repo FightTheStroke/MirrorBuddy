@@ -5,6 +5,7 @@ import { safeReadJson } from '@/lib/api/safe-json';
 import { RATE_LIMITS } from '@/lib/rate-limit';
 
 export const revalidate = 0;
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public flow authenticated by the one-time emailed reset token, not by cookies
 export const POST = pipe(
   withSentry('/api/auth/reset-password'),
   withRateLimit(RATE_LIMITS.AUTH_LOGIN),

@@ -25,6 +25,7 @@ function isValidRedirectUrl(url: unknown): boolean {
   return typeof url === 'string' && url.startsWith('/') && !url.startsWith('//');
 }
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public pre-login credential flow, no session exists yet; rate-limited
 export const POST = pipe(
   withSentry('/api/auth/login'),
   withRateLimit(RATE_LIMITS.AUTH_LOGIN),

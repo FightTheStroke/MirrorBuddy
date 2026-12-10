@@ -31,6 +31,7 @@ function generateSecureToken(): string {
   return crypto.randomBytes(32).toString('hex');
 }
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public pre-login flow, no session to forge; rate-limited and anti-enumeration
 export const POST = pipe(
   withSentry('/api/auth/forgot-password'),
   withRateLimit(RATE_LIMITS.AUTH_LOGIN),

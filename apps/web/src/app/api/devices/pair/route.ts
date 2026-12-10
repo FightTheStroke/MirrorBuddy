@@ -20,6 +20,7 @@ const PAIRING_UNAVAILABLE = { error: 'Device pairing is temporarily unavailable'
 // (2) a global DEVICE_PAIR_GLOBAL ceiling that holds even if per-IP keying is
 // defeated by a spoofed proxy header, and (3) the code's 10-minute expiry. Codes
 // are single-use and stored only as sha256 hashes; redemption is atomic.
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- machine endpoint, robot authenticates with one-time pairing code, no cookies
 export const POST = pipe(
   withSentry('/api/devices/pair'),
   withRateLimit(RATE_LIMITS.DEVICE_PAIR),

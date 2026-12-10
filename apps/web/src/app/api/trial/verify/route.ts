@@ -16,6 +16,7 @@ const VerifySchema = z.object({
   code: z.string().min(4).max(12),
 });
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public, authenticated by the emailed verification code, not by cookies; rate-limited
 export const POST = pipe(withSentry('/api/trial/verify'))(async (ctx) => {
   const clientId = getClientIdentifier(ctx.req);
   const rateLimitResult = await checkRateLimitAsync(`trial:verify:${clientId}`, RATE_LIMITS.COPPA);

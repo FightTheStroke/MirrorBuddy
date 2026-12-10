@@ -133,11 +133,11 @@ const eslintConfig = defineConfig([
   },
   // ADR 0075: Block hardcoded cookie names - use constants from cookie-constants.ts
   {
-    files: ["src/**/*.ts", "src/**/*.tsx"],
+    files: ["apps/web/src/**/*.ts", "apps/web/src/**/*.tsx"],
     ignores: [
-      "src/lib/auth/cookie-constants.ts", // Source of truth for cookie names
-      "src/lib/storage/migrate-session-key.ts", // sessionStorage migration, not cookies
-      "src/app/cookies/content.tsx", // Documentation page showing cookie names to users
+      "apps/web/src/lib/auth/cookie-constants.ts", // Source of truth for cookie names
+      "apps/web/src/lib/storage/migrate-session-key.ts", // sessionStorage migration, not cookies
+      "apps/web/src/app/cookies/content.tsx", // Documentation page showing cookie names to users
       "**/*.test.ts",
       "**/*.test.tsx",
       "**/__tests__/**",
@@ -153,25 +153,25 @@ const eslintConfig = defineConfig([
   // See ADR 0078 for full documentation (formerly ADR 0053)
   {
     files: [
-      "src/components/**/*.ts",
-      "src/components/**/*.tsx",
-      "src/lib/hooks/**/*.ts",
-      "src/lib/stores/**/*.ts",
-      "src/lib/client-*.ts",
-      "src/hooks/**/*.ts",
+      "apps/web/src/components/**/*.ts",
+      "apps/web/src/components/**/*.tsx",
+      "apps/web/src/lib/hooks/**/*.ts",
+      "apps/web/src/lib/stores/**/*.ts",
+      "apps/web/src/lib/client-*.ts",
+      "apps/web/src/hooks/**/*.ts",
       // Additional client-side code that makes API calls
-      "src/lib/voice/**/*.ts",
-      "src/lib/tools/**/*.ts",
-      "src/lib/safety/**/*.ts",
+      "apps/web/src/lib/voice/**/*.ts",
+      "apps/web/src/lib/tools/**/*.ts",
+      "apps/web/src/lib/safety/**/*.ts",
     ],
     ignores: [
       // WebRTC files call Azure directly (not through our API)
-      "src/lib/hooks/voice-session/webrtc-*.ts",
+      "apps/web/src/lib/hooks/voice-session/webrtc-*.ts",
       // Server-side handlers that call Azure APIs directly (not our /api/*)
-      "src/lib/tools/handlers/**/*.ts",
+      "apps/web/src/lib/tools/handlers/**/*.ts",
       // Server-side only files
-      "src/lib/tools/server-*.ts",
-      "src/lib/safety/server-*.ts",
+      "apps/web/src/lib/tools/server-*.ts",
+      "apps/web/src/lib/safety/server-*.ts",
     ],
     rules: {
       "local-rules/require-csrf-fetch": "error",
@@ -282,17 +282,17 @@ const eslintConfig = defineConfig([
   // ADR 0075: Prefer validateAuth() over direct AUTH cookie reads in API routes
   // Only warns about AUTH_COOKIE_NAME reads, not VISITOR_COOKIE_NAME (valid for trial)
   {
-    files: ["src/app/api/**/*.ts"],
+    files: ["apps/web/src/app/api/**/*.ts"],
     ignores: [
       // Auth implementation files (they define validateAuth)
-      "src/app/api/auth/**/*.ts",
+      "apps/web/src/app/api/auth/**/*.ts",
       // Health checks don't need auth
-      "src/app/api/health/**/*.ts",
-      "src/app/api/metrics/**/*.ts",
+      "apps/web/src/app/api/health/**/*.ts",
+      "apps/web/src/app/api/metrics/**/*.ts",
       // Public endpoints
-      "src/app/api/contact/**/*.ts",
-      "src/app/api/tos/**/*.ts",
-      "src/app/api/invite/request/**/*.ts",
+      "apps/web/src/app/api/contact/**/*.ts",
+      "apps/web/src/app/api/tos/**/*.ts",
+      "apps/web/src/app/api/invite/request/**/*.ts",
       // Test files
       "**/*.test.ts",
       "**/__tests__/**",
@@ -389,10 +389,10 @@ const eslintConfig = defineConfig([
   // TF-04: Detect raw Prisma queries that bypass PII encryption middleware
   // Flags $queryRaw/$executeRaw that reference PII fields (email, name, parentEmail, etc.)
   {
-    files: ["src/**/*.ts"],
+    files: ["apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
     ],
     rules: {
       "local-rules/no-plaintext-pii-storage": "error",
@@ -401,14 +401,14 @@ const eslintConfig = defineConfig([
   // PII: Require emailHash (not plain email) in User/GoogleAccount find queries
   // Plain email is PII-encrypted; plaintext lookups will never match
   {
-    files: ["src/**/*.ts"],
+    files: ["apps/web/src/**/*.ts"],
     ignores: [
-      "src/**/*.test.ts",
-      "src/**/__tests__/**",
-      "src/lib/db/**/*.ts", // PII middleware itself
-      "src/lib/auth/**/*.ts", // Auth implementation (has legacy fallbacks)
-      "src/app/api/auth/**/*.ts", // Auth routes (emailHash + email fallback)
-      "src/lib/security/key-rotation.ts", // Needs { email: { not: null } } filter
+      "apps/web/src/**/*.test.ts",
+      "apps/web/src/**/__tests__/**",
+      "apps/web/src/lib/db/**/*.ts", // PII middleware itself
+      "apps/web/src/lib/auth/**/*.ts", // Auth implementation (has legacy fallbacks)
+      "apps/web/src/app/api/auth/**/*.ts", // Auth routes (emailHash + email fallback)
+      "apps/web/src/lib/security/key-rotation.ts", // Needs { email: { not: null } } filter
     ],
     rules: {
       "local-rules/require-email-hash-lookup": "error",
@@ -427,10 +427,10 @@ const eslintConfig = defineConfig([
   // Prefer pipe() middleware pattern over export async function in API routes
   // pipe() provides automatic error handling, Sentry, logging, and composable middleware
   {
-    files: ["src/app/api/**/route.ts"],
+    files: ["apps/web/src/app/api/**/route.ts"],
     ignores: [
       // Cron jobs use withCron middleware (already pipe-based)
-      "src/app/api/cron/**/*.ts",
+      "apps/web/src/app/api/cron/**/*.ts",
     ],
     rules: {
       "local-rules/require-pipe-handler": "warn",
@@ -442,12 +442,12 @@ const eslintConfig = defineConfig([
   //   - Legacy pattern: requireCSRF() call inside handler
   // Exemptions: Cron jobs (use CRON_SECRET), webhooks (use signature verification)
   {
-    files: ["src/app/api/**/route.ts"],
+    files: ["apps/web/src/app/api/**/route.ts"],
     ignores: [
       // Cron jobs use CRON_SECRET for authentication
-      "src/app/api/cron/**/*.ts",
+      "apps/web/src/app/api/cron/**/*.ts",
       // Webhooks use signature verification
-      "src/app/api/webhooks/**/*.ts",
+      "apps/web/src/app/api/webhooks/**/*.ts",
     ],
     rules: {
       "local-rules/require-csrf-mutating-routes": "error",
@@ -539,7 +539,7 @@ const eslintConfig = defineConfig([
   // Kept as "warn" during baseline reduction; escalate to "error" when violations reach 0.
   // Scope: src/lib only (inter-module boundaries). src/app and src/components are consumers, not checked.
   {
-    files: ["src/lib/**/*.ts", "src/lib/**/*.tsx"],
+    files: ["apps/web/src/lib/**/*.ts", "apps/web/src/lib/**/*.tsx"],
     ignores: [
       "**/*.test.ts",
       "**/__tests__/**",

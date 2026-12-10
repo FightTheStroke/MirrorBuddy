@@ -92,6 +92,7 @@ interface SafeSearchResponse {
   safeSearchEnabled: boolean;
 }
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- no cookie auth and no user state mutated (stateless safe search); rate-limited per client
 export const POST = pipe(withSentry('/api/search'))(async (ctx) => {
   // Rate limit check
   const clientId = getClientIdentifier(ctx.req);

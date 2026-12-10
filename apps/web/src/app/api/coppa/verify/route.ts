@@ -62,6 +62,7 @@ export const GET = pipe(
  * Note: No CSRF required - code-based verification from email link
  */
 
+// eslint-disable-next-line local-rules/require-csrf-mutating-routes -- public, authenticated by the emailed 6-digit parental code, not by cookies; rate-limited
 export const POST = pipe(withSentry('/api/coppa/verify'))(async (ctx) => {
   // Rate limit COPPA verification attempts (5 per hour - email costs, strict)
   const clientId = getClientIdentifier(ctx.req);
