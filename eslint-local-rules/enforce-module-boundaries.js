@@ -17,11 +17,10 @@
 
 const enforceModuleBoundaries = {
   meta: {
-    type: "problem",
+    type: 'problem',
     docs: {
-      description:
-        "Enforce barrel-export-only imports for protected domain modules",
-      category: "Best Practices",
+      description: 'Enforce barrel-export-only imports for protected domain modules',
+      category: 'Best Practices',
       recommended: true,
     },
     messages: {
@@ -34,13 +33,18 @@ const enforceModuleBoundaries = {
     },
     schema: [
       {
-        type: "object",
+        type: 'object',
         properties: {
           protectedModules: {
-            type: "array",
-            items: { type: "string" },
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Module names under src/lib/ that require barrel imports',
+          },
+          allowedSubpaths: {
+            type: 'array',
+            items: { type: 'string' },
             description:
-              "Module names under src/lib/ that require barrel imports",
+              "Sanctioned public entry points as '{module}/{subPath}', e.g. a client-only provider kept out of the barrel",
           },
         },
         additionalProperties: false,
@@ -50,6 +54,7 @@ const enforceModuleBoundaries = {
   create(context) {
     const options = context.options[0] || {};
     const protectedModules = new Set(options.protectedModules || []);
+    const allowedSubpaths = new Set(options.allowedSubpaths || []);
 
     if (protectedModules.size === 0) return {};
 
@@ -59,11 +64,11 @@ const enforceModuleBoundaries = {
      */
     function checkPath(importPath) {
       // Only check @/lib/* imports
-      if (!importPath.startsWith("@/lib/")) return null;
+      if (!importPath.startsWith('@/lib/')) return null;
 
       // Parse module name: @/lib/{moduleName}/...
-      const remainder = importPath.slice("@/lib/".length);
-      const slashIndex = remainder.indexOf("/");
+      const remainder = importPath.slice('@/lib/'.length);
+      const slashIndex = remainder.indexOf('/');
 
       // No slash means barrel import (@/lib/safety) — always OK
       if (slashIndex === -1) return null;
@@ -75,10 +80,13 @@ const enforceModuleBoundaries = {
       if (!protectedModules.has(moduleName)) return null;
 
       // Allow @/lib/{module}/index explicitly
-      if (subPath === "index" || subPath === "index.ts") return null;
+      if (subPath === 'index' || subPath === 'index.ts') return null;
 
       // Allow @/lib/{module}/server for server-only barrel exports
-      if (subPath === "server" || subPath === "server.ts") return null;
+      if (subPath === 'server' || subPath === 'server.ts') return null;
+
+      // Allow configured public entry points (e.g. auth/identity-provider)
+      if (allowedSubpaths.has(`${moduleName}/${subPath}`)) return null;
 
       // Allow intra-module imports (file is inside the same module)
       const filename = context.getFilename();
@@ -95,7 +103,7 @@ const enforceModuleBoundaries = {
         if (result) {
           context.report({
             node,
-            messageId: "useBarrelExport",
+            messageId: 'useBarrelExport',
             data: result,
           });
         }
@@ -105,19 +113,19 @@ const enforceModuleBoundaries = {
       CallExpression(node) {
         // Check vi.mock("@/lib/module/sub-module")
         if (
-          node.callee.type === "MemberExpression" &&
-          node.callee.object.type === "Identifier" &&
-          node.callee.object.name === "vi" &&
-          node.callee.property.name === "mock" &&
+          node.callee.type === 'MemberExpression' &&
+          node.callee.object.type === 'Identifier' &&
+          node.callee.object.name === 'vi' &&
+          node.callee.property.name === 'mock' &&
           node.arguments.length >= 1 &&
-          node.arguments[0].type === "Literal" &&
-          typeof node.arguments[0].value === "string"
+          node.arguments[0].type === 'Literal' &&
+          typeof node.arguments[0].value === 'string'
         ) {
           const result = checkPath(node.arguments[0].value);
           if (result) {
             context.report({
               node: node.arguments[0],
-              messageId: "useBarrelMock",
+              messageId: 'useBarrelMock',
               data: result,
             });
           }
@@ -126,15 +134,12 @@ const enforceModuleBoundaries = {
 
       // Dynamic imports: await import("@/lib/auth/session-auth")
       ImportExpression(node) {
-        if (
-          node.source.type === "Literal" &&
-          typeof node.source.value === "string"
-        ) {
+        if (node.source.type === 'Literal' && typeof node.source.value === 'string') {
           const result = checkPath(node.source.value);
           if (result) {
             context.report({
               node: node.source,
-              messageId: "useBarrelDynamicImport",
+              messageId: 'useBarrelDynamicImport',
               data: result,
             });
           }

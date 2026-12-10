@@ -38,10 +38,12 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.tsx"],
     rules: jsxA11y.flatConfigs.recommended.rules,
   },
-  // Scripts, e2e, tests, public - not production code or controlled paths
+  // Scripts, dev tools, e2e, tests, public - not production code or controlled paths
   {
     files: [
       "scripts/**/*.ts",
+      "tools/**/*.ts",
+      "tools/**/*.mjs",
       "e2e/**/*.ts",
       "**/*.spec.ts",
       "**/*.test.ts",
@@ -83,8 +85,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "apps/web/next-env.d.ts",
-    // Coverage reports
-    "coverage/**",
+    // Coverage reports, including the app's own (apps/web/coverage) written by
+    // the release gate; its generated JS carries unused eslint-disable lines.
+    "**/coverage/**",
     // Playwright reports (generated files)
     "**/playwright-report/**",
     "**/test-results/**",
@@ -116,6 +119,9 @@ const eslintConfig = defineConfig([
       ],
       // ADR 0076: Prevent logger.error('msg', { error }) - Error objects serialize to {}
       "local-rules/no-logger-error-context": "error",
+      // App Router only: there is no pages/ directory, so this Pages Router rule
+      // can only print "Pages directory cannot be found" on every run.
+      "@next/next/no-html-link-for-pages": "off",
     },
   },
   // ADR 0075: Block hardcoded cookie names - use constants from cookie-constants.ts
@@ -475,6 +481,8 @@ const eslintConfig = defineConfig([
             "security",
             "compliance",
           ],
+          // Client-only React provider, deliberately kept out of the client barrel.
+          allowedSubpaths: ["auth/identity-provider"],
         },
       ],
     },
@@ -506,6 +514,8 @@ const eslintConfig = defineConfig([
             "security",
             "compliance",
           ],
+          // Client-only React provider, deliberately kept out of the client barrel.
+          allowedSubpaths: ["auth/identity-provider"],
         },
       ],
     },

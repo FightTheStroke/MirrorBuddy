@@ -17,7 +17,11 @@ export function countTestFiles(paths) {
 }
 
 export function record(text, key) {
-  return Number(new RegExp(`^${key}=(\\d+)`, 'm').exec(text)?.[1] ?? 0);
+  for (const line of text.split('\n')) {
+    const digits = line.startsWith(`${key}=`) ? /^\d+/.exec(line.slice(key.length + 1)) : null;
+    if (digits) return Number(digits[0]);
+  }
+  return 0;
 }
 
 export function ceiling(recorded) {
