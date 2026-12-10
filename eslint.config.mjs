@@ -525,8 +525,8 @@ const eslintConfig = defineConfig([
   // FEATURE (ai, education, rag) → may import CORE only
   // CROSS (auth, tier, accessibility, compliance) → may import CORE and FEATURE
   // Auth is universal: any module may import from auth.
-  // NOTE: "warn" + --max-warnings 0 in lint-staged = blocking for new violations.
-  // CI lint runs without --max-warnings 0 so existing warnings don't block.
+  // NOTE: "warn" is blocking: lint-staged and `npm run lint` (CI) both run with
+  // --max-warnings 0 since the warning count reached zero (2026-12-10).
   // Kept as "warn" during baseline reduction; escalate to "error" when violations reach 0.
   // Scope: src/lib only (inter-module boundaries). src/app and src/components are consumers, not checked.
   {
