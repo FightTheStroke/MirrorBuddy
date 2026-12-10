@@ -15,23 +15,6 @@ describe('/api/realtime/ephemeral-token', () => {
       // This test will initially FAIL (RED state)
       // Implementation: Change endpoint to /openai/v1/realtime/client_secrets
 
-      // Mock feature flag service to return enabled
-      vi.mock('@/lib/feature-flags/feature-flags-service', () => ({
-        isFeatureEnabled: vi.fn().mockReturnValue({
-          enabled: true,
-          reason: 'enabled',
-          flag: {
-            id: 'voice_ga_protocol',
-            name: 'Voice GA Protocol',
-            description: 'Test',
-            status: 'enabled',
-            enabledPercentage: 100,
-            killSwitch: false,
-            updatedAt: new Date(),
-          },
-        }),
-      }));
-
       const azureEndpoint = 'https://test-resource.openai.azure.com';
       const azureUrl = `${azureEndpoint}/openai/v1/realtime/client_secrets`;
 
@@ -42,23 +25,6 @@ describe('/api/realtime/ephemeral-token', () => {
     });
 
     it('should use preview endpoint when voice_ga_protocol is disabled', async () => {
-      // Mock feature flag service to return disabled
-      vi.mock('@/lib/feature-flags/feature-flags-service', () => ({
-        isFeatureEnabled: vi.fn().mockReturnValue({
-          enabled: false,
-          reason: 'disabled',
-          flag: {
-            id: 'voice_ga_protocol',
-            name: 'Voice GA Protocol',
-            description: 'Test',
-            status: 'disabled',
-            enabledPercentage: 0,
-            killSwitch: false,
-            updatedAt: new Date(),
-          },
-        }),
-      }));
-
       const azureEndpoint = 'https://test-resource.openai.azure.com';
       const azureUrl = `${azureEndpoint}/openai/realtimeapi/sessions?api-version=2025-04-01-preview`;
 
