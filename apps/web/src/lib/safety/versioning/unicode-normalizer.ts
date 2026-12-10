@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-regexp -- RegExp built from INVISIBLE_CHARS constant list, not user input. Reviewed in PR #541. */
 /**
  * Extended Unicode Normalizer
  * Part of Ethical Design Hardening (F-17)

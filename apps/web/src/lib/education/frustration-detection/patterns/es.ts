@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-unsafe-regex -- hand-audited constant patterns; no nested quantifiers over user input (no ReDoS). Reviewed in PR #541. */
 /**
  * Spanish frustration patterns
  * Handles Latin American and European Spanish variants

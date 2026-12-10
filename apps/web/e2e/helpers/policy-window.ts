@@ -13,19 +13,15 @@ interface AcknowledgedPolicy {
 
 export async function claimPolicyWindow(prisma: PrismaClient, owner: string, directory: string) {
   const path = join(directory, '..', 'c3-final-policy-window.lock');
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- Trusted local-runner directory and fixed lock basename.
   const descriptor = openSync(path, 'wx', 0o600);
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- Descriptor from the exclusive local lock opened above.
   writeFileSync(descriptor, JSON.stringify({ owner, directory, at: new Date().toISOString() }));
   closeSync(descriptor);
   const global = await prisma.globalConfig.findUnique({ where: { id: 'global' } });
   const voice = await prisma.featureFlag.findUnique({ where: { id: 'voice_realtime' } });
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- Trusted local-runner directory and fixed backup basename.
   writeFileSync(join(directory, 'policy-window-backup.json'), JSON.stringify({ global, voice }), {
     mode: 0o600,
   });
   if (!global || !voice) {
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only the fixed local lock created above is removed.
     unlinkSync(path);
     throw new Error('Canonical test policies must exist; no guessed baseline creation');
   }
@@ -148,7 +144,6 @@ export async function claimPolicyWindow(prisma: PrismaClient, owner: string, dir
       if (JSON.stringify(restored) !== JSON.stringify({ global, voice })) {
         throw new Error('Policy window restoration mismatch');
       }
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- Trusted local-runner directory and fixed evidence basename.
       writeFileSync(
         join(directory, 'policy-window-restored.json'),
         JSON.stringify({
@@ -157,7 +152,6 @@ export async function claimPolicyWindow(prisma: PrismaClient, owner: string, dir
           at: new Date().toISOString(),
         }),
       );
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- Only the owned local lock is removed after verified restoration.
       unlinkSync(path);
     },
   };

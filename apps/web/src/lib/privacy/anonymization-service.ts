@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-regexp -- RegExp built from .source of constant PII patterns (only to add the g flag), not user input. Reviewed in PR #541. */
 /**
  * Anonymization Service
  * Part of Ethical Design Hardening (F-01)

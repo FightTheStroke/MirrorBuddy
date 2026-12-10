@@ -62,7 +62,6 @@ export const test = base.extend<{ media: OwnedMedia; privateRuntime: void }>({
         SELECT current_setting('data_directory') AS directory, current_setting('port') AS port,
         current_database() AS db, current_user AS role`;
       expect(rows).toHaveLength(1);
-      // eslint-disable-next-line security/detect-non-literal-fs-filename -- Compares the server-reported directory with the owned PG directory supplied by the trusted local runner.
       expect(realpathSync(rows[0].directory)).toBe(realpathSync(runtime.dataDirectory));
       expect(rows[0]).toMatchObject({ port: url.port, db: 'mirrorbuddy_test', role: 'c5_owner' });
       expect(await prisma.user.count({ where: { id: runtime.sentinelId, isTestData: true } })).toBe(

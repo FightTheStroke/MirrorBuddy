@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-regexp -- filler is regex-escaped before RegExp construction. Reviewed in PR #541. */
 /**
  * i18n-ready frustration pattern detection
  * Supports: Italian, English, Spanish, French, German

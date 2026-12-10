@@ -51,12 +51,12 @@ const eslintConfig = defineConfig([
       "scripts/**/*.ts",
       "tools/**/*.ts",
       "tools/**/*.mjs",
-      "e2e/**/*.ts",
+      "apps/web/e2e/**/*.ts",
       "**/*.spec.ts",
       "**/*.test.ts",
       "**/__tests__/**/*.ts",
-      "public/**/*.js",
-      "src/lib/storage/**/*.ts", // Local storage with controlled paths
+      "apps/web/public/**/*.js",
+      "apps/web/src/lib/storage/**/*.ts", // Local storage with controlled paths
     ],
     rules: {
       "security/detect-non-literal-fs-filename": "off",
@@ -66,17 +66,17 @@ const eslintConfig = defineConfig([
   // Safety/content filter patterns - intentionally complex regex for security
   {
     files: [
-      "src/lib/safety/**/*patterns*.ts",
-      "src/lib/safety/jailbreak-*.ts",
-      "src/lib/safety/output-sanitizer-*.ts",
-      "src/lib/safety/versioning/*.ts",
-      "src/lib/safety/escalation/*.ts",
-      "src/lib/ai/intent-detection/**/*.ts",
-      "src/lib/ai/handoff-manager/**/*.ts",
-      "src/lib/education/frustration-detection/**/*.ts",
-      "src/lib/privacy/anonymization-service.ts",
-      "src/lib/rag/hybrid-retrieval.ts",
-      "src/components/tools/webcam-capture/hooks/use-webcam-capture.ts",
+      "apps/web/src/lib/safety/**/*patterns*.ts",
+      "apps/web/src/lib/safety/jailbreak-*.ts",
+      "apps/web/src/lib/safety/output-sanitizer-*.ts",
+      "apps/web/src/lib/safety/versioning/*.ts",
+      "apps/web/src/lib/safety/escalation/*.ts",
+      "apps/web/src/lib/ai/intent-detection/**/*.ts",
+      "apps/web/src/lib/ai/handoff-manager/**/*.ts",
+      "apps/web/src/lib/education/frustration-detection/**/*.ts",
+      "apps/web/src/lib/privacy/anonymization-service.ts",
+      "apps/web/src/lib/rag/hybrid-retrieval.ts",
+      "apps/web/src/components/tools/webcam-capture/hooks/use-webcam-capture.ts",
     ],
     rules: {
       "security/detect-unsafe-regex": "off", // Intentional: security patterns
