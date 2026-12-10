@@ -54,8 +54,11 @@ export async function persistFeaturePolicy(id: unknown, input: unknown): Promise
           if (existing) {
             await tx.featureFlag.update({ where: { id: featureId }, data });
           } else if (defaults) {
-            await tx.featureFlag.create({
-              data: {
+            // upsert: a concurrent first write of the same default flag must not fail with P2002.
+            await tx.featureFlag.upsert({
+              where: { id: featureId },
+              update: data,
+              create: {
                 id: featureId,
                 name: defaults.name,
                 description: defaults.description,
