@@ -136,7 +136,6 @@ curl https://mirrorbuddy.org/api/admin/sentry/self-test
 ✅ **Fixed (15 routes)**:
 
 - `/api/chat`
-- `/api/homework/analyze`
 - `/api/session`
 - `/api/typing`
 - `/api/concepts`
@@ -147,7 +146,6 @@ curl https://mirrorbuddy.org/api/admin/sentry/self-test
 - `/api/conversations`
 - `/api/invites/request`
 - `/api/auth/login`
-- `/api/search`
 - `/api/health/assets`
 - `/api/tos`
 

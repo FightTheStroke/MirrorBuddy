@@ -162,7 +162,6 @@ describe('no call site reads an upstream body and then passes it on', () => {
     'app/api/tts/route.ts',
     'app/api/realtime/ephemeral-token/route.ts',
     'app/api/realtime/sdp-exchange/route.ts',
-    'app/api/homework/analyze/helpers.ts',
     'lib/tools/handlers/webcam-handler.ts',
     'lib/hooks/voice-session/webrtc-connection.ts',
   ];

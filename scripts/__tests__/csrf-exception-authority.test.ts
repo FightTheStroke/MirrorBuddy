@@ -89,21 +89,12 @@ vi.mock('@/lib/funnel', () => ({ recordStageTransition: async () => undefined })
 vi.mock('@/lib/debug-logger', () => ({
   debugLog: { clientError: (entry: unknown) => mocks.authority(entry) },
 }));
-vi.mock('@/lib/ai/server', () => ({ getActiveProvider: () => ({ provider: 'azure' }) }));
-vi.mock('@/app/api/homework/analyze/helpers', () => ({
-  analyzeHomeworkWithAzure: async (...args: unknown[]) => {
-    mocks.authority(...args);
-    return { success: true, analysis: { steps: ['one'] } };
-  },
-}));
 
 import { POST as pair } from '@/app/api/devices/pair/route';
 import { POST as coppa } from '@/app/api/coppa/verify/route';
 import { POST as preferences } from '@/app/api/email/preferences/route';
 import { POST as contact } from '@/app/api/contact/route';
 import { POST as trialVerify } from '@/app/api/trial/verify/route';
-import { POST as search } from '@/app/api/search/route';
-import { POST as homework } from '@/app/api/homework/analyze/route';
 import { POST as invites } from '@/app/api/invites/request/route';
 import { POST as debug } from '@/app/api/debug/log/route';
 import { POST as waitlist } from '@/app/api/waitlist/signup/route';
@@ -136,13 +127,6 @@ const cases = [
     body: { sessionId: 'body-session', code: '123456' },
     status: 200,
   },
-  { path: 'search', handler: search, body: { query: 'algebra' }, status: 200 },
-  {
-    path: 'homework/analyze',
-    handler: homework,
-    body: { image: 'data:image/png;base64,test' },
-    status: 200,
-  },
   {
     path: 'invites/request',
     handler: invites,
@@ -166,7 +150,6 @@ const cases = [
 describe('reviewed exceptions do not authorize effects with ambient cookies', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('BING_SEARCH_API_KEY', '');
     vi.stubEnv('NODE_ENV', 'test');
     mocks.pairing.mockImplementation(async (code: string) => {
       mocks.authority(code);
