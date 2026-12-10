@@ -1,6 +1,19 @@
 import type { Locator, Page, Route, TestInfo } from '@playwright/test';
 import { stats, results, experiments } from '../../src/app/admin/research/chart-test-fixtures';
 
+// The dev server occasionally resets a keep-alive connection under load; a static
+// chunk GET is idempotent, so retry transient socket errors instead of failing.
+async function fetchWithRetry(route: Route, attempts = 3) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await route.fetch();
+    } catch (error) {
+      const transient = /ECONNRESET|ECONNREFUSED|socket hang up/i.test(String(error));
+      if (!transient || attempt >= attempts) throw error;
+    }
+  }
+}
+
 export type ChartKind = 'stats' | 'progression' | 'results';
 
 export async function renderedBarPercentages(chart: Locator) {
@@ -60,7 +73,7 @@ export async function controlChartChunks(page: Page) {
     ['results', 'dataKey:"avgTutorBenchScore",fill:"#3b82f6"'],
   ];
   const handler = async (route: Route) => {
-    const response = await route.fetch();
+    const response = await fetchWithRetry(route);
     const body = await response.text();
     const kind = signatures.find(([, signature]) => body.includes(signature))?.[0];
     if (!kind) {

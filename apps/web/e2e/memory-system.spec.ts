@@ -12,6 +12,7 @@
  */
 
 import { test, expect } from './fixtures/auth-fixtures';
+import { waitForSettledPage } from './helpers/page-settle';
 
 test.describe('Memory System', () => {
   test('F-10: trial user gets basic memory without cross-maestro', async ({ trialPage: page }) => {
@@ -42,10 +43,10 @@ test.describe('Memory System', () => {
   test('F-10: memory persists across page reload', async ({ trialPage: page }) => {
     test.setTimeout(60000); // Page reload can be slow under load
     await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
+    await waitForSettledPage(page);
 
     await page.reload();
-    await page.waitForLoadState('domcontentloaded');
+    await waitForSettledPage(page);
 
     const urlAfter = page.url();
     expect(urlAfter).toBeDefined();
