@@ -3,6 +3,7 @@
  * @brief Webcam controls component
  */
 
+import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Camera, Check, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -36,6 +37,13 @@ export function WebcamControls({
   onConfirm,
 }: WebcamControlsProps) {
   const t = useTranslations('tools.webcam');
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  const hasCapture = !!capturedImage;
+
+  // Move focus to the primary action once the review step appears
+  useEffect(() => {
+    if (hasCapture) confirmRef.current?.focus();
+  }, [hasCapture]);
 
   return (
     <div className="p-4 flex flex-col gap-4">
@@ -91,8 +99,8 @@ export function WebcamControls({
             {t('retake')}
           </Button>
           <Button
+            ref={confirmRef}
             onClick={onConfirm}
-            autoFocus
             disabled={isConfirming}
             size="lg"
             className="bg-green-600 hover:bg-green-700 px-8 h-16 min-h-[64px] text-base shadow-lg focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"

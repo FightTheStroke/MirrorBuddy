@@ -203,7 +203,6 @@ export function DotMatrixVisualizer({
         height: dimensions.height,
       }}
       aria-hidden="true"
-      role="presentation"
     />
   );
 }

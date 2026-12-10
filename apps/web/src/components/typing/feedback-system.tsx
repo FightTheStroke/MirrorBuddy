@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import type { KeyMappingResult } from '@/lib/typing/key-mapping-engine';
 import { useTranslations } from 'next-intl';
@@ -34,6 +34,21 @@ export function FeedbackSystem({
     onHint?.();
     setTimeout(() => setShowHint(false), 2000);
   }, [onHint]);
+
+  // Non-speech keystroke sound effects: played programmatically, so no <audio>
+  // element is rendered. They carry no spoken content (WCAG 1.2.x captions do not
+  // apply) and the same correct/incorrect state is shown visually above.
+  useEffect(() => {
+    if (!config.enableAudio || !result) return;
+    let src: string | null = null;
+    if (result.correct) {
+      if (result.actual) src = '/sounds/keystroke-correct.mp3';
+    } else if (!result.isBackspace) {
+      src = '/sounds/keystroke-error.mp3';
+    }
+    if (!src) return;
+    new Audio(src).play().catch(() => undefined);
+  }, [result, config.enableAudio]);
 
   if (!result) {
     return null;
@@ -83,14 +98,6 @@ export function FeedbackSystem({
             </div>
           )}
         </div>
-      )}
-
-      {config.enableAudio && result.correct && result.actual && (
-        <audio src="/sounds/keystroke-correct.mp3" autoPlay className="hidden" />
-      )}
-
-      {config.enableAudio && !result.correct && !result.isBackspace && (
-        <audio src="/sounds/keystroke-error.mp3" autoPlay className="hidden" />
       )}
     </div>
   );

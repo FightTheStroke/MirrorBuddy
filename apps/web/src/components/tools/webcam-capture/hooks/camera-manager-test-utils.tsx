@@ -48,7 +48,7 @@ export function Probe({
   } = useCameraManager({ preferredCameraId });
   return (
     <>
-      {preview && <video ref={videoRef} />}
+      {preview && <video ref={videoRef} muted />}
       <output data-testid="state">{isLoading ? 'loading' : errorType || 'ready'}</output>
       <output data-testid="error">{error}</output>
       <output data-testid="label">{activeCameraLabel}</output>

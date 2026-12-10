@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Dialog,
@@ -26,13 +26,14 @@ interface GrownUpGateProps {
  * collect a minor's data or expose the adult/account area. A grown-up solves a
  * small arithmetic challenge; a young child cannot. NOT verifiable parental
  * consent — see grown-up-gate-state.ts. Radix Dialog gives the focus trap +
- * Escape; the input autofocuses and the error is announced via role="alert".
+ * Escape; the input is focused on open and the error is announced via role="alert".
  */
 export function GrownUpGate({ open, onPass, onCancel }: GrownUpGateProps) {
   const t = useTranslations('common');
   const [challenge, setChallenge] = useState(makeGrownUpChallenge);
   const [value, setValue] = useState('');
   const [error, setError] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,7 +55,14 @@ export function GrownUpGate({ open, onPass, onCancel }: GrownUpGateProps) {
         if (!isOpen) onCancel();
       }}
     >
-      <DialogContent data-testid="grown-up-gate" className="max-w-md text-center sm:rounded-2xl">
+      <DialogContent
+        data-testid="grown-up-gate"
+        className="max-w-md text-center sm:rounded-2xl"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+      >
         <DialogHeader className="items-center text-center">
           <span className="text-5xl mb-2" aria-hidden="true">
             🔒
@@ -74,7 +82,7 @@ export function GrownUpGate({ open, onPass, onCancel }: GrownUpGateProps) {
             data-testid="grown-up-gate-input"
             type="number"
             inputMode="numeric"
-            autoFocus
+            ref={inputRef}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);

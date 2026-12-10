@@ -7,7 +7,11 @@ import { csrfFetch } from '@/lib/auth';
 
 vi.mock('@/lib/auth', () => ({ csrfFetch: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, ...props }: React.ComponentProps<'a'>) => <a href={`/fr${href}`} {...props} />,
+  Link: ({ href, children, ...props }: React.ComponentProps<'a'>) => (
+    <a href={`/fr${href}`} {...props}>
+      {children}
+    </a>
+  ),
 }));
 
 beforeEach(() => vi.clearAllMocks());

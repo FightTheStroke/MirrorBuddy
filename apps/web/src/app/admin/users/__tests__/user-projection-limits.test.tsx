@@ -14,7 +14,9 @@ vi.mock('@/components/admin/user-limit-override-modal', () => ({
     user: { subscription: { tier: { chatLimitDaily: number } } };
   }) => (
     <tr>
-      <td role="dialog">Limit {user.subscription.tier.chatLimitDaily}</td>
+      <td>
+        <div role="dialog">Limit {user.subscription.tier.chatLimitDaily}</div>
+      </td>
     </tr>
   ),
 }));

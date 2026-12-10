@@ -41,7 +41,7 @@ function DurableMindmap({
 }: LiveMindmapProps & { toolId: string }) {
   const t = useTranslations('tools.mindmapRecovery');
   const renderer = useRef<InteractiveMarkMapHandle>(null);
-  const section = useRef<HTMLElement>(null);
+  const section = useRef<HTMLDivElement>(null);
   const [concept, setConcept] = useState('');
   const [selected, setSelected] = useState('');
   const focus = useCallback(
@@ -92,8 +92,9 @@ function DurableMindmap({
     void editor?.replace(content);
   };
   return (
-    <section
+    <div
       ref={section}
+      role="region"
       tabIndex={0}
       aria-label={title}
       onFocusCapture={activate}
@@ -192,7 +193,7 @@ function DurableMindmap({
           </ul>
         </>
       )}
-    </section>
+    </div>
   );
 }
 

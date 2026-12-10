@@ -51,6 +51,7 @@ export function SectionContent({
   onKeyDown,
 }: SectionContentProps) {
   const t = useTranslations('tools.summary');
+  const text = section.content || 'Clicca per aggiungere contenuto...';
   const isSectionContentEditing =
     editState?.type === 'section-content' && editState.sectionIndex === sectionIndex;
 
@@ -80,25 +81,24 @@ export function SectionContent({
             />
           ) : (
             <p
-              role={!readOnly ? 'button' : undefined}
-              tabIndex={!readOnly ? 0 : undefined}
               className={cn(
                 'text-slate-600 dark:text-slate-300',
-                !readOnly && 'cursor-pointer hover:text-slate-900 dark:hover:text-white',
                 !section.content && 'text-slate-400 italic',
               )}
-              onClick={() =>
-                !readOnly &&
-                onStartEdit({ type: 'section-content', sectionIndex }, section.content || '')
-              }
-              onKeyDown={(e) => {
-                if (!readOnly && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault();
-                  onStartEdit({ type: 'section-content', sectionIndex }, section.content || '');
-                }
-              }}
             >
-              {section.content || 'Clicca per aggiungere contenuto...'}
+              {readOnly ? (
+                text
+              ) : (
+                <button
+                  type="button"
+                  className="block w-full cursor-pointer rounded-sm text-left hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  onClick={() =>
+                    onStartEdit({ type: 'section-content', sectionIndex }, section.content || '')
+                  }
+                >
+                  {text}
+                </button>
+              )}
             </p>
           )}
 

@@ -160,15 +160,16 @@ export function HTMLSnippetsView() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            onClick={() => setPreviewSnippet(null)}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPreviewSnippet(null);
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 setPreviewSnippet(null);
               }
             }}
           >
-            {}
-            <div onClick={(e) => e.stopPropagation()}>
+            <div>
               <HTMLPreview
                 code={previewSnippet.code}
                 title={previewSnippet.title}

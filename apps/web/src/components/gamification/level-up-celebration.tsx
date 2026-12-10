@@ -5,7 +5,7 @@
 
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
@@ -46,6 +46,7 @@ export function LevelUpCelebration({
   const t = useTranslations('achievements');
   const [isVisible, setIsVisible] = useState(false);
   const mountedRef = React.useRef(false);
+  const dismissButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleDismiss = useCallback(() => {
     setIsVisible(false);
@@ -71,6 +72,16 @@ export function LevelUpCelebration({
     };
   }, [handleDismiss]);
 
+  // Keyboard users: focus the dismiss button and allow Escape to close
+  useEffect(() => {
+    dismissButtonRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleDismiss();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [handleDismiss]);
+
   // SSR check
   if (typeof window === 'undefined') return null;
 
@@ -79,16 +90,10 @@ export function LevelUpCelebration({
       className={`fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
-      onClick={handleDismiss}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleDismiss();
-        }
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleDismiss();
       }}
-      role="dialog"
-      aria-labelledby="level-up-title"
-      aria-modal="true"
+      role="presentation"
     >
       {/* Confetti-like elements using CSS */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -106,12 +111,13 @@ export function LevelUpCelebration({
         ))}
       </div>
 
-      {}
       <div
+        role="dialog"
+        aria-labelledby="level-up-title"
+        aria-modal="true"
         className={`relative max-w-md space-y-6 rounded-2xl bg-gradient-to-br from-purple-500/20 via-blue-500/20 to-cyan-500/20 p-8 text-center backdrop-blur-xl transition-transform duration-500 ${
           isVisible ? 'scale-100' : 'scale-75'
         }`}
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Level badge */}
         <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 shadow-2xl shadow-yellow-500/50 animate-pulse-slow">
@@ -171,7 +177,14 @@ export function LevelUpCelebration({
         )}
 
         {/* Dismiss hint */}
-        <p className="text-xs text-white/50">{t('cliccaOvunquePerContinuare')}</p>
+        <button
+          ref={dismissButtonRef}
+          type="button"
+          onClick={handleDismiss}
+          className="min-h-[44px] rounded-lg px-4 text-sm text-white/80 underline underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          {t('cliccaOvunquePerContinuare')}
+        </button>
       </div>
 
       <style jsx>{`

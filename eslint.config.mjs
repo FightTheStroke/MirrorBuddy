@@ -35,8 +35,15 @@ const eslintConfig = defineConfig([
   // eslint-config-next only enables 6/34 rules as "warn". This enforces all recommended rules.
   // All violations fixed — enforced as "error" to prevent regressions.
   {
-    files: ["src/**/*.tsx"],
-    rules: jsxA11y.flatConfigs.recommended.rules,
+    files: ["apps/web/src/**/*.tsx"],
+    rules: {
+      ...jsxA11y.flatConfigs.recommended.rules,
+      // Scrollable regions must be keyboard-focusable (axe scrollable-region-focusable)
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
+    },
   },
   // Scripts, dev tools, e2e, tests, public - not production code or controlled paths
   {
