@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-10
+
+- Security: login is protected against cross-site requests and authentication endpoints accept only JSON; two unused, unauthenticated endpoints that exposed paid AI and search services were removed.
+- Accessibility: the level-up celebration can be dismissed with the keyboard, editable titles and sections use real buttons, focus moves correctly in dialogs, and two missing translated texts now appear.
+- Quality: the project's own lint rules check the app again (268 hidden findings fixed), recurring flaky browser tests fixed and now named in release evidence, CI tooling updated with stricter dependency checks, and the page performance check actually runs.
+
 ## [0.44.13] - 2026-12-10
 
 - Resolved every known dependency advisory (0 at every severity) and removed lint, package-manager and test-runner warnings; no user-facing behaviour change.

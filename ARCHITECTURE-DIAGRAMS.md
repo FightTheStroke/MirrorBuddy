@@ -5,10 +5,10 @@
 > Complete visual documentation of the MirrorBuddy platform architecture.
 > All diagrams are in Mermaid format for easy maintenance and version control.
 
-**Version**: 0.44.13
+**Version**: 0.45.0
 **Technical Layout Review**: 2026-09-14 (workspace paths, provider boundaries, tier caps, ADR relationships)
 **Release Boundary Review**: 2026-10-16 (single-model tiers, FightTheStroke Azure tenant, tool-request protocol; not production acceptance)
-**Release Boundary Review**: 2026-12-10 (v0.44.1 to 0.44.11: chat attachments, reply formatting, observability, staging keepalive and dependency updates; v0.44.12 version-only release reviewed; v0.44.13 dependency-override and tooling release reviewed (security pins, lint hardening, unused devDependencies removed, no app behavior change); no structural change)
+**Release Boundary Review**: 2026-12-10 (v0.44.1 to 0.44.11: chat attachments, reply formatting, observability, staging keepalive and dependency updates; v0.44.12 version-only release reviewed; v0.44.13 dependency-override and tooling release reviewed (security pins, lint hardening, unused devDependencies removed, no app behavior change); v0.45.0 reviewed: login now requires a CSRF double-submit token and JSON-only auth bodies (sequence diagram §4 updated), search and homework-analyze routes removed (not documented), CI and lint hardening (no diagram nodes changed))
 **Update Policy**: Release owners review diagrams and explicitly update both version markers to `VERSION`. Checks never modify this file.
 
 This is a structural reference, not proof of a successful production release or
@@ -374,7 +374,10 @@ sequenceDiagram
     participant DB as Database
 
     U->>B: Submit login form
-    B->>API: POST /api/auth/login
+    B->>API: GET /api/session (receive csrf-token cookie)
+    Note over B,API: login requires a double-submit CSRF token
+    B->>API: POST /api/auth/login (JSON body + CSRF header)
+    API-->>B: 403 on missing or invalid CSRF; 415 on non-JSON body
     API->>DB: Verify credentials (bcrypt)
     DB-->>API: User found
     API->>API: Generate session ID
@@ -3572,7 +3575,7 @@ graph TB
 
 ---
 
-_Version: 0.44.13_
+_Version: 0.45.0_
 _Technical layout reviewed: 14 September 2026_
 _Generated from codebase analysis and ADR documentation_
 _Release owner updates both version markers after review; validation is read-only._
