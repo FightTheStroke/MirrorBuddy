@@ -22,6 +22,13 @@ describe('Docker workspace dependency handoff', () => {
     expect(manifest).toBeLessThan(install);
   });
 
+  it('includes dependency patches before the frozen installation validates them', () => {
+    const patches = dockerfile.indexOf('COPY patches ./patches/');
+
+    expect(patches).toBeGreaterThanOrEqual(0);
+    expect(patches).toBeLessThan(install);
+  });
+
   it('preserves installed workspace dependencies rather than only root node_modules', () => {
     expect(dockerfile).toMatch(/^COPY --from=deps \/app\/ \.\/$/m);
     expect(dockerfile.indexOf('COPY --from=deps /app/ ./')).toBeLessThan(
