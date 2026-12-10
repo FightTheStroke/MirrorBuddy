@@ -52,11 +52,13 @@ jobs:
 
       - name: Find Staging Deployment
         id: find-staging
+        env:
+          INPUT_DEPLOYMENT_URL: ${{ inputs.deployment_url }}
         run: |
           SCOPE="--scope=team_nDwLfqx9JbVIs4C7Il79f4ln"
-          if [ -n "${{ inputs.deployment_url }}" ]; then
-            echo "Using provided deployment URL: ${{ inputs.deployment_url }}"
-            echo "deployment_url=${{ inputs.deployment_url }}" >> $GITHUB_OUTPUT
+          if [ -n "$INPUT_DEPLOYMENT_URL" ]; then
+            echo "Using provided deployment URL: $INPUT_DEPLOYMENT_URL"
+            echo "deployment_url=$INPUT_DEPLOYMENT_URL" >> $GITHUB_OUTPUT
           else
             echo "Finding latest staging deployment..."
             url=$(bash scripts/ci/find-ready-deployment.sh "${{ secrets.VERCEL_TOKEN }}" "$SCOPE")
