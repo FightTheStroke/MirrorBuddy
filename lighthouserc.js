@@ -1,7 +1,8 @@
 /**
  * Lighthouse CI Configuration (SEO Focus)
  *
- * Run with: E2E_TESTS=1 TEST_DATABASE_URL="postgresql://testuser:testpass@localhost:5432/test" npx lhci autorun
+ * Run with: E2E_TESTS=1 TEST_DATABASE_URL="postgresql://testuser:testpass@localhost:5432/test" npx --yes @lhci/cli@0.14.x autorun
+ * (same CLI version the CI performance job installs; it is not a project dependency)
  */
 
 module.exports = {
