@@ -7,6 +7,7 @@ import {
   mockTrialTier,
 } from './fixtures/api-mocks';
 import { contrastRatio, sampledContrast } from './fixtures/contrast';
+import { waitForSettledPage } from './helpers/page-settle';
 
 /**
  * Dedicated accessibility coverage for the intention-based home (A11Y-07).
@@ -54,6 +55,7 @@ test.beforeEach(async ({ page }) => {
 async function gotoHome(page: import('@playwright/test').Page) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
+  await waitForSettledPage(page);
   await expect(page.locator('#intent-heading')).toBeVisible({ timeout: 20000 });
   // Wait for tier to settle so cards are in their final enabled/locked state.
   await expect(page.getByTestId('intent-card-homework')).toBeEnabled();
