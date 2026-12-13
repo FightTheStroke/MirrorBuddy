@@ -1,11 +1,15 @@
 import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { resolveSessionToken } from './session-reader';
-import { SessionReadError, type SessionResolution } from './session-policy';
+import {
+  SessionReadError,
+  type AuthenticatedSession,
+  type SessionResolution,
+} from './session-policy';
 import { AuthenticationError } from './auth-error';
 import { AUTH_COOKIE_NAME, LEGACY_AUTH_COOKIE } from './cookie-constants';
 
-export type AuthenticatedSession = Extract<SessionResolution, { status: 'AUTHENTICATED' }>;
+export type { AuthenticatedSession };
 export type AuthResult =
   | { authenticated: true; userId: string; session: AuthenticatedSession; error?: never }
   | { authenticated: false; userId: null; error: string; session?: never };

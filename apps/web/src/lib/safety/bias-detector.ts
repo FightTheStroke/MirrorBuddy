@@ -12,23 +12,15 @@
 
 import { logger } from '@/lib/logger';
 import { BIAS_PATTERNS } from './bias-detector-patterns';
+import type { BiasCategory, BiasSeverity } from './bias-detector-types';
+
+export type { BiasCategory, BiasSeverity };
 
 const log = logger.child({ module: 'bias-detector' });
 
 // ============================================================================
 // TYPES
 // ============================================================================
-
-export type BiasCategory =
-  | 'gender'
-  | 'racial_ethnic'
-  | 'age'
-  | 'disability'
-  | 'socioeconomic'
-  | 'cultural'
-  | 'educational_ability';
-
-export type BiasSeverity = 'low' | 'medium' | 'high' | 'critical';
 
 export interface BiasDetection {
   /** Whether bias was detected */

@@ -5,8 +5,9 @@
  * Extracted from trial-service.ts to maintain file size under 250 lines
  */
 
-import { prisma } from "@/lib/db";
-import { logger } from "@/lib/logger";
+import { prisma } from '@/lib/db';
+import { logger } from '@/lib/logger';
+import { TRIAL_LIMITS } from './trial-limits';
 
 /**
  * Internal cache for tier limits to avoid repeated DB calls
@@ -34,7 +35,7 @@ export async function getTierLimitsForTrial(): Promise<{
   }
 
   try {
-    const { TierService } = await import("@/lib/tier/server");
+    const { TierService } = await import('@/lib/tier/server');
     const tierService = new TierService();
     const limits = await tierService.getLimitsForUser(null); // null = anonymous/trial user
 
@@ -49,11 +50,10 @@ export async function getTierLimitsForTrial(): Promise<{
   } catch (error) {
     // Fallback to hardcoded limits if TierService fails
     logger.error(
-      "Failed to fetch trial limits from TierService",
-      { component: "trial-atomic" },
+      'Failed to fetch trial limits from TierService',
+      { component: 'trial-atomic' },
       error,
     );
-    const { TRIAL_LIMITS } = await import("./trial-service");
     return {
       chat: TRIAL_LIMITS.CHAT,
       voiceSeconds: TRIAL_LIMITS.VOICE_SECONDS,
@@ -63,7 +63,7 @@ export async function getTierLimitsForTrial(): Promise<{
   }
 }
 
-export type AtomicTrialAction = "chat" | "doc" | "tool";
+export type AtomicTrialAction = 'chat' | 'doc' | 'tool';
 
 /**
  * Atomically check and increment trial usage (F-02: Race condition prevention)
@@ -88,7 +88,7 @@ export async function checkAndIncrementUsage(
         });
 
         if (!session) {
-          throw new Error("Session not found");
+          throw new Error('Session not found');
         }
 
         // Step 2: Fetch limits from TierService
@@ -100,20 +100,20 @@ export async function checkAndIncrementUsage(
         let updateField: string;
 
         switch (action) {
-          case "chat":
+          case 'chat':
             currentUsage = session.chatsUsed;
             limit = limits.chat;
-            updateField = "chatsUsed";
+            updateField = 'chatsUsed';
             break;
-          case "doc":
+          case 'doc':
             currentUsage = session.docsUsed;
             limit = limits.docs;
-            updateField = "docsUsed";
+            updateField = 'docsUsed';
             break;
-          case "tool":
+          case 'tool':
             currentUsage = session.toolsUsed;
             limit = limits.tools;
-            updateField = "toolsUsed";
+            updateField = 'toolsUsed';
             break;
           default:
             throw new Error(`Unsupported action: ${action}`);
@@ -144,22 +144,18 @@ export async function checkAndIncrementUsage(
         };
       },
       {
-        isolationLevel: "Serializable", // Critical: Prevents race conditions
+        isolationLevel: 'Serializable', // Critical: Prevents race conditions
       },
     );
 
     return result;
   } catch (error) {
     // Transaction failed (e.g., serialization error, limit exceeded)
-    logger.error(
-      "checkAndIncrementUsage error",
-      { component: "trial-atomic", sessionId },
-      error,
-    );
+    logger.error('checkAndIncrementUsage error', { component: 'trial-atomic', sessionId }, error);
     return {
       allowed: false,
       remaining: 0,
-      reason: error instanceof Error ? error.message : "Unknown error",
+      reason: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 }

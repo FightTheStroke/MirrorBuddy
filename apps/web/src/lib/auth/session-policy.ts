@@ -37,6 +37,7 @@ export type SessionResolution =
       checkedAt: Date;
       validUntil: Date;
     };
+export type AuthenticatedSession = Extract<SessionResolution, { status: 'AUTHENTICATED' }>;
 
 export class SessionReadError extends Error {
   constructor(

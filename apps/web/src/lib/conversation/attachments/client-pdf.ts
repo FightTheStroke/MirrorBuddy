@@ -1,5 +1,5 @@
 import type { AttachmentMimeType } from './types';
-import { AttachmentReadError, type PdfLoader, type PdfSource } from './client-reader';
+import { AttachmentReadError, type PdfLoader, type PdfSource } from './client-types';
 
 interface PdfJsTextItem {
   str?: string;
