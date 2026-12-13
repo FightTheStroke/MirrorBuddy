@@ -93,6 +93,34 @@ describe('heavy local work lock', () => {
     expect(result.stderr).toContain(`Previous holder PID ${gone} is gone`);
   });
 
+  it('leaves alone a lock that a live holder took after the dead one was seen', () => {
+    const gone = spawnSync('bash', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim();
+    const live = spawn('sleep', ['10']);
+    try {
+      writeOwner(live.pid ?? 0, 'new-holder');
+      const recover = `source "${library}"; _HEAVY_LOCK_DIR="${lockDir}"; _heavy_recover ${gone}; echo "rc=$?"`;
+      const result = runSync(recover);
+
+      expect(result.stdout).toMatch(/^rc=0$/m);
+      expect(readFileSync(join(lockDir, 'owner'), 'utf8')).toContain('label=new-holder');
+      expect(existsSync(`${lockDir}.recover`)).toBe(false);
+    } finally {
+      live.kill();
+    }
+  });
+
+  it('lets only one waiter recover a dead holder at a time', () => {
+    const gone = spawnSync('bash', ['-c', 'echo $$'], { encoding: 'utf8' }).stdout.trim();
+    writeOwner(Number(gone), 'crashed-check');
+    mkdirSync(`${lockDir}.recover`);
+    const recover = `source "${library}"; _HEAVY_LOCK_DIR="${lockDir}"; _heavy_recover ${gone} || echo "rc=$?"`;
+
+    const result = runSync(recover);
+
+    expect(result.stdout).toMatch(/^rc=1$/m);
+    expect(readFileSync(join(lockDir, 'owner'), 'utf8')).toContain('label=crashed-check');
+  });
+
   it('gives up after the timeout and names the live holder', () => {
     const live = spawn('sleep', ['10']);
     try {

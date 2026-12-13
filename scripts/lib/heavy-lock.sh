@@ -52,6 +52,35 @@ _heavy_holder() {
 	echo "'${label:-?}' in ${worktree:-?} (PID ${pid:-?}, for $(($(date +%s) - ${since:-$(date +%s)}))s)"
 }
 
+# A holder is gone when its process is dead, or when it never named itself within a minute.
+_heavy_holder_gone() {
+	if [[ -n "$1" ]]; then
+		! kill -0 "$1" 2>/dev/null
+	else
+		[[ -n "$(find "$_HEAVY_LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]]
+	fi
+}
+
+# Removes the lock of a holder seen gone. A recovery mutex plus a re-check of the owner make
+# check-and-remove atomic: two waiters that saw the same dead holder cannot delete each
+# other's new lock. Returns 1 when another waiter is recovering.
+_heavy_recover() {
+	local seen=$1 mutex="$_HEAVY_LOCK_DIR.recover"
+	if ! mkdir "$mutex" 2>/dev/null; then
+		# A recoverer that died inside this short section leaves its mutex behind.
+		if [[ -n "$(find "$mutex" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
+			rm -rf "$mutex" 2>/dev/null || true
+		fi
+		return 1
+	fi
+	if [[ "$(_heavy_owner_field pid)" == "$seen" ]] && _heavy_holder_gone "$seen"; then
+		echo "[heavy-lock] Previous holder ${seen:+PID $seen }is gone; recovering its lock." >&2
+		rm -rf "$_HEAVY_LOCK_DIR" 2>/dev/null || true
+	fi
+	rmdir "$mutex" 2>/dev/null || true
+	return 0
+}
+
 _heavy_wait_for_calm_machine() {
 	local max_load max_wait start load
 	max_load=${MB_HEAVY_MAX_LOAD:-$(_heavy_cpu_count)}
@@ -77,22 +106,15 @@ acquire_heavy_lock() {
 	_HEAVY_LOCK_DIR=${MB_HEAVY_LOCK_DIR:-/tmp/mirrorbuddy-heavy-local.lock}
 
 	while ! mkdir "$_HEAVY_LOCK_DIR" 2>/dev/null; do
-		pid=$(_heavy_owner_field pid)
-		if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
-			echo "[heavy-lock] Previous holder PID $pid is gone; recovering its lock." >&2
-			rm -rf "$_HEAVY_LOCK_DIR"
-			continue
-		fi
-		# A holder that died between creating the lock and naming itself leaves no owner.
-		if [[ -z "$pid" && -n "$(find "$_HEAVY_LOCK_DIR" -maxdepth 0 -mmin +1 2>/dev/null)" ]]; then
-			echo "[heavy-lock] Lock without an owner for over a minute; recovering it." >&2
-			rm -rf "$_HEAVY_LOCK_DIR"
-			continue
-		fi
 		if ((SECONDS - start >= max_wait)); then
 			echo "[heavy-lock] ERROR: still held after ${max_wait}s by $(_heavy_holder)." >&2
 			echo "[heavy-lock] If that process no longer exists, remove $_HEAVY_LOCK_DIR." >&2
 			return 1
+		fi
+		pid=$(_heavy_owner_field pid)
+		if _heavy_holder_gone "$pid"; then
+			_heavy_recover "$pid" || sleep "${MB_HEAVY_POLL_SECONDS:-5}"
+			continue
 		fi
 		if ((last_note < 0 || SECONDS - last_note >= 30)); then
 			echo "[heavy-lock] Another heavy local check is running: $(_heavy_holder)." >&2
