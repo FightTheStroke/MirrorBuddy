@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# One heavy local check at a time across worktrees and sessions; waits while the
+# machine is overloaded (2026-12-13: overlapping hooks took the shared Mac to load 521).
+source ./scripts/lib/heavy-lock.sh
+acquire_heavy_lock "pre-commit"
+
 # === Phase 1: Read-only validation (no file modifications) ===
 
 # Run secrets scan first (fast, catches sensitive data before commit)
