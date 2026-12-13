@@ -14,9 +14,13 @@
 
 import { logger } from '@/lib/logger';
 
-// eslint-disable-next-line local-rules/enforce-dependency-direction -- ADR 0045 layering debt: tier-based AI config is resolved here; inverting it needs a separate refactor
-import { tierService } from '@/lib/tier/server';
 import type { TierName } from '@/types/tier-types';
+import type { RecommendationTierAccess } from './recommendation-tier-access';
+
+export type {
+  RecommendationTierAccess,
+  RecommendationAIConfig,
+} from './recommendation-tier-access';
 
 // Re-export types and functions from sub-modules
 export type { StudentInsights } from './recommendation-insights';
@@ -49,13 +53,16 @@ import {
  * Main entry point for the recommendation engine
  *
  * @param userId User identifier
+ * @param tierAccess Tier lookups supplied by the caller (keeps education independent of tier)
  * @returns Learning recommendations with AI scoring
  */
-export async function generateRecommendations(userId: string): Promise<LearningRecommendation> {
+export async function generateRecommendations(
+  userId: string,
+  tierAccess: RecommendationTierAccess,
+): Promise<LearningRecommendation> {
   try {
     // Check tier access (Pro only)
-    const tier = await tierService.getEffectiveTier(userId);
-    const tierName = tier.code.toLowerCase() as TierName;
+    const tierName = (await tierAccess.getTierCode(userId)).toLowerCase() as TierName;
 
     if (tierName !== 'pro') {
       logger.debug('Recommendations not available for non-Pro tier', {
@@ -75,7 +82,7 @@ export async function generateRecommendations(userId: string): Promise<LearningR
     }
 
     // Generate AI-scored recommendations
-    const recommendations = await generateAIRecommendations(userId, insights);
+    const recommendations = await generateAIRecommendations(userId, insights, tierAccess);
 
     logger.info('Generated learning recommendations', {
       userId,

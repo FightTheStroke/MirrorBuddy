@@ -88,7 +88,7 @@ All exceptions are documented with `// eslint-disable-next-line @typescript-esli
    - `auth` is universal: all modules may import from auth without restriction
 4. **ESLint Enforcement**:
    - `enforce-module-boundaries` (error level) — Blocks imports from protected modules without barrel export
-   - `enforce-dependency-direction` (warn level) — Validates layer-based dependency flow per matrix above
+   - `enforce-dependency-direction` (error level) — Validates layer-based dependency flow per matrix above
 
 ### Client/Server Barrel Split
 
@@ -111,21 +111,21 @@ component importing from that barrel causes a build failure.
 
 ```typescript
 // server.ts pattern:
-export * from "./index"; // all client-safe exports
-export { validateAuth } from "./session-auth"; // server-only
+export * from './index'; // all client-safe exports
+export { validateAuth } from './session-auth'; // server-only
 ```
 
 ### Import Rules
 
 ```typescript
 // GOOD: Client component imports from barrel
-import { csrfFetch } from "@/lib/auth";
+import { csrfFetch } from '@/lib/auth';
 
 // GOOD: API route imports from server barrel
-import { validateAuth } from "@/lib/auth/server";
+import { validateAuth } from '@/lib/auth/server';
 
 // BAD: Import internal module directly
-import { validateAuth } from "@/lib/auth/session-auth";
+import { validateAuth } from '@/lib/auth/session-auth';
 ```
 
 ### CI Enforcement
@@ -134,7 +134,7 @@ Module boundaries are enforced through multiple mechanisms:
 
 1. **ESLint Rules** (configured in `eslint.config.mjs`):
    - `enforce-module-boundaries` (error level) — Prevents direct imports from protected module internals. All 465 original violations were fixed in Plan 136.
-   - `enforce-dependency-direction` (warn level) — Validates layer-based dependency flow per the matrix above.
+   - `enforce-dependency-direction` (error level) — Validates layer-based dependency flow per the matrix above.
 
 2. **Circular Import Detection**: Madge scans for circular dependencies in CI (see `.github/workflows/ci.yml`).
 
@@ -161,5 +161,5 @@ Module boundaries are enforced through multiple mechanisms:
 - F-09: CODEOWNERS per ownership chiara
 - F-11: Domain boundaries, no circular imports
 - Plan 136: Module Boundaries Enforcement (465→0 violations)
-- ESLint Rules: `enforce-module-boundaries` (error), `enforce-dependency-direction` (warn)
+- ESLint Rules: `enforce-module-boundaries` (error), `enforce-dependency-direction` (error)
 - Microsoft ISE Engineering Fundamentals: https://microsoft.github.io/code-with-engineering-playbook/

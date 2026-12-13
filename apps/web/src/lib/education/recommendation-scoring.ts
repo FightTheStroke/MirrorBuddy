@@ -7,10 +7,9 @@
  * Plan 104 - Wave 4: Pro Features [T4-05]
  */
 
-// eslint-disable-next-line local-rules/enforce-dependency-direction -- ADR 0045 layering debt: tier-based AI config is resolved here; inverting it needs a separate refactor
-import { tierService } from '@/lib/tier/server';
 import { chatCompletion, getDeploymentForModel } from '@/lib/ai/server';
 import type { StudentInsights } from './recommendation-insights';
+import type { RecommendationTierAccess } from './recommendation-tier-access';
 
 /**
  * AI-scored learning recommendation
@@ -30,6 +29,7 @@ export interface LearningRecommendation {
 export async function generateAIRecommendations(
   userId: string,
   insights: StudentInsights,
+  tierAccess: RecommendationTierAccess,
 ): Promise<LearningRecommendation> {
   const prompt = `Analizza i dati di apprendimento di questo studente e genera raccomandazioni personalizzate.
 
@@ -65,7 +65,7 @@ Rispondi SOLO con JSON valido in questo formato:
   "confidenceLevel": "high"
 }`;
 
-  const aiConfig = await tierService.getFeatureAIConfigForUser(userId, 'chat');
+  const aiConfig = await tierAccess.getAIConfig(userId);
   const deploymentName = getDeploymentForModel(aiConfig.model);
 
   const result = await chatCompletion(

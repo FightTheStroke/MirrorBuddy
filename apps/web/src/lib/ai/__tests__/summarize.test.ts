@@ -33,18 +33,9 @@ vi.mock('@/lib/logger', () => ({
   },
 }));
 
-// Mock tier service (ADR 0073)
-vi.mock('@/lib/tier/server', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/tier/server')>();
-  return {
-    ...actual,
-    tierService: {
-      getFeatureAIConfigForUser: vi.fn(() =>
-        Promise.resolve({ model: 'gpt-5-mini', temperature: 0.7, maxTokens: 1500 }),
-      ),
-    },
-  };
-});
+const resolveAIConfig = vi.fn(() =>
+  Promise.resolve({ model: 'gpt-5-mini', temperature: 0.7, maxTokens: 1500 }),
+);
 
 // Mock deployment mapping
 vi.mock('../providers/deployment-mapping', () => ({
@@ -86,7 +77,7 @@ describe('Summarize Module', () => {
         },
       ];
 
-      const result = await generateConversationSummary(messages);
+      const result = await generateConversationSummary(messages, resolveAIConfig);
 
       expect(result).toContain('frazioni');
       expect(mockChatCompletion).toHaveBeenCalledOnce();
@@ -97,7 +88,7 @@ describe('Summarize Module', () => {
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
 
-      await expect(generateConversationSummary(messages)).rejects.toThrow(
+      await expect(generateConversationSummary(messages, resolveAIConfig)).rejects.toThrow(
         'No AI provider available for summarization',
       );
     });
@@ -119,7 +110,7 @@ describe('Summarize Module', () => {
         { role: 'assistant' as const, content: 'Risposta' },
       ];
 
-      await generateConversationSummary(messages);
+      await generateConversationSummary(messages, resolveAIConfig);
 
       const callArgs = mockChatCompletion.mock.calls[0];
       const userPrompt = callArgs[0][0].content;
@@ -150,7 +141,7 @@ describe('Summarize Module', () => {
         { role: 'assistant' as const, content: 'Ecco un esempio pratico...' },
       ];
 
-      const result = await extractKeyFacts(messages);
+      const result = await extractKeyFacts(messages, resolveAIConfig);
 
       expect(result.decisions).toContain('vuole approfondire geometria');
       expect(result.preferences).toContain('preferisce esempi pratici');
@@ -161,7 +152,7 @@ describe('Summarize Module', () => {
       mockGetActiveProvider.mockReturnValue(null);
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractKeyFacts(messages);
+      const result = await extractKeyFacts(messages, resolveAIConfig);
 
       expect(result).toEqual({
         decisions: [],
@@ -183,7 +174,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractKeyFacts(messages);
+      const result = await extractKeyFacts(messages, resolveAIConfig);
 
       expect(result).toEqual({
         decisions: [],
@@ -205,7 +196,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractKeyFacts(messages);
+      const result = await extractKeyFacts(messages, resolveAIConfig);
 
       expect(result.decisions).toContain('test');
     });
@@ -219,7 +210,7 @@ describe('Summarize Module', () => {
       mockChatCompletion.mockRejectedValue(new Error('API error'));
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractKeyFacts(messages);
+      const result = await extractKeyFacts(messages, resolveAIConfig);
 
       expect(result).toEqual({
         decisions: [],
@@ -247,7 +238,7 @@ describe('Summarize Module', () => {
         { role: 'assistant' as const, content: 'Le frazioni sono...' },
       ];
 
-      const result = await extractTopics(messages);
+      const result = await extractTopics(messages, resolveAIConfig);
 
       expect(result).toContain('Matematica - Frazioni');
       expect(result).toContain('Geometria');
@@ -258,7 +249,7 @@ describe('Summarize Module', () => {
       mockGetActiveProvider.mockReturnValue(null);
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractTopics(messages);
+      const result = await extractTopics(messages, resolveAIConfig);
 
       expect(result).toEqual([]);
     });
@@ -276,7 +267,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractTopics(messages);
+      const result = await extractTopics(messages, resolveAIConfig);
 
       expect(result).toEqual([]);
     });
@@ -294,7 +285,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractTopics(messages);
+      const result = await extractTopics(messages, resolveAIConfig);
 
       expect(result).toContain('Storia');
       expect(result).toContain('Geografia');
@@ -309,7 +300,7 @@ describe('Summarize Module', () => {
       mockChatCompletion.mockRejectedValue(new Error('Network error'));
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractTopics(messages);
+      const result = await extractTopics(messages, resolveAIConfig);
 
       expect(result).toEqual([]);
     });
@@ -340,7 +331,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user', content: 'Non capisco le frazioni' }];
-      const result = await extractLearnings(messages, 'archimede', 'matematica');
+      const result = await extractLearnings(messages, 'archimede', 'matematica', resolveAIConfig);
 
       expect(result).toHaveLength(2);
       expect(result[0].category).toBe('preference');
@@ -351,7 +342,7 @@ describe('Summarize Module', () => {
       mockGetActiveProvider.mockReturnValue(null);
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toEqual([]);
     });
@@ -372,7 +363,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toHaveLength(1);
       expect(result[0].category).toBe('preference');
@@ -394,7 +385,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toHaveLength(1);
       expect(result[0].insight).toBe('Valid');
@@ -416,7 +407,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toHaveLength(1);
       expect(result[0].insight).toBe('Valid');
@@ -441,7 +432,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toHaveLength(3);
     });
@@ -462,7 +453,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toHaveLength(1);
       expect(result[0].insight).toBe('Valid');
@@ -477,7 +468,7 @@ describe('Summarize Module', () => {
       mockChatCompletion.mockRejectedValue(new Error('API error'));
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toEqual([]);
     });
@@ -495,7 +486,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       expect(result).toEqual([]);
     });
@@ -521,7 +512,7 @@ describe('Summarize Module', () => {
       });
 
       const messages = [{ role: 'user' as const, content: 'Test' }];
-      const result = await extractLearnings(messages, 'archimede');
+      const result = await extractLearnings(messages, 'archimede', undefined, resolveAIConfig);
 
       // Should have 3 (max limit)
       expect(result).toHaveLength(3);

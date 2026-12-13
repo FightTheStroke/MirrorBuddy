@@ -1,19 +1,20 @@
 // ============================================================================
 // API ROUTE: Conversation summarization
 // POST: Trigger LLM summarization of old messages
-// AI config managed via tierService in called functions (ADR 0073)
+// AI config resolved via tierService and passed to the AI functions (ADR 0073)
 // ============================================================================
 
-import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import type { Prisma, Learning } from "@prisma/client";
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import type { Prisma, Learning } from '@prisma/client';
 import {
   generateConversationSummary,
   extractKeyFacts,
   extractTopics,
   extractLearnings,
-} from "@/lib/ai/server";
-import { pipe, withSentry, withAuth, withCSRF } from "@/lib/api/middlewares";
+} from '@/lib/ai/server';
+import { tierService } from '@/lib/tier/server';
+import { pipe, withSentry, withAuth, withCSRF } from '@/lib/api/middlewares';
 
 // Minimum messages before summarization
 
@@ -23,7 +24,7 @@ const MIN_MESSAGES_FOR_SUMMARY = 20;
 const MESSAGES_TO_KEEP = 10;
 
 export const POST = pipe(
-  withSentry("/api/conversations/[id]/summarize"),
+  withSentry('/api/conversations/[id]/summarize'),
   withCSRF,
   withAuth,
 )(async (ctx) => {
@@ -35,16 +36,13 @@ export const POST = pipe(
     where: { id, userId },
     include: {
       messages: {
-        orderBy: { createdAt: "asc" },
+        orderBy: { createdAt: 'asc' },
       },
     },
   });
 
   if (!conversation) {
-    return NextResponse.json(
-      { error: "Conversation not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
   }
 
   // Check if summarization is needed
@@ -60,24 +58,23 @@ export const POST = pipe(
   const toKeep = conversation.messages.slice(-MESSAGES_TO_KEEP);
 
   // Format messages for LLM
-  const formattedMessages = toSummarize.map(
-    (m: (typeof toSummarize)[number]) => ({
-      role: m.role,
-      content: m.content,
-    }),
-  );
+  const formattedMessages = toSummarize.map((m: (typeof toSummarize)[number]) => ({
+    role: m.role,
+    content: m.content,
+  }));
 
   // Generate summary and extract insights in parallel
-  // Functions use tierService internally for AI config (ADR 0073)
+  // AI config comes from tierService and is injected into the AI functions (ADR 0073)
+  const resolveAIConfig = () => tierService.getFeatureAIConfigForUser(userId, 'summary');
   const [summary, keyFacts, topics, learnings] = await Promise.all([
-    generateConversationSummary(formattedMessages, userId),
-    extractKeyFacts(formattedMessages, userId),
-    extractTopics(formattedMessages, userId),
+    generateConversationSummary(formattedMessages, resolveAIConfig),
+    extractKeyFacts(formattedMessages, resolveAIConfig),
+    extractTopics(formattedMessages, resolveAIConfig),
     extractLearnings(
       formattedMessages,
       conversation.maestroId,
       undefined, // subject not yet implemented
-      userId,
+      resolveAIConfig,
     ),
   ]);
 
@@ -116,10 +113,7 @@ export const POST = pipe(
       });
 
       const existingMap = new Map(
-        existingLearnings.map((e: Learning) => [
-          `${e.category}:${e.insight.slice(0, 30)}`,
-          e,
-        ]),
+        existingLearnings.map((e: Learning) => [`${e.category}:${e.insight.slice(0, 30)}`, e]),
       );
 
       const toUpdate: Array<{

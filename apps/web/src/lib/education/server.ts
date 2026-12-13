@@ -10,7 +10,7 @@
  */
 
 // Re-export all client-safe symbols
-export * from "./index";
+export * from './index';
 
 // Server-only exports from adaptive-quiz
 // These use hybridSearch from @/lib/rag which has DB dependencies
@@ -22,7 +22,7 @@ export {
   type SeenConcept,
   type DifficultyAdjustment,
   type QuizAnalysis,
-} from "./adaptive-quiz";
+} from './adaptive-quiz';
 
 // Server-only exports from adaptive-difficulty
 // These use @/lib/db directly
@@ -32,11 +32,12 @@ export {
   recordAdaptiveSignal,
   getAdaptiveContextForUser,
   recordAdaptiveSignalsBatch,
-} from "./adaptive-difficulty";
+} from './adaptive-difficulty';
 
 // Server-only exports from recommendation-engine
-// Uses @/lib/tier/server (tierService)
+// Tier access is injected by the caller
 export {
   generateRecommendations,
   type LearningRecommendation,
-} from "./recommendation-engine";
+  type RecommendationTierAccess,
+} from './recommendation-engine';

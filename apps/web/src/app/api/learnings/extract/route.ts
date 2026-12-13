@@ -3,16 +3,16 @@
 // POST: Analyze recent messages and extract student insights
 // ============================================================================
 
-import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import { extractLearnings } from "@/lib/ai/server";
-import type { Message, Prisma } from "@prisma/client";
-import { pipe, withSentry, withCSRF, withAuth } from "@/lib/api/middlewares";
-
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { extractLearnings } from '@/lib/ai/server';
+import { tierService } from '@/lib/tier/server';
+import type { Message, Prisma } from '@prisma/client';
+import { pipe, withSentry, withCSRF, withAuth } from '@/lib/api/middlewares';
 
 export const revalidate = 0;
 export const POST = pipe(
-  withSentry("/api/learnings/extract"),
+  withSentry('/api/learnings/extract'),
   withCSRF,
   withAuth,
 )(async (ctx) => {
@@ -21,10 +21,7 @@ export const POST = pipe(
   const data = await ctx.req.json();
 
   if (!data.conversationId) {
-    return NextResponse.json(
-      { error: "conversationId is required" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: 'conversationId is required' }, { status: 400 });
   }
 
   // Get conversation with recent messages
@@ -35,45 +32,41 @@ export const POST = pipe(
     },
     include: {
       messages: {
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: 'desc' },
         take: 20, // Analyze last 20 messages
       },
     },
   });
 
   if (!conversation) {
-    return NextResponse.json(
-      { error: "Conversation not found" },
-      { status: 404 },
-    );
+    return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
   }
 
   if (conversation.messages.length < 4) {
     return NextResponse.json({
       skipped: true,
-      reason: "Not enough messages to extract learnings",
+      reason: 'Not enough messages to extract learnings',
     });
   }
 
   // Format messages (reverse to chronological order)
-  const formattedMessages = conversation.messages
-    .reverse()
-    .map((m: Message) => ({
-      role: m.role,
-      content: m.content,
-    }));
+  const formattedMessages = conversation.messages.reverse().map((m: Message) => ({
+    role: m.role,
+    content: m.content,
+  }));
 
   // Extract learnings
   const learnings = await extractLearnings(
     formattedMessages,
     conversation.maestroId,
     data.subject,
+    () => tierService.getFeatureAIConfigForUser(null, 'summary'),
   );
 
   if (learnings.length === 0) {
     return NextResponse.json({
       extracted: 0,
-      message: "No clear learnings identified from this conversation",
+      message: 'No clear learnings identified from this conversation',
     });
   }
 
@@ -137,34 +130,30 @@ export const POST = pipe(
   }
 
   // 3. Batch updates and creates in a transaction
-  const results = await prisma.$transaction(
-    async (tx: Prisma.TransactionClient) => {
-      const updateResults = await Promise.all(
-        toUpdate.map((u) =>
-          tx.learning.update({
-            where: { id: u.id },
-            data: { confidence: u.confidence, occurrences: u.occurrences },
-          }),
-        ),
-      );
+  const results = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const updateResults = await Promise.all(
+      toUpdate.map((u) =>
+        tx.learning.update({
+          where: { id: u.id },
+          data: { confidence: u.confidence, occurrences: u.occurrences },
+        }),
+      ),
+    );
 
-      const createResults =
-        toCreate.length > 0
-          ? await tx.learning.createManyAndReturn({ data: toCreate })
-          : [];
+    const createResults =
+      toCreate.length > 0 ? await tx.learning.createManyAndReturn({ data: toCreate }) : [];
 
-      return [
-        ...updateResults.map((r: Prisma.LearningGetPayload<object>) => ({
-          ...r,
-          reinforced: true,
-        })),
-        ...createResults.map((r: Prisma.LearningGetPayload<object>) => ({
-          ...r,
-          reinforced: false,
-        })),
-      ];
-    },
-  );
+    return [
+      ...updateResults.map((r: Prisma.LearningGetPayload<object>) => ({
+        ...r,
+        reinforced: true,
+      })),
+      ...createResults.map((r: Prisma.LearningGetPayload<object>) => ({
+        ...r,
+        reinforced: false,
+      })),
+    ];
+  });
 
   return NextResponse.json({
     extracted: results.length,

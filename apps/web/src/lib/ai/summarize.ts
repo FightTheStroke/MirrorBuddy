@@ -7,9 +7,15 @@
 import { chatCompletion, getActiveProvider } from './providers';
 import { getDeploymentForModel } from './providers/deployment-mapping';
 
-// eslint-disable-next-line local-rules/enforce-dependency-direction -- ADR 0045 layering debt: tier-based AI config is resolved here; inverting it needs a separate refactor
-import { tierService } from '@/lib/tier/server';
 import { logger } from '@/lib/logger';
+
+/** AI settings for summarization; supplied by the caller (tier-based config, ADR 0073). */
+export interface SummaryAIConfig {
+  model: string;
+  temperature: number;
+  maxTokens: number;
+}
+export type SummaryAIConfigResolver = () => Promise<SummaryAIConfig>;
 
 interface Message {
   role: string;
@@ -32,11 +38,11 @@ interface Learning {
  * Generate a summary of conversation messages
  * Used when conversation gets too long to maintain context
  * @param messages - Messages to summarize
- * @param userId - User ID for tier-based AI config (ADR 0073)
+ * @param resolveAIConfig - Resolves the tier-based AI config (ADR 0073)
  */
 export async function generateConversationSummary(
   messages: Message[],
-  userId?: string,
+  resolveAIConfig: SummaryAIConfigResolver,
 ): Promise<string> {
   const provider = getActiveProvider();
   if (!provider) {
@@ -58,7 +64,7 @@ Usa un linguaggio chiaro e diretto.`;
 ${messages.map((m) => `${m.role === 'user' ? 'STUDENTE' : 'MAESTRO'}: ${m.content}`).join('\n\n')}`;
 
   // Get AI config from tier (ADR 0073)
-  const aiConfig = await tierService.getFeatureAIConfigForUser(userId ?? null, 'summary');
+  const aiConfig = await resolveAIConfig();
   const deploymentName = getDeploymentForModel(aiConfig.model);
 
   const result = await chatCompletion([{ role: 'user', content: userPrompt }], systemPrompt, {
@@ -74,9 +80,12 @@ ${messages.map((m) => `${m.role === 'user' ? 'STUDENTE' : 'MAESTRO'}: ${m.conten
  * Extract key facts from conversation
  * Identifies decisions, preferences, and what was learned
  * @param messages - Messages to analyze
- * @param userId - User ID for tier-based AI config (ADR 0073)
+ * @param resolveAIConfig - Resolves the tier-based AI config (ADR 0073)
  */
-export async function extractKeyFacts(messages: Message[], userId?: string): Promise<KeyFacts> {
+export async function extractKeyFacts(
+  messages: Message[],
+  resolveAIConfig: SummaryAIConfigResolver,
+): Promise<KeyFacts> {
   const provider = getActiveProvider();
   if (!provider) {
     return { decisions: [], preferences: [], learned: [] };
@@ -99,7 +108,7 @@ Max 3 elementi per categoria.`;
     .join('\n\n');
 
   // Get AI config from tier (ADR 0073)
-  const aiConfig = await tierService.getFeatureAIConfigForUser(userId ?? null, 'summary');
+  const aiConfig = await resolveAIConfig();
   const deploymentName = getDeploymentForModel(aiConfig.model);
 
   try {
@@ -125,9 +134,12 @@ Max 3 elementi per categoria.`;
  * Extract conversation topics
  * Returns list of main subjects discussed
  * @param messages - Messages to analyze
- * @param userId - User ID for tier-based AI config (ADR 0073)
+ * @param resolveAIConfig - Resolves the tier-based AI config (ADR 0073)
  */
-export async function extractTopics(messages: Message[], userId?: string): Promise<string[]> {
+export async function extractTopics(
+  messages: Message[],
+  resolveAIConfig: SummaryAIConfigResolver,
+): Promise<string[]> {
   const provider = getActiveProvider();
   if (!provider) {
     return [];
@@ -145,7 +157,7 @@ Usa termini brevi e chiari.`;
     .join('\n\n');
 
   // Get AI config from tier (ADR 0073)
-  const aiConfig = await tierService.getFeatureAIConfigForUser(userId ?? null, 'summary');
+  const aiConfig = await resolveAIConfig();
   const deploymentName = getDeploymentForModel(aiConfig.model);
 
   try {
@@ -173,13 +185,13 @@ Usa termini brevi e chiari.`;
  * @param messages - Messages to analyze
  * @param _maestroId - Maestro ID (unused but kept for API compatibility)
  * @param _subject - Subject (unused but kept for API compatibility)
- * @param userId - User ID for tier-based AI config (ADR 0073)
+ * @param resolveAIConfig - Resolves the tier-based AI config (ADR 0073)
  */
 export async function extractLearnings(
   messages: Message[],
   _maestroId: string,
-  _subject?: string,
-  userId?: string,
+  _subject: string | undefined,
+  resolveAIConfig: SummaryAIConfigResolver,
 ): Promise<Learning[]> {
   const provider = getActiveProvider();
   if (!provider) {
@@ -212,7 +224,7 @@ Regole:
     .join('\n\n');
 
   // Get AI config from tier (ADR 0073)
-  const aiConfig = await tierService.getFeatureAIConfigForUser(userId ?? null, 'summary');
+  const aiConfig = await resolveAIConfig();
   const deploymentName = getDeploymentForModel(aiConfig.model);
 
   try {
