@@ -117,6 +117,12 @@ task-state transitions and the global checkpoint; implementation alone is not ac
 - Worktree: never work directly on `main`. `/worktree-start` → `./worktrees/<id>` + branch.
   MainGuard hook blocks src writes on main (carve-outs: `CLAUDE.md`, `.claude/**`,
   `docs/**`, `*.md`). Override: `MB_ALLOW_MAIN_WRITES=1`.
+- Shared Mac, one heavy job at a time. On 2026-12-13 five parallel worktrees took the load
+  from 3 to 521. The git hooks and `scripts/ci-summary.sh` now take a machine-wide lock
+  (`scripts/lib/heavy-lock.sh`) and wait while the load exceeds the core count.
+  - A coordinator keeps at most one worktree with local activity at a time.
+  - Never generate artificial load (busy loops, stress tools) to reproduce timing flakes.
+    Use fake timers or cloud runs instead.
 - Pre-push (hook-enforced): the bash guard blocks standalone
   `npm run lint|typecheck|build|test:unit`, `gh run view --log`, and
   `git push --no-verify|--force`. Use `npm run ci:summary` instead.
