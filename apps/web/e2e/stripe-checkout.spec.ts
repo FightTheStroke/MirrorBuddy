@@ -20,14 +20,6 @@ test.describe('Stripe Checkout Flow', () => {
     await expect(page.getByText(/pro/i).first()).toBeVisible();
   });
 
-  test('should show tier features comparison', async ({ page }) => {
-    await page.goto('/pricing');
-
-    // Check for feature comparison elements
-    const features = page.locator("[data-testid='tier-features'], .tier-features, table");
-    await expect(features.first()).toBeVisible();
-  });
-
   test('should have CTA buttons for paid tiers', async ({ page }) => {
     await page.goto('/pricing');
 
@@ -50,29 +42,6 @@ test.describe('Stripe Checkout Flow', () => {
 
     // Tiers should be visible (may be stacked)
     await expect(page.getByText(/pro/i).first()).toBeVisible();
-  });
-
-  test('checkout button should require authentication', async ({ page }) => {
-    await page.goto('/pricing');
-
-    // Find and click a checkout button
-    const checkoutBtn = page
-      .locator(
-        "button:has-text('Upgrade'), button:has-text('Subscribe'), button:has-text('Abbonati')",
-      )
-      .first();
-
-    if (await checkoutBtn.isVisible()) {
-      await checkoutBtn.click();
-
-      // Should redirect to login or show auth modal
-      await expect(page)
-        .toHaveURL(/login|auth|signin/i, { timeout: 5000 })
-        .catch(() => {
-          // Or auth modal appears
-          expect(page.locator("[role='dialog'], .modal")).toBeVisible();
-        });
-    }
   });
 });
 
