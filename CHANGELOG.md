@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.2] - 2026-12-13
+
+- No user-facing changes recorded.
+
 ## [0.45.1] - 2026-12-13
 
 - Reliability: error reports produced by crawlers that are not browsers are no longer recorded as app errors, and an offline-mode check that cannot fail in a real browser no longer raises an alert, so real problems for students stand out.
