@@ -130,6 +130,20 @@ export function classifyClient(
   return { ...UNKNOWN };
 }
 
+/**
+ * Whether an agent string comes from a web browser engine.
+ *
+ * Every engine and in-app web view the app runs on (Chromium, WebKit, Gecko and the
+ * native app shells) still sends the historical "Mozilla/" product token, even when
+ * it names no browser. Scripted agents often do not: MIRRORBUDDY-4M/4N/4P came from
+ * a crawler calling itself "android" whose own injected hooks failed in our page.
+ *
+ * @param userAgent - Raw agent string; may be missing.
+ */
+export function isBrowserAgent(userAgent: string | undefined | null): boolean {
+  return typeof userAgent === 'string' && /mozilla\/\d/i.test(userAgent);
+}
+
 function resolveFamily(ua: string): string {
   const browser = firstMatch(ua, BROWSER_MARKERS);
   if (!browser) return 'unknown';
