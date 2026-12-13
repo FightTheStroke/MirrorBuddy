@@ -6,6 +6,41 @@ const reject = (message) => {
   throw new Error(message);
 };
 
+const REASON_SEPARATOR = ' — ';
+
+function unitSkipReason(test) {
+  const segments = [...(test.ancestorTitles ?? []), test.title].filter(
+    (title) => typeof title === 'string' && title.includes(REASON_SEPARATOR),
+  );
+  const title = segments.at(-1) ?? '';
+  return title.slice(title.lastIndexOf(REASON_SEPARATOR) + REASON_SEPARATOR.length).trim();
+}
+
+function browserSkipReason(test) {
+  const annotation = (test.annotations ?? []).find(
+    (item) => ['skip', 'fixme'].includes(item?.type) && typeof item.description === 'string',
+  );
+  return annotation?.description.trim() ?? '';
+}
+
+export function groupSkipsByReason(skips) {
+  const groups = new Map();
+  for (const skip of skips)
+    groups.set(skip.reason, [...(groups.get(skip.reason) ?? []), skip.name]);
+  return [...groups].sort(([, a], [, b]) => b.length - a.length);
+}
+
+function requireReasons(kind, skips) {
+  const missing = skips.filter((skip) => !skip.reason);
+  if (missing.length)
+    reject(
+      `${missing.length} skipped ${kind} test(s) without a recorded reason: ${missing
+        .slice(0, 5)
+        .map((skip) => skip.name)
+        .join('; ')}`,
+    );
+}
+
 export function validateUnit(unit) {
   if (
     unit?.success !== true ||
@@ -41,7 +76,19 @@ export function validateUnit(unit) {
   ) {
     reject('Native unit assertion inventory is partial or unsuccessful');
   }
-  return { total: unit.numTotalTests, passed: unit.numPassedTests, skipped: unit.numPendingTests };
+  const skips = assertions
+    .filter((test) => test.status !== 'passed')
+    .map((test) => ({
+      name: [...(test.ancestorTitles ?? []), test.title].join(' > '),
+      reason: unitSkipReason(test),
+    }));
+  requireReasons('unit', skips);
+  return {
+    total: unit.numTotalTests,
+    passed: unit.numPassedTests,
+    skipped: unit.numPendingTests,
+    skips,
+  };
 }
 
 export function validateCoverage(input) {
@@ -90,6 +137,7 @@ export function validateBrowser(report) {
   }
   const tests = [];
   const flakyTests = [];
+  const skips = [];
   const identities = new Set();
   function visit(suites) {
     for (const suite of suites) {
@@ -103,6 +151,13 @@ export function validateBrowser(report) {
             reject('Duplicate browser test');
           identities.add(id);
           tests.push(test);
+          if (test.status === 'skipped') {
+            const location = spec.line === undefined ? spec.file : `${spec.file}:${spec.line}`;
+            skips.push({
+              name: `${location} › ${spec.title ?? spec.id} [${test.projectId}]`,
+              reason: browserSkipReason(test),
+            });
+          }
           if (test.status === 'flaky') {
             const location = spec.line === undefined ? spec.file : `${spec.file}:${spec.line}`;
             flakyTests.push(`${location} › ${spec.title ?? spec.id} [${test.projectId}]`);
@@ -131,11 +186,13 @@ export function validateBrowser(report) {
     )
       reject('Unsuccessful browser execution');
   }
+  requireReasons('browser', skips);
   return {
     passed: stats.expected,
     flaky: stats.flaky,
     flakyTests,
     skipped: stats.skipped,
+    skips,
     total: tests.length,
   };
 }

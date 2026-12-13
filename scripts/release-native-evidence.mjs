@@ -12,7 +12,7 @@ import {
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildIdentity, digest, inputIdentity } from './lib/release-evidence-inputs.mjs';
-import { validateNativeEvidence } from './lib/release-evidence-native.mjs';
+import { groupSkipsByReason, validateNativeEvidence } from './lib/release-evidence-native.mjs';
 import { auditMessage } from './lib/release-audit-exception.mjs';
 import { captureExpectedScope, validateExpectedScope } from './lib/release-evidence-scope.mjs';
 import {
@@ -157,6 +157,16 @@ export function collect(directory, identity = inputIdentity(root)) {
     '',
     `Unit: ${summary.unit.passed} passed, ${summary.unit.skipped} existing skips.`,
     `Browser: ${summary.e2e.passed} expected, ${summary.e2e.flaky} flaky, ${summary.e2e.skipped} skipped.`,
+    ...[
+      ['Unit', summary.unit.skips],
+      ['Browser', summary.e2e.skips],
+    ].flatMap(([label, skips]) => [
+      `Skipped ${label.toLowerCase()} tests without a recorded reason: ${skips.filter((skip) => !skip.reason).length}.`,
+      ...groupSkipsByReason(skips).flatMap(([reason, names]) => [
+        `- ${label} skip (${names.length}): ${reason}`,
+        ...names.map((name) => `  - ${name}`),
+      ]),
+    ]),
     ...summary.e2e.flakyTests.map((name) => `- Flaky (passed only on retry): ${name}`),
     ...['branches', 'statements', 'functions', 'lines'].map((key) => {
       const metric = summary.coverage.metrics[key];
