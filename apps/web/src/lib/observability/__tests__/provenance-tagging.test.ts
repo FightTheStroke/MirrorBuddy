@@ -36,6 +36,8 @@ const CHROME =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 const HEADLESS =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.0.0 Safari/537.36';
+const IOS_WEBVIEW =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 
 function capturedBeforeSend(): BeforeSend {
   const init = vi.mocked(Sentry.init);
@@ -99,6 +101,23 @@ describe('error provenance tagging', () => {
 
       expect(event?.tags?.clientKind).toBe('automation');
       expect(event?.tags?.automationMarker).toBe('webdriver');
+    });
+
+    it('drops events from an agent no browser sends (MIRRORBUDDY-4N: a crawler naming itself "android")', async () => {
+      vi.stubGlobal('navigator', { userAgent: 'android', onLine: true, webdriver: false });
+
+      await import('../../../../sentry.client.config');
+
+      expect(capturedBeforeSend()({}, {})).toBeNull();
+    });
+
+    it('keeps events from an in-app web view that names no browser', async () => {
+      vi.stubGlobal('navigator', { userAgent: IOS_WEBVIEW, onLine: true, webdriver: false });
+
+      await import('../../../../sentry.client.config');
+      const event = capturedBeforeSend()({}, {});
+
+      expect(event?.tags?.clientKind).toBe('unknown');
     });
   });
 

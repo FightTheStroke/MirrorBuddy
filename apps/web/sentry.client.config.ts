@@ -4,7 +4,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { getEnvironment, isEnabled, getDsn, getRelease } from '@/lib/sentry/env';
-import { classifyClient } from '@/lib/observability/client-provenance';
+import { classifyClient, isBrowserAgent } from '@/lib/observability/client-provenance';
 
 type SentryEvent = {
   logger?: string;
@@ -118,6 +118,11 @@ if (dsn) {
 
     // Add context before sending
     beforeSend(event, hint) {
+      // An agent that is not a browser is not a student: what fails there is its own code.
+      if (typeof navigator !== 'undefined' && !isBrowserAgent(navigator.userAgent)) {
+        return null;
+      }
+
       if (isStructuredLoggerConsoleEvent(event as SentryEvent)) {
         return null;
       }

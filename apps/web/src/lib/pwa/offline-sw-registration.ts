@@ -40,7 +40,9 @@ export async function registerOfflineServiceWorker(): Promise<boolean> {
     );
 
     if (!registration) {
-      logger.warn('[Offline SW] Registration unavailable');
+      // Browsers always resolve with a registration; an empty result only comes from an
+      // environment that replaced the API (MIRRORBUDDY-4M: a crawler), so it never alerts.
+      logger.info('[Offline SW] Registration unavailable');
       return false;
     }
 

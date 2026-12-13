@@ -110,14 +110,17 @@ describe('registerOfflineServiceWorker', () => {
     expect(mockServiceWorker.register).toHaveBeenCalledTimes(2);
   });
 
-  it.each([undefined, null])('reports an unavailable registration result: %s', async (value) => {
-    mockServiceWorker.register.mockResolvedValueOnce(value);
+  it.each([undefined, null])(
+    'records an unavailable registration result without alerting: %s',
+    async (value) => {
+      mockServiceWorker.register.mockResolvedValueOnce(value);
 
-    expect(await registerOfflineServiceWorker()).toBe(false);
-    expect(logger.info).not.toHaveBeenCalled();
-    expect(logger.warn).toHaveBeenCalledWith('[Offline SW] Registration unavailable');
-    expect(logger.error).not.toHaveBeenCalled();
-  });
+      expect(await registerOfflineServiceWorker()).toBe(false);
+      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.info).toHaveBeenCalledWith('[Offline SW] Registration unavailable');
+      expect(logger.error).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([undefined, null, {}, { register: true }])(
     'treats a non-callable service worker API as unsupported: %s',
