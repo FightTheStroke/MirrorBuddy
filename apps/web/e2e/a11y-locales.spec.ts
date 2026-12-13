@@ -66,15 +66,6 @@ async function gotoAuditPage(localePage: LocalePage, path: string) {
 }
 
 /**
- * Known accessibility rules to skip (document why each is excluded)
- * Should be empty for most projects - only exclude when violations have documented justification
- */
-const SKIP_RULES: string[] = [
-  // Known contrast issues in tool cards (tracked in accessibility.spec.ts)
-  'color-contrast',
-];
-
-/**
  * Constant for waiting for network idle state
  */
 const WAIT_FOR_NETWORK_IDLE = 'domcontentloaded';
@@ -104,7 +95,6 @@ test.describe('WCAG 2.1 AA Compliance - All Locales', () => {
       // Run axe-core accessibility audit
       const results = await new AxeBuilder({ page: localePage.page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .disableRules(SKIP_RULES)
         .analyze();
 
       // Log violations for debugging if present
@@ -151,7 +141,6 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .disableRules(SKIP_RULES)
       .analyze();
 
     expect(results.violations).toHaveLength(0);
@@ -168,7 +157,6 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .disableRules(SKIP_RULES)
       .analyze();
 
     expect(results.violations).toHaveLength(0);
@@ -185,7 +173,6 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .disableRules(SKIP_RULES)
       .analyze();
 
     expect(results.violations).toHaveLength(0);
@@ -202,7 +189,6 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .disableRules(SKIP_RULES)
       .analyze();
 
     expect(results.violations).toHaveLength(0);
@@ -474,7 +460,6 @@ test.describe('Comprehensive Accessibility Audit by Locale', () => {
       // Run comprehensive audit
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .disableRules(SKIP_RULES)
         .analyze();
 
       // Log results

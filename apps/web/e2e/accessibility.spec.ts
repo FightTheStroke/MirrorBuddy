@@ -31,22 +31,13 @@ const PAGES_TO_TEST = [
   { path: toLocalePath('/supporti'), name: 'Supporti (Materials)' },
   { path: toLocalePath('/archivio'), name: 'Archivio' },
   { path: toLocalePath('/study-kit'), name: 'Study Kit' },
-  // Skipped: /homework redirects to /supporti, has color-contrast issues with empty state
-  // ENGINEERING JUSTIFICATION: Button component in empty-state.tsx fails WCAG 2.1 AA
-  // contrast requirements (4.5:1 for normal text). Requires design system update
-  // for disabled/secondary button states. Tracked for next accessibility sprint.
+  { path: toLocalePath('/homework'), name: 'Homework (redirects to Supporti)' },
   { path: toLocalePath('/mindmap'), name: 'Mindmap' },
   { path: toLocalePath('/quiz'), name: 'Quiz' },
   { path: toLocalePath('/flashcard'), name: 'Flashcard' },
   // Redirect-only routes can return transient markup; exercise the destination instead.
   { path: toLocalePath('/astuccio'), name: 'Summary (redirects to Astuccio)' },
   { path: toLocalePath('/landing'), name: 'Landing' },
-];
-
-// Known issues to skip (document why each is excluded)
-const SKIP_RULES: string[] = [
-  // Known contrast issues in tool cards (tracked separately).
-  'color-contrast',
 ];
 
 // ============================================================================
@@ -61,7 +52,6 @@ test.describe('WCAG 2.1 AA Compliance', () => {
 
       const results = await new AxeBuilder({ page: playwrightPage })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .disableRules(SKIP_RULES)
         .analyze();
 
       if (results.violations.length > 0) {
