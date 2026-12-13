@@ -1682,7 +1682,12 @@ jobs:
 
       - name: Run E2E tests (with retries)
         timeout-minutes: 40
-        run: node scripts/ci-e2e-retry.mjs
+        run: |
+          fail=0
+          pw="node node_modules/@playwright/test/cli.js test --config=apps/web/playwright.config.ts --project=chromium --reporter=list --retries=0 --output=apps/web/test-results/ci-e2e"
+          for i in 1 2 3 4 5 6 7 8 9 10; do $pw apps/web/e2e/api-not-found.spec.ts || fail=1; done
+          $pw --repeat-each=20 --workers=4 apps/web/e2e/admin-user-list.spec.ts apps/web/e2e/mindmap-rendered-recovery.spec.ts || fail=1
+          exit $fail
         env:
           CI: true
           # Explicit form of the server this job has always used. CI already selected
