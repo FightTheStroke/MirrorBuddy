@@ -26,7 +26,10 @@ function executable(path: string, source: string) {
 
 beforeEach(() => {
   fixture = mkdtempSync(join(tmpdir(), 'pre-push-unit-output-'));
-  for (const directory of ['bin', 'scripts', 'logs']) mkdirSync(join(fixture, directory));
+  for (const directory of ['bin', 'scripts', 'scripts/lib', 'logs']) {
+    mkdirSync(join(fixture, directory));
+  }
+  writeFileSync(join(fixture, 'scripts/lib/heavy-lock.sh'), 'acquire_heavy_lock() { :; }\n');
   copyFileSync(join(root, '.husky/pre-push'), join(fixture, 'pre-push'));
   executable(
     'bin/git',

@@ -2502,31 +2502,23 @@ jobs:
                 ') workflow.\n')
               .write();
 
+      # Bookkeeping only: GitHub API failures warn and never block promotion.
       - name: Update GitHub Deployment Status
         if: success()
         uses: actions/github-script@v9
         with:
           script: |
-            const { data: deployment } = await github.rest.repos.createDeployment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: context.sha,
+            const bk = require(require('path').join(process.env.GITHUB_WORKSPACE, 'scripts/ci/github-bookkeeping.cjs'));
+            await bk.recordDeployment({ github, context, core }, {
               environment: 'Staging',
-              auto_merge: false,
-              required_contexts: [],
+              environmentUrl: process.env.DEPLOYMENT_URL,
               description: `Staging deploy (${context.sha.slice(0, 7)})`,
-            });
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: deployment.id,
-              state: 'success',
-              environment_url: process.env.DEPLOYMENT_URL,
-              description: 'Staging deployment successful — promote via workflow when ready',
+              statusDescription: 'Staging deployment successful — promote via workflow when ready',
             });
 
       - name: Create Promotion Reminder Issue
         if: success()
+        continue-on-error: true
         uses: actions/github-script@v9
         with:
           script: |
@@ -2644,27 +2636,18 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: node scripts/deploy-validated-production.mjs
 
+      # Bookkeeping only: GitHub API failures warn and never fail a promoted production.
       - name: Update GitHub Production deployment status
         if: success()
         uses: actions/github-script@v9
         with:
           script: |
-            const { data: deployment } = await github.rest.repos.createDeployment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: context.sha,
+            const bk = require(require('path').join(process.env.GITHUB_WORKSPACE, 'scripts/ci/github-bookkeeping.cjs'));
+            await bk.recordDeployment({ github, context, core }, {
               environment: 'Production',
-              auto_merge: false,
-              required_contexts: [],
+              environmentUrl: 'https://www.mirrorbuddy.org',
               description: `Validated production source build (${context.sha.slice(0, 7)})`,
-            });
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: deployment.id,
-              state: 'success',
-              environment_url: 'https://www.mirrorbuddy.org',
-              description: 'Production source build verified and promoted',
+              statusDescription: 'Production source build verified and promoted',
             });
 
       - name: Close staging reminder issue
@@ -2672,14 +2655,10 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const label = 'staging-pending-promotion';
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const open = await github.rest.issues.listForRepo({ owner, repo, labels: label, state: 'open' });
-            for (const issue of open.data) {
-              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' });
-              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: '✅ Auto-promoted to production successfully.' });
-            }
+            const bk = require(require('path').join(process.env.GITHUB_WORKSPACE, 'scripts/ci/github-bookkeeping.cjs'));
+            await bk.closeReminderIssues({ github, context, core }, {
+              comment: '✅ Auto-promoted to production successfully.',
+            });
 
       - name: Post summary
         if: always()
