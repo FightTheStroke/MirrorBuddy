@@ -131,8 +131,9 @@ describe('real gallery recovery composition with a simulated image decoder', () 
   );
 
   it('traps Tab within the actual dialog controls in both directions', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { choose } = await unsupportedCamera();
+    await waitFor(() => expect(choose).toBeEnabled());
     const buttons = screen
       .getAllByRole('button')
       .filter((button) => !button.hasAttribute('disabled'));
