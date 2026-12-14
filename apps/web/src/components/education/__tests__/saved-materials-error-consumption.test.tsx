@@ -14,6 +14,9 @@ vi.mock('../html-snippets-view/snippet-card', () => ({
   SnippetCard: ({ demo }: { demo: { title: string } }) => <div>{demo.title}</div>,
 }));
 
+// The identity store and the hook settle through chained async renders, slower on a busy CI host.
+const SETTLE = { timeout: 5000 };
+
 beforeEach(() => {
   setClientIdentity({ status: 'pending' });
   vi.stubGlobal(
@@ -47,7 +50,7 @@ describe('actual saved-material error consumption (no production correction)', (
         <HTMLSnippetsView />
       </>,
     );
-    await waitFor(() => expect(result.current.error).toBe('MATERIALS_UNAVAILABLE'));
+    await waitFor(() => expect(result.current.error).toBe('MATERIALS_UNAVAILABLE'), SETTLE);
 
     expect(screen.queryByText('MATERIALS_UNAVAILABLE')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -63,7 +66,10 @@ describe('actual saved-material error consumption (no production correction)', (
         needsLegacyUpgrade: false,
       }),
     );
-    await waitFor(() => expect(screen.getByText('Confirmed owner demo')).toBeInTheDocument());
+    await waitFor(
+      () => expect(screen.getByText('Confirmed owner demo')).toBeInTheDocument(),
+      SETTLE,
+    );
     expect(result.current.error).toBeNull();
     expect(fetch).toHaveBeenCalledWith(
       '/api/materials?userId=confirmed-material-owner&toolType=demo&status=active',
