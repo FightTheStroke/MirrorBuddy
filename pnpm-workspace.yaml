@@ -8,3 +8,21 @@ nodeLinker: hoisted
 shamefullyHoist: true
 autoInstallPeers: true
 strictPeerDependencies: false
+
+# Install-script policy (pnpm 10 blocks dependency build scripts by default).
+# Allowed: packages whose script downloads or compiles a binary the repo runs.
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - "@sentry/cli"
+  - bcrypt
+  - esbuild
+  - prisma
+# Explicitly skipped: prebuilt binaries ship as optional dependencies, or the
+# script only prints a funding/version notice.
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@swc/core"
+  # Only scripts/migrate-sqlite-to-postgres.ts uses it: run `pnpm rebuild better-sqlite3` first.
+  - better-sqlite3
+  - protobufjs
+  - unrs-resolver

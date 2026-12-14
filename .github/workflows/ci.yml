@@ -2061,7 +2061,7 @@ jobs:
       # secrets (admin credentials, encryption keys) are not required. No secrets here.
       - name: Run Lighthouse CI
         run: |
-          npm install -g @lhci/cli@0.14.x
+          npm install -g @lhci/cli@0.16.x
           lhci autorun || echo "Lighthouse completed with warnings"
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
