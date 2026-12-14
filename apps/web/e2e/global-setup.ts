@@ -8,17 +8,19 @@
 
 import path from 'path';
 import fs from 'fs';
-import { config } from 'dotenv';
+import { config as loadEnv } from 'dotenv';
+import type { FullConfig } from '@playwright/test';
+import { waitForServerReady } from './helpers/server-readiness';
 import { getPrismaClient, disconnectPrisma } from './helpers/prisma-setup';
 import { createE2ETestUser } from './helpers/e2e-user-factory';
 import { issueTestSession } from './helpers/durable-session';
 
 // Load .env so we can read SESSION_SECRET (must match running dev server)
-config();
+loadEnv();
 
 const STORAGE_STATE_PATH = path.join(__dirname, '.auth', 'storage-state.json');
 
-async function globalSetup() {
+async function globalSetup(config: FullConfig) {
   // PRODUCTION BLOCKER #1: Block if NODE_ENV is production
   if (process.env.NODE_ENV === 'production') {
     throw new Error(
@@ -55,6 +57,9 @@ async function globalSetup() {
   }
 
   console.log('✅ Production guards passed. Using test database:', testDbUrl.substring(0, 50));
+
+  const baseURL = config.projects[0]?.use.baseURL;
+  if (baseURL) await waitForServerReady(baseURL);
 
   // Ensure .auth directory exists
   const authDir = path.dirname(STORAGE_STATE_PATH);
