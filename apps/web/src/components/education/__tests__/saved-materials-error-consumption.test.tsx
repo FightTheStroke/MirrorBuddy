@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import { setClientIdentity } from '@/lib/auth';
 import { IdentityNotice } from '@/components/ui/identity-notice';
 import { useDemos } from '@/lib/hooks/use-saved-materials';
@@ -14,8 +14,12 @@ vi.mock('../html-snippets-view/snippet-card', () => ({
   SnippetCard: ({ demo }: { demo: { title: string } }) => <div>{demo.title}</div>,
 }));
 
-// The identity store and the hook settle through chained async renders, slower on a busy CI host.
-const SETTLE = { timeout: 5000 };
+// The load chain (identity -> fetch -> json -> state) is promise-only. A macrotask hop inside
+// act drains it in order, so the outcome never depends on how fast the machine is.
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
 
 beforeEach(() => {
   setClientIdentity({ status: 'pending' });
@@ -50,7 +54,8 @@ describe('actual saved-material error consumption (no production correction)', (
         <HTMLSnippetsView />
       </>,
     );
-    await waitFor(() => expect(result.current.error).toBe('MATERIALS_UNAVAILABLE'), SETTLE);
+    await settle();
+    expect(result.current.error).toBe('MATERIALS_UNAVAILABLE');
 
     expect(screen.queryByText('MATERIALS_UNAVAILABLE')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -66,10 +71,8 @@ describe('actual saved-material error consumption (no production correction)', (
         needsLegacyUpgrade: false,
       }),
     );
-    await waitFor(
-      () => expect(screen.getByText('Confirmed owner demo')).toBeInTheDocument(),
-      SETTLE,
-    );
+    await settle();
+    expect(screen.getByText('Confirmed owner demo')).toBeInTheDocument();
     expect(result.current.error).toBeNull();
     expect(fetch).toHaveBeenCalledWith(
       '/api/materials?userId=confirmed-material-owner&toolType=demo&status=active',
@@ -86,7 +89,7 @@ describe('actual saved-material error consumption (no production correction)', (
           <HTMLSnippetsView />
         </>,
       );
-      await act(async () => undefined);
+      await settle();
 
       expect(screen.getByRole('alert')).toHaveTextContent('unavailable');
       expect(fetch).not.toHaveBeenCalled();

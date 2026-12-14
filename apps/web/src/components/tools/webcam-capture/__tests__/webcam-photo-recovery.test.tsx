@@ -133,15 +133,17 @@ describe('real gallery recovery composition with a simulated image decoder', () 
   it('traps Tab within the actual dialog controls in both directions', async () => {
     const user = userEvent.setup({ delay: null });
     const { choose } = await unsupportedCamera();
+    // The trap reads the enabled controls at each keypress, so the test must do the same:
+    // a list captured once goes stale if the dialog re-renders between steps.
+    const dialog = screen.getByRole('dialog');
+    const enabled = () =>
+      Array.from(dialog.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
     await waitFor(() => expect(choose).toBeEnabled());
-    const buttons = screen
-      .getAllByRole('button')
-      .filter((button) => !button.hasAttribute('disabled'));
-    buttons[0].focus();
+    enabled()[0].focus();
     await user.tab({ shift: true });
-    expect(buttons[buttons.length - 1]).toHaveFocus();
+    expect(enabled().at(-1)).toHaveFocus();
     await user.tab();
-    expect(buttons[0]).toHaveFocus();
+    expect(enabled()[0]).toHaveFocus();
     await user.tab();
     expect(choose).toHaveFocus();
   });
