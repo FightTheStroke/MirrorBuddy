@@ -69,13 +69,15 @@ function parseSkippedVars(): Set<string> {
 
 function parseEnvVarNames(filePath: string): string[] {
   const content = readFileSync(resolve(ROOT, filePath), 'utf-8');
-  return content
-    .split('\n')
-    // Names containing digits (AZURE_OPENAI_GPT5_*) are real production vars;
-    // a letters-only pattern silently hid them from every check below.
-    .filter((line) => /^[A-Z][A-Z0-9_]*=/.test(line))
-    .map((line) => line.split('=')[0])
-    .filter((name) => !DEV_ONLY_VARS.has(name) && !parseSkippedVars().has(name));
+  return (
+    content
+      .split('\n')
+      // Names containing digits (AZURE_OPENAI_GPT5_*) are real production vars;
+      // a letters-only pattern silently hid them from every check below.
+      .filter((line) => /^[A-Z][A-Z0-9_]*=/.test(line))
+      .map((line) => line.split('=')[0])
+      .filter((name) => !DEV_ONLY_VARS.has(name) && !parseSkippedVars().has(name))
+  );
 }
 
 function parseRequiredVarsFromBash(filePath: string): string[] {
@@ -89,7 +91,7 @@ function parseRequiredVarsFromBash(filePath: string): string[] {
   return blockMatches.map((m) => m.replace(/"/g, ''));
 }
 
-describe.skipIf(!HAS_ENV_FILE)('Vercel environment variable alignment', () => {
+describe.skipIf(!HAS_ENV_FILE)('Vercel environment variable alignment — needs local .env', () => {
   const envVars = HAS_ENV_FILE ? parseEnvVarNames('.env') : [];
   const productionVars = envVars.filter((v) => !ALLOW_EMPTY.has(v));
 

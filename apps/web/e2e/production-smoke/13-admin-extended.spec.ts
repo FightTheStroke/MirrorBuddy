@@ -60,7 +60,8 @@ test.describe('PROD-SMOKE: Admin API Security', () => {
 });
 
 test.describe('PROD-SMOKE: Admin Pages Content Verification', () => {
-  const adminTest = ADMIN_READONLY_COOKIE_VALUE ? test : test.skip;
+  test.skip(!ADMIN_READONLY_COOKIE_VALUE, 'ADMIN_READONLY_COOKIE_VALUE not set');
+  const adminTest = test;
 
   /** Checks no error boundaries, stack traces, or crash indicators */
   const assertNoErrors = async (page: import('@playwright/test').Page) => {

@@ -19,7 +19,7 @@
  * - a11y-instant-access.spec.ts (instant access feature tests)
  */
 
-import { test, expect, toLocalePath } from './fixtures/a11y-fixtures';
+import { test, expect, toLocalePath, waitForDyslexiaFont } from './fixtures/a11y-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import { waitForSettledPage } from './helpers/page-settle';
 
@@ -31,22 +31,13 @@ const PAGES_TO_TEST = [
   { path: toLocalePath('/supporti'), name: 'Supporti (Materials)' },
   { path: toLocalePath('/archivio'), name: 'Archivio' },
   { path: toLocalePath('/study-kit'), name: 'Study Kit' },
-  // Skipped: /homework redirects to /supporti, has color-contrast issues with empty state
-  // ENGINEERING JUSTIFICATION: Button component in empty-state.tsx fails WCAG 2.1 AA
-  // contrast requirements (4.5:1 for normal text). Requires design system update
-  // for disabled/secondary button states. Tracked for next accessibility sprint.
+  { path: toLocalePath('/homework'), name: 'Homework (redirects to Supporti)' },
   { path: toLocalePath('/mindmap'), name: 'Mindmap' },
   { path: toLocalePath('/quiz'), name: 'Quiz' },
   { path: toLocalePath('/flashcard'), name: 'Flashcard' },
   // Redirect-only routes can return transient markup; exercise the destination instead.
   { path: toLocalePath('/astuccio'), name: 'Summary (redirects to Astuccio)' },
   { path: toLocalePath('/landing'), name: 'Landing' },
-];
-
-// Known issues to skip (document why each is excluded)
-const SKIP_RULES: string[] = [
-  // Known contrast issues in tool cards (tracked separately).
-  'color-contrast',
 ];
 
 // ============================================================================
@@ -61,7 +52,6 @@ test.describe('WCAG 2.1 AA Compliance', () => {
 
       const results = await new AxeBuilder({ page: playwrightPage })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .disableRules(SKIP_RULES)
         .analyze();
 
       if (results.violations.length > 0) {
@@ -462,9 +452,6 @@ test.describe('Instant Access - Quick Panel', () => {
 
 test.describe('Instant Access - Profile Activation', () => {
   test('selecting dyslexia profile changes font', async ({ page }) => {
-    // Font loading is unreliable in CI environment - OpenDyslexic may not be cached
-    test.skip(!!process.env.CI, 'Font loading unreliable in CI - needs font preloading');
-
     await page.goto(toLocalePath('/welcome'));
     await page.waitForLoadState('domcontentloaded');
 
@@ -473,11 +460,8 @@ test.describe('Instant Access - Profile Activation', () => {
 
     const dyslexiaBtn = page.locator('button:has-text("Dislessia")');
     await dyslexiaBtn.click();
-    await page.waitForTimeout(300);
 
-    const body = page.locator('body');
-    const fontFamily = await body.evaluate((el) => window.getComputedStyle(el).fontFamily);
-    expect(fontFamily).toContain('OpenDyslexic');
+    await waitForDyslexiaFont(page);
   });
 
   test('active profile shows indicator on floating button', async ({ page }) => {
@@ -517,70 +501,30 @@ test.describe('Instant Access - Profile Activation', () => {
 });
 
 test.describe('Instant Access - Cookie Persistence', () => {
-  // SKIPPED: Flaky in CI - a11y panel interaction timing issues after 4 retries
-  // TODO: Investigate why OpenDyslexic font not applied after reload in CI
-  test.skip('settings persist after page refresh', async ({ page }) => {
-    // Long timeout for CI
-    test.setTimeout(600000); // 10 minutes
-
+  test('settings persist after page refresh', async ({ page }) => {
     await page.goto(toLocalePath('/welcome'));
     await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000); // Extra wait for hydration in CI
 
     const button = page.locator('[data-testid="a11y-floating-button"]');
-    await expect(button).toBeVisible({ timeout: 30000 });
-    await button.click();
-
+    await expect(button).toBeVisible();
+    // Retry the click until the panel opens, so a click before hydration does not fail the test
     const panel = page.locator('[data-testid="a11y-quick-panel"]');
-    const appeared = await panel
-      .waitFor({ state: 'visible', timeout: 10000 })
-      .then(() => true)
-      .catch(() => false);
-
-    if (!appeared) {
-      // Retry click if panel didn't appear (hydration issue)
-      await button.click();
-      await expect(panel).toBeVisible({ timeout: 30000 });
-    }
-
-    const dyslexiaBtn = page.locator('button:has-text("Dislessia")');
-    await expect(dyslexiaBtn).toBeVisible({ timeout: 30000 });
-    await dyslexiaBtn.click();
-
-    // Wait for cookie to be set
-    await page.waitForTimeout(2000);
-
-    // Verify cookie exists via context
-    const cookies = await page.context().cookies();
-    const a11yCookie = cookies.find((c) => c.name === 'mirrorbuddy-a11y');
-    expect(a11yCookie, 'mirrorbuddy-a11y cookie should be set').toBeDefined();
-
-    // Re-navigate to avoid net::ERR_ABORTED on reload in CI
-    const currentUrl = page.url();
-    for (let attempt = 1; attempt <= 2; attempt += 1) {
-      try {
-        await page.goto(currentUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 120000,
-        });
-        await page.waitForLoadState('networkidle', { timeout: 90000 });
-        break;
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        if (attempt === 2 || !message.includes('net::ERR_ABORTED')) {
-          throw error;
-        }
-        await page.waitForTimeout(2000);
-      }
-    }
-    await page.waitForTimeout(3000); // Extra wait after navigation
-
-    // Verify font is applied after reload
-    const body = page.locator('body');
     await expect(async () => {
-      const fontFamily = await body.evaluate((el) => window.getComputedStyle(el).fontFamily);
-      expect(fontFamily.includes('OpenDyslexic')).toBe(true);
-    }).toPass({ timeout: 60000 });
+      if (!(await panel.isVisible())) await button.click();
+      await expect(panel).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 30000 });
+
+    await page.locator('button:has-text("Dislessia")').click();
+
+    await expect
+      .poll(async () => {
+        const cookies = await page.context().cookies();
+        return cookies.some((c) => c.name === 'mirrorbuddy-a11y');
+      })
+      .toBe(true);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitForDyslexiaFont(page);
   });
 
   test('a11y cookie is set with correct name', async ({ page }) => {

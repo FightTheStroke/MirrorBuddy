@@ -172,24 +172,34 @@ test('rendered library map recovers an independent write after ten seconds offli
     await page.keyboard.press('Escape');
     await expect(map).toHaveCount(0);
     await expect.poll(() => connections.size).toBe(0);
+    const pendingTimers = () =>
+      page.evaluate(() => Number(Reflect.get(window, 'activeFunctionTimeoutCount')));
+    // Unrelated page timers keep running with the map closed: the baseline is the settled
+    // count without the map, taken once it stops changing.
+    let settled = await pendingTimers();
+    await expect
+      .poll(async () => {
+        const now = await pendingTimers();
+        const stable = now === settled;
+        settled = now;
+        return stable;
+      })
+      .toBe(true);
+    const baseline = settled;
     const session = await reader.newCDPSession(page);
     const listeners: number[] = [];
     for (let cycle = 0; cycle < 10; cycle++) {
       await page.getByText(title, { exact: true }).click();
       await expect(map.getByLabel('Nuovo nodo', { exact: true })).toBeEnabled();
-      expect(connections.size).toBe(1);
-      expect(
-        await page.evaluate(() => Reflect.get(window, 'activeFunctionTimeoutCount')),
-      ).toBeGreaterThan(0);
+      await expect.poll(() => connections.size).toBe(1);
+      await expect.poll(pendingTimers).toBeGreaterThan(baseline);
       await reader.setOffline(true);
       await expect(map.getByLabel('Nuovo nodo', { exact: true })).toBeDisabled();
       await page.keyboard.press('Escape');
       await expect(map).toHaveCount(0);
       await reader.setOffline(false);
       await expect.poll(() => connections.size).toBe(0);
-      await expect
-        .poll(() => page.evaluate(() => Reflect.get(window, 'activeFunctionTimeoutCount')))
-        .toBe(0);
+      await expect.poll(pendingTimers).toBeLessThanOrEqual(baseline);
       await session.send('HeapProfiler.collectGarbage');
       listeners.push((await session.send('Memory.getDOMCounters')).jsEventListeners);
     }

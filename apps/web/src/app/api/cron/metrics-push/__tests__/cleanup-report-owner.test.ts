@@ -21,7 +21,7 @@ function errorCodes(value: unknown): string[] {
 }
 
 describe.runIf(policyTestDatabaseEnabled())(
-  'cron cleanup reporting with an owned read-only PostgreSQL connection',
+  'cron cleanup reporting with an owned read-only PostgreSQL connection — needs local PostgreSQL harness',
   () => {
     let owned: ReturnType<typeof createReadOnlyTestDatabase> | undefined;
     let database: ReturnType<typeof createReadOnlyTestDatabase>['prisma'];

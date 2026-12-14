@@ -52,7 +52,7 @@ test.describe('Google Drive API', () => {
     const status = await statusResponse.json();
 
     if (!status.isConnected) {
-      test.skip();
+      test.skip(true, 'Google Drive account not connected for the test user');
       return;
     }
 
@@ -74,7 +74,7 @@ test.describe('Google Drive API', () => {
     const status = await statusResponse.json();
 
     if (!status.isConnected) {
-      test.skip();
+      test.skip(true, 'Google Drive account not connected for the test user');
       return;
     }
 
@@ -96,7 +96,7 @@ test.describe('Google Drive API', () => {
     const status = await statusResponse.json();
 
     if (!status.isConnected) {
-      test.skip();
+      test.skip(true, 'Google Drive account not connected for the test user');
       return;
     }
 
@@ -168,10 +168,10 @@ test.describe('Google Drive UI - Study Kit', () => {
           expect(true).toBe(true); // Found it
         } else {
           // UI doesn't show Google Drive at this navigation path - skip
-          test.skip();
+          test.skip(true, 'Google Drive entry point not reachable in this UI state');
         }
       } else {
-        test.skip();
+        test.skip(true, 'Google Drive entry point not reachable in this UI state');
       }
     }
   });

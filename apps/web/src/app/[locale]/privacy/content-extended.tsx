@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Section } from './section';
 
 export function PrivacyContentExtended() {
-  const t = useTranslations("common");
+  const t = useTranslations('common');
   const s10 = useTranslations('compliance.legal.privacy.section10');
   const s11 = useTranslations('compliance.legal.privacy.section11');
   const s12 = useTranslations('compliance.legal.privacy.section12');
@@ -38,7 +38,6 @@ export function PrivacyContentExtended() {
           <a
             href="mailto:info@fightthestroke.org"
             className="text-blue-600 hover:text-blue-700 underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
-            aria-label={s10('emailAriaLabel')}
           >
             info@fightthestroke.org
           </a>
@@ -56,7 +55,7 @@ export function PrivacyContentExtended() {
           </li>
         </ul>
         <p className="mt-4">
-          <strong>{t("vercelAnalytics")}</strong> {s11('vercelAnalytics')}
+          <strong>{t('vercelAnalytics')}</strong> {s11('vercelAnalytics')}
         </p>
         <ul className="text-slate-700 dark:text-gray-300 space-y-2">
           <li>
@@ -146,7 +145,6 @@ export function PrivacyContentExtended() {
           <a
             href="mailto:info@fightthestroke.org"
             className="text-blue-600 hover:text-blue-700 underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
-            aria-label={s15('contactEmailAriaLabel')}
           >
             info@fightthestroke.org
           </a>

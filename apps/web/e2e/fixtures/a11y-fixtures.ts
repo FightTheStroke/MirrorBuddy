@@ -130,6 +130,32 @@ export async function waitForAnimationsToFinish(page: import('@playwright/test')
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((animation) => animation.finished)).catch(() => {}),
   );
+  // Framer Motion animates opacity from JavaScript (not Web Animations), so also
+  // wait until no element is mid-fade, sampled over a quiet window that outlasts
+  // the delayed entrance animations.
+  await page.evaluate(async () => {
+    const midFade = () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[style*="opacity"]')).some((el) => {
+        const opacity = Number(getComputedStyle(el).opacity);
+        return opacity > 0 && opacity < 1;
+      });
+    let calm = 0;
+    const deadline = Date.now() + 5000;
+    while (calm < 4 && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      calm = midFade() ? 0 : calm + 1;
+    }
+  });
+}
+
+/** Waits until the OpenDyslexic face is actually loaded and applied to the body. */
+export async function waitForDyslexiaFont(page: import('@playwright/test').Page): Promise<void> {
+  await page.evaluate(() => document.fonts.load('16px OpenDyslexic'));
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body).fontFamily))
+    .toContain('OpenDyslexic');
+  expect(await page.evaluate(() => document.fonts.check('16px OpenDyslexic'))).toBe(true);
 }
 
 export { expect };

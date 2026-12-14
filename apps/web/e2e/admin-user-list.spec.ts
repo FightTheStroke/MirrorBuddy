@@ -153,8 +153,11 @@ test.describe('bounded administrative user listing', () => {
 
         await adminPage.context().addCookies(testSessionCookies(issued, baseURL));
         await adminPage.goto(`/admin/users?${query}`);
-        await expect(adminPage).toHaveURL(
+        // The page streams behind a loading shell, so the server redirect to the
+        // login page reaches the browser after `goto` has resolved.
+        await adminPage.waitForURL(
           (url) => url.pathname === '/login' || /^\/[a-z]{2}\/login$/.test(url.pathname),
+          { timeout: 30_000, waitUntil: 'domcontentloaded' },
         );
         await expect(adminPage.locator('tbody tr')).toHaveCount(0);
         await expect(adminPage.getByRole('button', { name: 'JSON', exact: true })).toHaveCount(0);

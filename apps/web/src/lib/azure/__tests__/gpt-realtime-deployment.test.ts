@@ -15,7 +15,7 @@ function isAzureResourceAvailable(): boolean {
 
 const describeAzure = isAzureResourceAvailable() ? describe : describe.skip;
 
-describeAzure('Azure GPT-Realtime-1.5 Deployment (Staging)', () => {
+describeAzure('Azure GPT-Realtime-1.5 Deployment (Staging) — needs Azure credentials', () => {
   const RESOURCE_GROUP = 'roberdan-3954-resource';
   const DEPLOYMENT_NAME = 'gpt-realtime-2026-02-23';
   const ACCOUNT_NAME = 'gpt-realtime-staging';

@@ -1,33 +1,32 @@
-"use client";
+'use client';
 
-import { Link } from "@/i18n/navigation";
-import { ArrowLeft } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { PrivacyContent } from "./content";
-import { PrivacyContentExtended } from "./content-extended";
-import { PrivacyContentAI } from "./content-ai";
+import { Link } from '@/i18n/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { PrivacyContent } from './content';
+import { PrivacyContentExtended } from './content-extended';
+import { PrivacyContentAI } from './content-ai';
 
-export const PRIVACY_VERSION = "1.4";
-const LAST_UPDATED = "24 Gennaio 2026";
+export const PRIVACY_VERSION = '1.4';
+const LAST_UPDATED = '24 Gennaio 2026';
 
 export default function PrivacyPage() {
-  const t = useTranslations("compliance.legal.privacy.page");
+  const t = useTranslations('compliance.legal.privacy.page');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-gray-900 dark:to-gray-800">
       {/* Navigation */}
       <nav
         className="bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-700 print:border-b-2"
-        aria-label={t("pageNavigation")}
+        aria-label={t('pageNavigation')}
       >
         <div className="max-w-4xl mx-auto px-4 py-6">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition-colors print:hidden"
-            aria-label={t("tornaAllaHomePageDiMirrorbuddy")}
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            {t("backToHome")}
+            {t('backToHome')}
           </Link>
         </div>
       </nav>
@@ -38,18 +37,18 @@ export default function PrivacyPage() {
           {/* Title */}
           <div className="mb-8 pb-8 border-b border-slate-200 dark:border-gray-700">
             <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-              {t("title")}
+              {t('title')}
             </h1>
             <div className="flex flex-wrap gap-4 text-sm text-slate-600 dark:text-gray-400">
               <span>
-                {t("version")} {PRIVACY_VERSION}
+                {t('version')} {PRIVACY_VERSION}
               </span>
               <span>•</span>
               <span>
-                {t("lastUpdated")} {LAST_UPDATED}
+                {t('lastUpdated')} {LAST_UPDATED}
               </span>
               <span>•</span>
-              <span>{t("jurisdictions")}</span>
+              <span>{t('jurisdictions')}</span>
             </div>
           </div>
 
@@ -62,38 +61,38 @@ export default function PrivacyPage() {
               id="tldr-heading"
               className="text-2xl font-bold text-slate-900 dark:text-white mb-4"
             >
-              {t("tldrHeading")}
+              {t('tldrHeading')}
             </h2>
             <ul className="space-y-2 text-slate-700 dark:text-gray-300 leading-relaxed">
               <li className="flex items-start gap-2">
                 <span className="text-blue-500 mt-1" aria-hidden="true">
                   ✓
                 </span>
-                <span>{t("tldrItems.dataCollection")}</span>
+                <span>{t('tldrItems.dataCollection')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-500 mt-1" aria-hidden="true">
                   ✓
                 </span>
-                <span>{t("tldrItems.noDataSale")}</span>
+                <span>{t('tldrItems.noDataSale')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-500 mt-1" aria-hidden="true">
                   ✓
                 </span>
-                <span>{t("tldrItems.deleteAnytime")}</span>
+                <span>{t('tldrItems.deleteAnytime')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-500 mt-1" aria-hidden="true">
                   ✓
                 </span>
-                <span>{t("tldrItems.europeanData")}</span>
+                <span>{t('tldrItems.europeanData')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-500 mt-1" aria-hidden="true">
                   ✓
                 </span>
-                <span>{t("tldrItems.optionalAnalytics")}</span>
+                <span>{t('tldrItems.optionalAnalytics')}</span>
               </li>
             </ul>
           </section>
@@ -108,11 +107,10 @@ export default function PrivacyPage() {
           {/* Footer */}
           <footer className="mt-12 pt-8 border-t border-slate-200 dark:border-gray-700">
             <p className="text-slate-600 dark:text-gray-400 text-center">
-              {t("questionText")}{" "}
+              {t('questionText')}{' '}
               <a
                 href="mailto:info@fightthestroke.org"
                 className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline"
-                aria-label={t("questionAriaLabel")}
               >
                 info@fightthestroke.org
               </a>

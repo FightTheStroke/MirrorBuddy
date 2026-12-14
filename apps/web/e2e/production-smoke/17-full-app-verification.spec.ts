@@ -7,7 +7,14 @@
  */
 
 import { request as pwRequest } from '@playwright/test';
-import { authenticatedTest, test, expect, PROD_URL, hasProdTestAuthCookie, openMobileMenu } from './fixtures';
+import {
+  authenticatedTest,
+  test,
+  expect,
+  PROD_URL,
+  hasProdTestAuthCookie,
+  openMobileMenu,
+} from './fixtures';
 
 authenticatedTest.describe('PROD: Current authenticated home', () => {
   authenticatedTest.skip(!hasProdTestAuthCookie, 'Production test auth cookie is not available');
