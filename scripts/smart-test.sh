@@ -37,6 +37,10 @@ while IFS= read -r -d '' file; do
 	package.json | pnpm-lock.yaml | tsconfig*.json | apps/web/package.json | packages/*/package.json | apps/web/vitest.config.ts | vitest.config.ts)
 		full_unit=true
 		;;
+	apps/web/src/test/*)
+		# Shared test infrastructure (setup, helpers) relates to nearly every unit test.
+		full_unit=true
+		;;
 	scripts/smart-test.sh | scripts/test-affected.sh | .github/workflows/ci.yml)
 		unit_files[$unit_count]="$PROJECT_DIR/scripts/__tests__/smart-test-selection.test.ts"
 		unit_count=$((unit_count + 1))
@@ -64,6 +68,22 @@ require_cloud_coverage() {
 	echo "Complete unit suite is mandatory in cloud CI; local related coverage is insufficient."
 }
 
+# Portable (no GNU timeout on macOS): the related run is its own process group (set -m),
+# so one signal to the group stops npx, vitest, its workers and any replacement it spawns.
+run_pid=""
+kill_group() {
+	[[ -n "$run_pid" ]] || return 0
+	kill -TERM -- "-$run_pid" 2>/dev/null || true
+	local waited=0
+	while kill -0 -- "-$run_pid" 2>/dev/null && [[ "$waited" -lt 3 ]]; do
+		sleep 1
+		waited=$((waited + 1))
+	done
+	kill -KILL -- "-$run_pid" 2>/dev/null || true
+}
+trap 'kill_group; exit 130' INT
+trap 'kill_group; exit 143' TERM
+
 if $full_unit; then
 	require_cloud_coverage
 fi
@@ -72,12 +92,33 @@ if [[ "$unit_count" -gt 0 ]]; then
 	unit_report=$(mktemp)
 	unit_log=$(mktemp)
 	status=0
+	timed_out=false
+	limit="${MB_SMART_TEST_TIMEOUT:-900}"
+	[[ "$limit" =~ ^[0-9]+$ && "$limit" -gt 0 ]] || limit=900
 	# A scalar outputFile overrides the app config's shared report path.
+	set -m
 	nice -n 19 npx vitest related "${unit_files[@]}" --run --root apps/web --maxWorkers=2 --no-file-parallelism \
 		--passWithNoTests=false --retry=0 --reporter=dot --reporter=json \
-		"--outputFile=$unit_report" >"$unit_log" 2>&1 || status=$?
+		"--outputFile=$unit_report" >"$unit_log" 2>&1 &
+	run_pid=$!
+	set +m
+	elapsed=0
+	while kill -0 "$run_pid" 2>/dev/null; do
+		if [[ "$elapsed" -ge "$limit" ]]; then
+			timed_out=true
+			kill_group
+			break
+		fi
+		sleep 1
+		elapsed=$((elapsed + 1))
+	done
+	wait "$run_pid" 2>/dev/null || status=$?
+	run_pid=""
 	cat "$unit_log"
-	if [[ "$status" -ne 0 ]]; then
+	if $timed_out; then
+		echo "Related unit selection exceeded $limit s locally and was stopped."
+		require_cloud_coverage
+	elif [[ "$status" -ne 0 ]]; then
 		if [[ "$status" -eq 1 && -s "$unit_report" ]] &&
 			grep -q 'No test files found' "$unit_log" &&
 			! grep -qiE 'Unhandled|Startup Error|Failed Suites|Failed Tests|error:' "$unit_log" &&

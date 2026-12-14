@@ -33,6 +33,7 @@ test.describe('PROD-SMOKE: Voice & Realtime', () => {
 
     const csrfToken = await obtainCsrfToken(browserRequest);
     expect(csrfToken, 'no CSRF token was issued').toBeTruthy();
+    if (!csrfToken) throw new Error('no CSRF token was issued');
 
     const startedAt = Date.now();
     const res = await browserRequest.post('/api/realtime/ephemeral-token', {
