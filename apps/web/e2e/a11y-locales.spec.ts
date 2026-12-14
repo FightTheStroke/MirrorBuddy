@@ -18,6 +18,7 @@
  */
 
 import { test, expect, testAllLocales, SUPPORTED_LOCALES } from './fixtures';
+import { waitForAnimationsToFinish } from './fixtures/a11y-fixtures';
 import type { LocalePage } from './fixtures/locale-page';
 
 // IMPORTANT: These tests check unauthenticated pages (welcome, legal)
@@ -63,6 +64,7 @@ async function gotoAuditPage(localePage: LocalePage, path: string) {
     );
     await localePage.page.waitForLoadState('load');
   }
+  await waitForAnimationsToFinish(localePage.page);
 }
 
 /**
@@ -137,7 +139,7 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
   testAllLocales('homepage passes axe-core', async ({ localePage }) => {
     await gotoAuditPage(localePage, '/');
     await localePage.page.waitForLoadState(WAIT_FOR_NETWORK_IDLE);
-    await localePage.page.waitForTimeout(500);
+    await waitForAnimationsToFinish(localePage.page);
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -151,9 +153,9 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
    * Onboarding is critical for new user experience
    */
   testAllLocales('welcome page passes axe-core', async ({ localePage }) => {
-    await localePage.goto('/welcome');
+    await gotoAuditPage(localePage, '/welcome');
     await localePage.page.waitForLoadState(WAIT_FOR_NETWORK_IDLE);
-    await localePage.page.waitForTimeout(500);
+    await waitForAnimationsToFinish(localePage.page);
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -169,7 +171,7 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
   testAllLocales('home dashboard passes axe-core', async ({ localePage }) => {
     await localePage.goto('/home');
     await localePage.page.waitForLoadState(WAIT_FOR_NETWORK_IDLE);
-    await localePage.page.waitForTimeout(500);
+    await waitForAnimationsToFinish(localePage.page);
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -185,7 +187,7 @@ test.describe('WCAG 2.1 AA per-page audit - All Locales', () => {
   testAllLocales('settings page passes axe-core', async ({ localePage }) => {
     await localePage.goto('/settings');
     await localePage.page.waitForLoadState(WAIT_FOR_NETWORK_IDLE);
-    await localePage.page.waitForTimeout(500);
+    await waitForAnimationsToFinish(localePage.page);
 
     const results = await new AxeBuilder({ page: localePage.page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -228,7 +230,7 @@ test.describe('Locale-Specific Accessibility Features', () => {
    * Content should be readable in the locale's direction
    */
   testAllLocales('text has proper directionality', async ({ localePage }) => {
-    await localePage.goto('/welcome');
+    await gotoAuditPage(localePage, '/welcome');
     await localePage.page.waitForLoadState(WAIT_FOR_NETWORK_IDLE);
 
     // Check that main content area exists
@@ -246,7 +248,7 @@ test.describe('Locale-Specific Accessibility Features', () => {
    * Some languages may have specific typography requirements
    */
   testAllLocales('text is readable in current locale', async ({ localePage }) => {
-    await localePage.goto('/welcome');
+    await gotoAuditPage(localePage, '/welcome');
     await localePage.page.waitForLoadState(WAIT_FOR_NETWORK_IDLE);
 
     // Get first heading in the page
@@ -456,6 +458,7 @@ test.describe('Comprehensive Accessibility Audit by Locale', () => {
         timeout: 30000,
       });
       await page.waitForLoadState('load');
+      await waitForAnimationsToFinish(page);
 
       // Run comprehensive audit
       const results = await new AxeBuilder({ page })
