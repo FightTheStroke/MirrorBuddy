@@ -6,6 +6,17 @@ REQUIRED_ROOTS=(apps/web/src apps/web/e2e apps/web/prisma scripts)
 REQUIRED_FILES=(.env.example scripts/lib/production-env-policy.ts scripts/validate-pre-deploy.ts)
 DECLARATION_READER="scripts/lib/collect-declared-env.mjs"
 REFERENCE='process\.env\.[A-Z_][A-Z0-9_]*'
+# Not application configuration: provided by the OS, CI or Vercel, placeholders in
+# docs and fixtures, or read only by the test harness and ops scripts.
+NOT_APP_CONFIG=" A B C5_BROWSER_RUNTIME CI BUILD_TIME DEBUG DEV_DATABASE_URL E2E_SKIP_CLEANUP
+E2E_TESTS E2E_TEST_USER_ID FIXTURE_FAILURE FIXTURE_LOG FOCUS_GROUP FOCUS_GROUP_RUN_TAG GH_TOKEN
+GITHUB_BASE_REF GITHUB_OUTPUT GITHUB_REPOSITORY GITHUB_RUN_ATTEMPT GITHUB_RUN_ID GITHUB_TOKEN HOME
+MIGRATION NEXT_PHASE NEXT_PUBLIC_VERCEL_ENV NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA NEXT_RUNTIME NODE_ENV PATH PLAYWRIGHT_CHANNEL PROD_TEST_USER_COOKIE_VALUE
+PROD_TEST_USER_EMAIL PROD_TEST_USER_ID PROD_TEST_USER_PASSWORD PROD_TEST_USER_USERNAME PROD_URL
+PRODUCTION_HEALTH_URL PW_CHANNEL REACHABILITY_EDIT_MODE RECOVERY_FIXTURE_HASH RECOVERY_FIXTURE_MODE
+RUNNER_TEMP SECRET TEST_ADMIN_EMAIL TEST_ADMIN_PASSWORD TEST_BUDGET_NOTE TEST_DATABASE_URL
+TEST_SECRET_NAME TMPDIR VARIABLE_NAME VERCEL VERCEL_DEPLOYMENT_ID VERCEL_ENV VERCEL_GIT_COMMIT_SHA
+VERCEL_PROJECT_ID VERCEL_TARGET_ENV VERCEL_TEAM_ID VERCEL_URL VISUAL_REGRESSION WS_PROXY_PORT "
 EXCLUDES=(--exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build
 	--exclude-dir=.next --exclude-dir=coverage --exclude-dir=.turbo --exclude-dir=test-results)
 
@@ -87,8 +98,12 @@ MISSING_VARS=()
 COUNT=0
 
 for VAR in $ENV_VARS; do
+	case "$NOT_APP_CONFIG" in
+	*[[:space:]]"$VAR"[[:space:]]*) continue ;;
+	esac
 	COUNT=$((COUNT + 1))
-	if grep -q "^${VAR}=" .env.example; then
+	# A commented "# VAR=" line documents an optional variable that must stay unset by default.
+	if grep -qE "^(# ?)?${VAR}=" .env.example; then
 		DOCUMENTED_STATUS=0
 	else
 		DOCUMENTED_STATUS=$?

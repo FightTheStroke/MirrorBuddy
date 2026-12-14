@@ -249,7 +249,7 @@ test('intent cards are not covered by the sidebar at 200% zoom / 640px (visual p
     return {
       ok: !!top && !top.closest('aside'),
       coveredBy: top?.closest('aside') ? 'aside' : (top?.tagName ?? 'none'),
-      titleText: h3.textContent,
+      titleText: h3?.textContent ?? null,
       asideRight: Math.round(asideRight),
     };
   });

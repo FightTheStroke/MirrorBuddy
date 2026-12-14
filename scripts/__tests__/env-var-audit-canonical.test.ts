@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { accessSync, chmodSync, constants, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { criticalProductionEnv } from '../lib/production-env-policy';
+import { criticalProductionEnv, documentedOptionalEnv } from '../lib/production-env-policy';
 import {
   checkout,
   cleanupRoots,
@@ -20,6 +20,8 @@ const repository = resolve(import.meta.dirname, '../..');
 const reader = resolve(repository, 'scripts/lib/collect-declared-env.mjs');
 const policySource = resolve(repository, 'scripts/lib/production-env-policy.ts');
 const validatorSource = resolve(repository, 'scripts/validate-pre-deploy.ts');
+
+const UNDOCUMENTED_OPTIONAL = 'MB_FIXTURE_OPTIONAL';
 
 afterEach(cleanupRoots);
 
@@ -52,7 +54,10 @@ describe('env-var-audit repository executable contract', () => {
 
 describe('env-var-audit canonical declaration contract', () => {
   it('recognises exactly the exported production registry', () => {
-    const expected = criticalProductionEnv.map(({ name }) => name).sort();
+    const expected = [
+      ...criticalProductionEnv.map(({ name }) => name),
+      ...documentedOptionalEnv,
+    ].sort();
 
     const declarations = readDeclarations([policySource]);
 
@@ -160,5 +165,46 @@ describe('env-var-audit infrastructure validation with empty sources', () => {
 
     expect(outcome.status).toBe(2);
     expect(outcome.output).toContain('.env.example');
+  });
+});
+
+describe('env-var-audit optional documentation and platform variables', () => {
+  it('accepts a variable documented as a commented optional entry', () => {
+    const root = checkout({
+      documented: [],
+      registry: [UNDOCUMENTED_OPTIONAL],
+      files: {
+        '.env.example': `# ${UNDOCUMENTED_OPTIONAL}=\n`,
+        'apps/web/src/fixture-usage.ts': usage(UNDOCUMENTED_OPTIONAL),
+      },
+    });
+
+    const outcome = run(root);
+
+    expect(outcome.status).toBe(0);
+    expect(outcome.output).not.toContain(`${UNDOCUMENTED_OPTIONAL}`);
+  });
+
+  it('ignores platform variables that are not application configuration', () => {
+    const root = checkout({
+      documented: [],
+      registry: [],
+      files: { 'apps/web/src/fixture-usage.ts': usage('CI') },
+    });
+
+    expect(run(root).output).not.toMatch(/\bCI\b/);
+  });
+
+  it('reads names from a documentedOptionalEnv array', () => {
+    const root = checkout({
+      documented: [UNDOCUMENTED_OPTIONAL],
+      registry: [],
+      files: {
+        'scripts/lib/production-env-policy.ts': `export const documentedOptionalEnv = ['${UNDOCUMENTED_OPTIONAL}'];\n`,
+        'apps/web/src/fixture-usage.ts': usage(UNDOCUMENTED_OPTIONAL),
+      },
+    });
+
+    expect(run(root).output).not.toContain(UNDOCUMENTED_OPTIONAL);
   });
 });
