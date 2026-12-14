@@ -25,7 +25,7 @@ dependencies = [
 # (see the note above). It belongs here all the same: without it the settings
 # and pairing route tests are silently skipped by ``pytest.importorskip`` and CI
 # reports green on code nobody ran.
-test = ["pytest>=8.0", "pytest-asyncio>=0.23", "fastapi>=0.110"]
+test = ["pytest>=8.0", "pytest-asyncio>=0.23", "fastapi>=0.110", "httpx2>=2.0"]
 
 [project.scripts]
 reachy-mini-mirrorbuddy = "reachy_mini_mirrorbuddy.main:main"
@@ -41,4 +41,5 @@ packages = ["reachy_mini_mirrorbuddy"]
 # run the same way in CI and on a laptop, without anyone having to remember
 # --asyncio-mode=auto.
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]

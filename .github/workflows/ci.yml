@@ -230,6 +230,8 @@ jobs:
 
       - run: npm run lint
       - run: npm run typecheck
+      - name: Typecheck e2e specs
+        run: npx tsc -p apps/web/e2e/tsconfig.json --noEmit
       - name: Build (Turbo + Vercel remote cache)
         run: npx turbo run build --filter=@mirrorbuddy/web
         env:
@@ -2061,7 +2063,7 @@ jobs:
       # secrets (admin credentials, encryption keys) are not required. No secrets here.
       - name: Run Lighthouse CI
         run: |
-          npm install -g @lhci/cli@0.14.x
+          npm install -g @lhci/cli@0.16.x
           lhci autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}

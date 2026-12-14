@@ -18,8 +18,15 @@ class StripeService {
   private static instance: StripeService;
   private stripeServer: Stripe | null = null;
   private stripeClientPromise: Promise<StripeClient | null> | null = null;
+  private initialized = false;
 
-  private constructor() {
+  private constructor() {}
+
+  // Lazy: importing this module (for example while `next build` collects page data)
+  // must not log configuration warnings; only actual use of Stripe does.
+  private ensureInitialized(): void {
+    if (this.initialized) return;
+    this.initialized = true;
     if (typeof window === 'undefined') {
       this.initServerStripe();
     } else {
@@ -60,6 +67,7 @@ class StripeService {
   }
 
   getServerClient(): Stripe {
+    this.ensureInitialized();
     if (!this.stripeServer) {
       throw new Error('Stripe server client not initialized. Check STRIPE_SECRET_KEY.');
     }
@@ -67,6 +75,7 @@ class StripeService {
   }
 
   async getClientStripe(): Promise<StripeClient | null> {
+    this.ensureInitialized();
     if (!this.stripeClientPromise) {
       throw new Error('Stripe client not initialized. Check NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.');
     }
