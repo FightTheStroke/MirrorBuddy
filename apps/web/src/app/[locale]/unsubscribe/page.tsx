@@ -105,7 +105,6 @@ export default function UnsubscribePage() {
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white transition-colors"
-            aria-label={t('backToHome')}
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             {t('backToHome')}

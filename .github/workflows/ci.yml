@@ -2062,7 +2062,7 @@ jobs:
       - name: Run Lighthouse CI
         run: |
           npm install -g @lhci/cli@0.14.x
-          lhci autorun || echo "Lighthouse completed with warnings"
+          lhci autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           E2E_TESTS: '1'
@@ -2102,6 +2102,8 @@ jobs:
         with:
           name: lighthouse-report
           path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 30
 
   # ==========================================================================

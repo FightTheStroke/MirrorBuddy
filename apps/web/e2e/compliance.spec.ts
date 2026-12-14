@@ -178,7 +178,6 @@ test.describe('Compliance Pages - Accessibility per Locale', () => {
 
         const results = await new AxeBuilder({ page: localePage.page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-          .disableRules(['color-contrast']) // Known issue, tracked separately
           .analyze();
 
         if (results.violations.length > 0) {

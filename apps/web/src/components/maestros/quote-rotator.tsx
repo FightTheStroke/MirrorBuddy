@@ -94,7 +94,7 @@ export function QuoteRotator({
       <div className={className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
         <p className={`text-slate-500 dark:text-slate-400 italic ${clamp}`}>{rendered}</p>
         {source !== undefined && (
-          <p className="text-[10px] text-slate-400 dark:text-slate-500 not-italic truncate mt-0.5">
+          <p className="text-[10px] text-slate-600 dark:text-slate-300 not-italic truncate mt-0.5">
             {source}
           </p>
         )}
