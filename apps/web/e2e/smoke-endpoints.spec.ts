@@ -74,10 +74,10 @@ test.describe('SMOKE: Endpoint Health & Status @smoke', () => {
 
     // Acceptable responses: redirect (302/307), unauthorized (401), or success (200)
     const acceptableStatuses = [200, 301, 302, 307, 401, 403];
-    expect(acceptableStatuses).toContain(
-      status,
+    expect(
+      acceptableStatuses.includes(status),
       `/admin returned ${status}, expected redirect or 200/401`,
-    );
+    ).toBe(true);
   });
 
   test('SE-04: Localized admin route /it/admin responds', async ({ request }) => {
@@ -90,10 +90,10 @@ test.describe('SMOKE: Endpoint Health & Status @smoke', () => {
 
     // Same expectations as /admin
     const acceptableStatuses = [200, 301, 302, 307, 401, 403];
-    expect(acceptableStatuses).toContain(
-      status,
+    expect(
+      acceptableStatuses.includes(status),
       `/it/admin returned ${status}, expected redirect or 200/401`,
-    );
+    ).toBe(true);
   });
 
   test('SE-05: Admin redirect behavior is consistent', async ({ page }) => {
@@ -116,15 +116,15 @@ test.describe('SMOKE: Endpoint Health & Status @smoke', () => {
       url.includes('/en/login') ||
       url.includes('/it/login');
 
-    expect(isValidAdminPath(finalAdminUrl)).toBe(
-      true,
+    expect(
+      isValidAdminPath(finalAdminUrl),
       `/admin redirected to invalid URL: ${finalAdminUrl}`,
-    );
+    ).toBe(true);
 
-    expect(isValidAdminPath(finalItAdminUrl)).toBe(
-      true,
+    expect(
+      isValidAdminPath(finalItAdminUrl),
       `/it/admin redirected to invalid URL: ${finalItAdminUrl}`,
-    );
+    ).toBe(true);
   });
 
   test('SE-06: Health detailed endpoint responds', async ({ request }) => {
@@ -183,7 +183,8 @@ test.describe('SMOKE: Endpoint Health & Status @smoke', () => {
           location.includes('/en/login') ||
           location.includes('/it/login') ||
           location.startsWith('/'),
-      ).toBe(true, `Unexpected redirect location: ${location}`);
+        `Unexpected redirect location: ${location}`,
+      ).toBe(true);
     }
 
     if (
@@ -197,7 +198,8 @@ test.describe('SMOKE: Endpoint Health & Status @smoke', () => {
           location.includes('/en/login') ||
           location.includes('/it/login') ||
           location.startsWith('/'),
-      ).toBe(true, `Unexpected redirect location for /it/admin: ${location}`);
+        `Unexpected redirect location for /it/admin: ${location}`,
+      ).toBe(true);
     }
   });
 

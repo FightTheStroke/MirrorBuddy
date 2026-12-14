@@ -35,7 +35,7 @@ const arrayLiteralOf = (node) => {
 const visit = (node) => {
   if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
     const elements = arrayLiteralOf(node.initializer)?.elements ?? [];
-    if (node.name.text === 'criticalProductionEnv') {
+    if (node.name.text === 'criticalProductionEnv' || node.name.text === 'documentedOptionalEnv') {
       for (const element of elements) {
         if (ts.isStringLiteralLike(element)) addName(element.text);
       }
