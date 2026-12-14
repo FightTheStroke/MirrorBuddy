@@ -7,8 +7,7 @@
  * Supports UK and US formats.
  */
 
-import type { PIIPatternCategory } from "./pii-patterns";
-import { COMBINED_NAME_PATTERN } from "./pii-patterns-shared";
+import { COMBINED_NAME_PATTERN, type PIIPatternCategory } from './pii-patterns-shared';
 
 /**
  * English PII patterns (UK and US)

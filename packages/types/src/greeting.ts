@@ -6,7 +6,7 @@
  */
 
 import type { SupportedLanguage } from './chat';
-import type { ExtendedStudentProfile } from './characters';
+import type { ExtendedStudentProfile } from './user';
 
 /**
  * Context passed to greeting generators for personalization.

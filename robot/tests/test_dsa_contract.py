@@ -16,9 +16,9 @@ _WEB = _ROOT / "apps/web/src/lib"
 
 
 def _web_profiles() -> set[str]:
-    source = (_WEB / "accessibility/accessibility-store.ts").read_text()
+    source = (_WEB / "accessibility/accessibility-store/types.ts").read_text()
     declaration = source.split("export type A11yProfileId =", 1)[1].split(";", 1)[0]
-    return set(re.findall(r'"([a-z]+)"', declaration))
+    return set(re.findall(r"""["']([a-z]+)["']""", declaration))
 
 
 def test_robot_profiles_match_all_canonical_web_conditions():

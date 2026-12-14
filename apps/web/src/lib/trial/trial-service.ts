@@ -4,6 +4,9 @@ import { randomBytes, timingSafeEqual } from 'crypto';
 import { sendEmail, isEmailConfigured } from '@/lib/email';
 import { getTrialEmailVerificationTemplate } from '@/lib/email/templates/trial-templates';
 import { checkAndIncrementUsage, getTierLimitsForTrial } from './trial-atomic-operations';
+import { TRIAL_LIMITS } from './trial-limits';
+
+export { TRIAL_LIMITS };
 import { logger } from '@/lib/logger';
 import { getSiteUrl } from '@/lib/config/site-url';
 
@@ -15,23 +18,6 @@ const COACHES = ['melissa', 'laura'];
 
 // Fallback salt for IP hashing (used only when IP_HASH_SALT is not set)
 const FALLBACK_SALT = 'mirrorbuddy-fallback-salt-32-chars';
-
-/**
- * Trial limits (DEPRECATED - for backward compatibility only)
- *
- * NOTE: These are static fallback values. The actual limits are fetched from TierService.
- * Use getTierLimitsForTrial() instead for runtime limit checking.
- *
- * Previously included MAESTRI_COUNT limit (3 maestri).
- * Removed because it didn't work well - users should be able to talk to any maestro.
- * Time-based limits (voice, chat, tools) are more effective.
- */
-export const TRIAL_LIMITS = {
-  CHAT: 10, // 10 text chat messages
-  VOICE_SECONDS: 300, // 5 minutes = 300 seconds total
-  TOOLS: 10, // 10 tool uses (mindmap, summary, etc.)
-  DOCS: 1, // 1 document upload
-} as const;
 
 const TRIAL_VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
 const APP_URL = getSiteUrl();

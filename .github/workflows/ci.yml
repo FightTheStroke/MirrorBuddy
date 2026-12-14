@@ -717,21 +717,13 @@ jobs:
 
       - name: Check for circular imports
         run: |
-          BASELINE=32
           npx madge --circular --extensions ts,tsx apps/web/src/ > circular.txt 2>&1 || true
           if grep -q "Found .* circular" circular.txt; then
-            COUNT=$(grep -oE "Found ([0-9]+)" circular.txt | grep -oE "[0-9]+")
-            echo "Found $COUNT circular dependencies (baseline: $BASELINE)"
             cat circular.txt
-            if [ "$COUNT" -gt "$BASELINE" ]; then
-              echo "BLOCKING: New circular dependencies introduced! ($COUNT > $BASELINE)"
-              exit 1
-            else
-              echo "WARNING: $COUNT circular dependencies exist (baseline: $BASELINE)"
-            fi
-          else
-            echo "No circular imports detected"
+            echo "::error::BLOCKING: circular dependencies found (policy: zero)"
+            exit 1
           fi
+          echo "No circular imports detected"
 
       - name: Check module boundary violations
         run: |

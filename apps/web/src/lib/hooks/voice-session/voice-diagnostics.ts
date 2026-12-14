@@ -5,7 +5,7 @@
 
 import { logger } from '@/lib/logger';
 import { isEnumerateDevicesAvailable, enumerateMediaDevices } from '@/lib/native/media-bridge';
-import { getDeviceInfo, getWebRTCCapabilities } from './voice-error-logger';
+import { getDeviceInfo, getWebRTCCapabilities } from './voice-device-info';
 
 /**
  * Probe audio context state and audio device availability

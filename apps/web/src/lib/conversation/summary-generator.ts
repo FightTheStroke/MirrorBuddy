@@ -4,16 +4,17 @@
 // Part of Session Summary & Unified Archive feature
 // ============================================================================
 
-import { prisma } from "@/lib/db";
-import { logger } from "@/lib/logger";
+import { prisma } from '@/lib/db';
+import { logger } from '@/lib/logger';
 import {
   generateConversationSummary,
   extractKeyFacts,
   extractTopics,
   extractLearnings,
-} from "@/lib/ai/server";
-import type { Message, ConversationSummaryResult } from "./summary-types";
-import { saveLearnings } from "./learning-persistence";
+} from '@/lib/ai/server';
+import { tierService } from '@/lib/tier/server';
+import type { Message, ConversationSummaryResult } from './summary-types';
+import { saveLearnings } from './learning-persistence';
 
 export type { ConversationSummaryResult, Message };
 
@@ -30,19 +31,19 @@ export async function endConversationWithSummary(
       where: { id: conversationId },
       include: {
         messages: {
-          orderBy: { createdAt: "asc" },
+          orderBy: { createdAt: 'asc' },
           take: 100, // Limit for summarization
         },
       },
     });
 
     if (!conversation) {
-      logger.warn("Conversation not found for summary", { conversationId });
+      logger.warn('Conversation not found for summary', { conversationId });
       return null;
     }
 
     if (!conversation.isActive) {
-      logger.debug("Conversation already closed", { conversationId });
+      logger.debug('Conversation already closed', { conversationId });
       return null;
     }
 
@@ -54,7 +55,7 @@ export async function endConversationWithSummary(
 
     if (messages.length === 0) {
       // No messages at all - just mark as inactive
-      logger.debug("Skipping summary for empty conversation", {
+      logger.debug('Skipping summary for empty conversation', {
         conversationId,
         messageCount: 0,
       });
@@ -65,7 +66,7 @@ export async function endConversationWithSummary(
       });
 
       return {
-        summary: "",
+        summary: '',
         keyFacts: { decisions: [], preferences: [], learned: [] },
         topics: [],
         learningsCount: 0,
@@ -77,11 +78,11 @@ export async function endConversationWithSummary(
       const singleMessage = messages[0];
       const truncatedContent = singleMessage.content.substring(0, 200);
       const simpleSummary =
-        singleMessage.role === "user"
-          ? `Lo studente ha chiesto: "${truncatedContent}${singleMessage.content.length > 200 ? "..." : ""}"`
-          : `Il maestro ha risposto: "${truncatedContent}${singleMessage.content.length > 200 ? "..." : ""}"`;
+        singleMessage.role === 'user'
+          ? `Lo studente ha chiesto: "${truncatedContent}${singleMessage.content.length > 200 ? '...' : ''}"`
+          : `Il maestro ha risposto: "${truncatedContent}${singleMessage.content.length > 200 ? '...' : ''}"`;
 
-      logger.info("Generating simple summary for single-message conversation", {
+      logger.info('Generating simple summary for single-message conversation', {
         conversationId,
         messageRole: singleMessage.role,
       });
@@ -109,11 +110,12 @@ export async function endConversationWithSummary(
     }
 
     // Generate summary and extract data in parallel
+    const resolveAIConfig = () => tierService.getFeatureAIConfigForUser(null, 'summary');
     const [summary, keyFacts, topics, learnings] = await Promise.all([
-      generateConversationSummary(messages),
-      extractKeyFacts(messages),
-      extractTopics(messages),
-      extractLearnings(messages, conversation.maestroId),
+      generateConversationSummary(messages, resolveAIConfig),
+      extractKeyFacts(messages, resolveAIConfig),
+      extractTopics(messages, resolveAIConfig),
+      extractLearnings(messages, conversation.maestroId, undefined, resolveAIConfig),
     ]);
 
     // Update conversation with summary
@@ -142,7 +144,7 @@ export async function endConversationWithSummary(
       );
     }
 
-    logger.info("Conversation summary generated", {
+    logger.info('Conversation summary generated', {
       conversationId,
       summaryLength: summary.length,
       topicsCount: topics.length,
@@ -156,7 +158,7 @@ export async function endConversationWithSummary(
       learningsCount: learnings.length,
     };
   } catch (error) {
-    logger.error("Failed to generate conversation summary", {
+    logger.error('Failed to generate conversation summary', {
       conversationId,
       error: String(error),
     });
@@ -183,7 +185,7 @@ export async function getLastConversationSummary(
       isActive: false,
       summary: { not: null },
     },
-    orderBy: { updatedAt: "desc" },
+    orderBy: { updatedAt: 'desc' },
   });
 
   if (!conversation || !conversation.summary) {
@@ -218,7 +220,7 @@ export async function getRecentSummaries(
       isActive: false,
       summary: { not: null },
     },
-    orderBy: { updatedAt: "desc" },
+    orderBy: { updatedAt: 'desc' },
     take: limit,
     select: {
       id: true,
@@ -232,7 +234,7 @@ export async function getRecentSummaries(
   return conversations.map((c) => ({
     id: c.id,
     maestroId: c.maestroId,
-    summary: c.summary ?? "",
+    summary: c.summary ?? '',
     topics: JSON.parse(c.topics) as string[],
     updatedAt: c.updatedAt,
   }));

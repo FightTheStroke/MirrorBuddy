@@ -14,7 +14,7 @@
 import { sendEmail } from '@/lib/email';
 import { logger } from '@/lib/logger';
 import { getAdminRecipients } from '@/lib/admin/admin-recipients';
-import type { CostAlert } from './cost-tracker';
+import type { CostAlert } from './cost-alert';
 
 const log = logger.child({ module: 'ops-alert' });
 

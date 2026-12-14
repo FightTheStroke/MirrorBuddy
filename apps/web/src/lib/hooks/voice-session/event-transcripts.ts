@@ -7,7 +7,7 @@ import {
 import { isStopIntent } from '@/lib/meditation/stop-intent';
 import { checkUserTranscript, checkAssistantTranscript } from './transcript-safety';
 import { triggerSafetyIntervention } from './safety-intervention';
-import type { EventHandlerDeps } from './event-handlers';
+import type { EventHandlerDeps } from './event-handler-deps';
 import { createTranscriptSequencer, isAssistantTranscript } from './transcript-sequencer';
 
 export function createTranscriptHandler() {

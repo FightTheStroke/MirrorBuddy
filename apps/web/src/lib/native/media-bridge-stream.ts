@@ -8,8 +8,7 @@
 'use client';
 
 import { clientLogger as logger } from '@/lib/logger/client';
-import { getPlatform } from './media-bridge';
-import type { MicrophoneConstraints } from './media-bridge';
+import { getPlatform, type MicrophoneConstraints } from './media-bridge-platform';
 import { addBreadcrumb } from '@/lib/sentry';
 import { getCameraAccessError } from './camera-access-error';
 

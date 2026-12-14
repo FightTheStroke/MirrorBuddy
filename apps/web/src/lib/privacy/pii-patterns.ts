@@ -8,32 +8,20 @@
  * Supports: Italian (it), English (en), French (fr), German (de), Spanish (es)
  */
 
-import { IT_PATTERNS } from "./pii-patterns-it";
-import { EN_PATTERNS } from "./pii-patterns-en";
-import { FR_PATTERNS } from "./pii-patterns-fr";
-import { DE_PATTERNS } from "./pii-patterns-de";
-import { ES_PATTERNS } from "./pii-patterns-es";
-import { COMBINED_NAME_PATTERN } from "./pii-patterns-shared";
+import { IT_PATTERNS } from './pii-patterns-it';
+import { EN_PATTERNS } from './pii-patterns-en';
+import { FR_PATTERNS } from './pii-patterns-fr';
+import { DE_PATTERNS } from './pii-patterns-de';
+import { ES_PATTERNS } from './pii-patterns-es';
+import { COMBINED_NAME_PATTERN } from './pii-patterns-shared';
+import type { PIIPatternCategory } from './pii-patterns-shared';
+
+export type { PIIPatternCategory };
 
 /**
  * Supported locale codes
  */
-export type SupportedLocale = "it" | "en" | "fr" | "de" | "es";
-
-/**
- * PII Pattern Category
- * Contains patterns for different types of PII specific to a locale
- */
-export interface PIIPatternCategory {
-  /** Phone number patterns */
-  phone: RegExp[];
-  /** Fiscal/Tax ID patterns (e.g., Italian Codice Fiscale, SSN, etc.) */
-  fiscalId: RegExp[];
-  /** Address patterns (street names, postal codes) */
-  address: RegExp[];
-  /** Name pattern (shared across locales with Unicode support) */
-  name: RegExp;
-}
+export type SupportedLocale = 'it' | 'en' | 'fr' | 'de' | 'es';
 
 /**
  * Locale-keyed registry of PII patterns
@@ -82,7 +70,7 @@ export function getCombinedPatterns(): PIIPatternCategory {
   };
 
   // Merge patterns from all locales
-  const locales: SupportedLocale[] = ["it", "en", "fr", "de", "es"];
+  const locales: SupportedLocale[] = ['it', 'en', 'fr', 'de', 'es'];
 
   for (const locale of locales) {
     const patterns = PII_LOCALE_REGISTRY[locale];
