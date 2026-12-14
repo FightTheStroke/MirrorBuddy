@@ -2,16 +2,18 @@
  * E2E Tests - Admin Billing Management
  * Task: T1-16 (F-26 through F-30)
  *
- * SKIPPED: These tests require admin authentication infrastructure not yet available
- * in E2E test environment. loginAsAdmin() requires a seeded admin user in the test DB.
- * TODO: Implement E2E admin fixture with seeded test admin user.
+ * SKIPPED with a recorded reason: loginAsAdmin() needs a seeded admin user and Stripe test-mode data.
  */
 
 import { test, expect } from './fixtures/base-fixtures';
 import { loginAsAdmin } from './admin-helpers';
 
-// Skip entire file until admin E2E auth infrastructure is ready
-test.describe.skip('Admin Tier Management', () => {
+test.describe('Admin Tier Management', () => {
+  test.skip(
+    true,
+    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
+  );
+
   test.beforeEach(async ({ page }) => {
     await loginAsAdmin(page);
   });
@@ -75,7 +77,12 @@ test.describe.skip('Admin Tier Management', () => {
   });
 });
 
-test.describe.skip('Admin Revenue Dashboard', () => {
+test.describe('Admin Revenue Dashboard', () => {
+  test.skip(
+    true,
+    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
+  );
+
   test.beforeEach(async ({ page }) => {
     await loginAsAdmin(page);
   });
@@ -121,7 +128,12 @@ test.describe.skip('Admin Revenue Dashboard', () => {
   });
 });
 
-test.describe.skip('Admin Tax Configuration', () => {
+test.describe('Admin Tax Configuration', () => {
+  test.skip(
+    true,
+    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
+  );
+
   test.beforeEach(async ({ page }) => {
     await loginAsAdmin(page);
   });
@@ -167,7 +179,12 @@ test.describe.skip('Admin Tax Configuration', () => {
   });
 });
 
-test.describe.skip('Admin Feature Flags', () => {
+test.describe('Admin Feature Flags', () => {
+  test.skip(
+    true,
+    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
+  );
+
   test.beforeEach(async ({ page }) => {
     await loginAsAdmin(page);
   });

@@ -145,58 +145,6 @@ test.describe('Welcome Page Language Switcher - F-69', () => {
     expect(localeCookie?.value).toBe('fr');
   });
 
-  // SKIPPED: Flaky in CI - language switcher redirect timing issues after 4 retries
-  // TODO: Investigate why navigation to /es/welcome times out after click
-  test.skip('should persist language across page reloads', async ({ page }) => {
-    // Long timeout for CI - this test involves multiple navigations
-    test.setTimeout(600000); // 10 minutes
-
-    await page.goto('/it/welcome');
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000); // Extra wait for hydration in CI
-
-    // Select Spanish
-    const switcher = page.getByRole('button', { name: /select language/i });
-    await expect(switcher).toBeVisible({ timeout: 30000 });
-    await switcher.click();
-    await page.waitForTimeout(500);
-
-    const spanishOption = page.getByRole('menuitem', { name: /español/i });
-    await expect(spanishOption).toBeVisible({ timeout: 10000 });
-    await spanishOption.click();
-
-    // Wait for navigation to complete - don't try to navigate manually
-    // The click triggers a redirect, just wait for it
-    await page.waitForURL('**/es/welcome', { timeout: 60000 });
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000);
-
-    // Verify cookie is set
-    const cookies = await page.context().cookies();
-    const localeCookie = cookies.find((c) => c.name === 'NEXT_LOCALE');
-    expect(localeCookie, 'NEXT_LOCALE cookie should be set').toBeDefined();
-    expect(localeCookie?.value).toBe('es');
-
-    // Re-navigate to avoid net::ERR_ABORTED on reload in CI
-    await page.goto('/es/welcome', { waitUntil: 'domcontentloaded' });
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000);
-
-    // Should still be on Spanish version
-    await expect(page).toHaveURL(/\/es\/welcome/, { timeout: 30000 });
-
-    // Switcher should show Spanish as selected
-    const switcherAfterReload = page.getByRole('button', {
-      name: /select language/i,
-    });
-    await expect(switcherAfterReload).toBeVisible({ timeout: 30000 });
-    await switcherAfterReload.click();
-    await page.waitForTimeout(500);
-
-    const currentOption = page.locator('[role="menuitem"][aria-current="true"]');
-    await expect(currentOption).toContainText('Español', { timeout: 30000 });
-  });
-
   test.describe('Keyboard Navigation', () => {
     test('should open dropdown with Enter key', async ({ page }) => {
       await page.goto('/it/welcome');

@@ -27,7 +27,8 @@ test.describe('PROD-SMOKE: Admin Panel', () => {
   });
 
   // Authenticated admin tests — only run if ADMIN_COOKIE is set
-  const adminTest = ADMIN_READONLY_COOKIE_VALUE ? test : test.skip;
+  test.skip(!ADMIN_READONLY_COOKIE_VALUE, 'ADMIN_READONLY_COOKIE_VALUE not set');
+  const adminTest = test;
 
   adminTest('Read-only admin cookie uses the standard auth cookie name', async () => {
     expect(ADMIN_READONLY_COOKIE_NAME).toBe('mirrorbuddy-user-id');
