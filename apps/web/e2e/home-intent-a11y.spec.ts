@@ -151,6 +151,13 @@ async function gotoChildView(page: import('@playwright/test').Page, view: 'suppo
   if (view === 'progress') {
     await expect(page.getByTestId('progress-view')).toBeVisible({ timeout: 20000 });
   }
+  if (view === 'supporti') {
+    // The search field only exists once the lazy chunk has replaced its skeleton; its
+    // colour transition starts at mount, so animations must be awaited after that.
+    await expect(page.getByRole('textbox', { name: 'Cerca materiali' })).toBeVisible({
+      timeout: 20000,
+    });
+  }
   await waitForAnimationsToFinish(page);
 }
 
