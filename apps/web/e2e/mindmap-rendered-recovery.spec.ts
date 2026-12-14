@@ -187,6 +187,26 @@ test('rendered library map recovers an independent write after ten seconds offli
       .toBe(true);
     const baseline = settled;
     const session = await reader.newCDPSession(page);
+    const listenerCount = async () => {
+      await session.send('HeapProfiler.collectGarbage');
+      return (await session.send('Memory.getDOMCounters')).jsEventListeners;
+    };
+    // A map that has just closed can stay reachable for a moment, so a single reading may
+    // still count its listeners (+26 on a random cycle, back to the floor on the next one).
+    // A leak never drops back: each cycle waits until the count is within 5 of the lowest
+    // count seen so far, and records that settled count.
+    let floor = Number.POSITIVE_INFINITY;
+    const settledListeners = async () => {
+      let count = 0;
+      await expect
+        .poll(async () => {
+          count = await listenerCount();
+          floor = Math.min(floor, count);
+          return count - floor;
+        })
+        .toBeLessThanOrEqual(5);
+      return count;
+    };
     const listeners: number[] = [];
     for (let cycle = 0; cycle < 10; cycle++) {
       await page.getByText(title, { exact: true }).click();
@@ -200,10 +220,9 @@ test('rendered library map recovers an independent write after ten seconds offli
       await reader.setOffline(false);
       await expect.poll(() => connections.size).toBe(0);
       await expect.poll(pendingTimers).toBeLessThanOrEqual(baseline);
-      await session.send('HeapProfiler.collectGarbage');
-      listeners.push((await session.send('Memory.getDOMCounters')).jsEventListeners);
+      listeners.push(await settledListeners());
     }
-    expect(listeners[9]).toBeLessThanOrEqual(listeners[0] + 5);
+    expect(listeners[9] - floor).toBeLessThanOrEqual(5);
     await session.detach();
     console.log(
       `RENDERED_RECOVERY offline10s recoveryMs=${recoveryMs}; exact rendered reload tree and durable undo; cycles=10 opened=${opened} closedActive=${connections.size} functionTimeouts=0 listeners=${listeners.join(',')}`,
