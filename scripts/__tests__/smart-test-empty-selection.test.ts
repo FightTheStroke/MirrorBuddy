@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, expect, it } from 'vitest';
-import { existsSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanupSelectorFixtures, repository, selectorFixture } from './smart-test-fixtures';
 
@@ -84,3 +84,43 @@ it('routes configuration-only changes to required cloud coverage without a full 
   expect(result.stdout).toContain('Complete unit suite is mandatory in cloud CI');
   expect(fixture.calls()).toEqual([]);
 });
+
+it('treats shared test infrastructure as cloud-only, never as a local related selection', () => {
+  const fixture = selectorFixture(['apps/web/src/test/setup.ts']);
+  const result = fixture.run('smart-test.sh');
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('Complete unit suite is mandatory in cloud CI');
+  expect(fixture.calls()).toEqual([]);
+});
+
+function alive(pid: number) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+it('stops a related run that outlives the time limit, whole process tree, and defers to cloud', () => {
+  const fixture = selectorFixture(['apps/web/src/example.ts']);
+  const pids = join(fixture.root, 'pids');
+  writeFileSync(
+    join(fixture.root, 'bin/npx'),
+    `#!/usr/bin/env bash
+echo $$ >> "${pids}"
+bash -c 'echo $$ >> "${pids}"; bash -c "echo \\$\\$ >> \\"${pids}\\"; exec sleep 60" & wait' &
+wait
+`,
+    { mode: 0o755 },
+  );
+  const started = Date.now();
+  const result = fixture.run('smart-test.sh', [], { MB_SMART_TEST_TIMEOUT: '1' });
+  expect(Date.now() - started).toBeLessThan(15_000);
+  expect(result.status, result.stdout + result.stderr).toBe(0);
+  expect(result.stdout).toContain('exceeded 1 s locally');
+  expect(result.stdout).toContain('Complete unit suite is mandatory in cloud CI');
+  const recorded = readFileSync(pids, 'utf8').split('\n').filter(Boolean).map(Number);
+  expect(recorded).toHaveLength(3);
+  expect(recorded.filter(alive)).toEqual([]);
+}, 30_000);
