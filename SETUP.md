@@ -296,7 +296,11 @@ GRAFANA_CLOUD_TOKEN=          # Grafana Cloud metrics push
 shell scripts), E2E and Prisma source references against `.env.example` and the
 production policy registry or validator declarations. It parses declaration
 syntax without executing the validator; comments and ordinary strings do not
-declare variables. Undocumented names remain warnings with exit 0. Missing
+declare variables. Optional variables that must stay unset by default are
+documented as commented `# VAR=` lines in `.env.example` and listed in
+`documentedOptionalEnv` (`scripts/lib/production-env-policy.ts`). Platform, CI
+and test-harness names (for example `CI`, `NODE_ENV`) are ignored through the
+`NOT_APP_CONFIG` list in the script. Undocumented names remain warnings with exit 0. Missing
 source roots, documentation, reader dependencies or failed searches exit 2.
 A valid checkout with no references exits 0 and explicitly reports the empty scan.
 

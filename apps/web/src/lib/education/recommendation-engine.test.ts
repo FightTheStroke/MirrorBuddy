@@ -27,20 +27,14 @@ vi.mock('@/lib/ai/server', async (importOriginal) => {
   };
 });
 
-vi.mock('@/lib/tier/server', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/tier/server')>();
-  return {
-    ...actual,
-    tierService: {
-      getEffectiveTier: vi.fn(),
-      getFeatureAIConfigForUser: vi.fn(),
-    },
-  };
-});
-
 vi.mock('@/lib/conversation/semantic-memory', () => ({
   searchRelevantSummaries: vi.fn(),
 }));
+
+const tierAccess = {
+  getTierCode: vi.fn(),
+  getAIConfig: vi.fn(),
+};
 
 describe('recommendation-engine', () => {
   beforeEach(() => {
@@ -49,15 +43,9 @@ describe('recommendation-engine', () => {
 
   describe('generateRecommendations', () => {
     it('should return empty for non-Pro users', async () => {
-      const { tierService } = await import('@/lib/tier/server');
-      vi.mocked(tierService.getEffectiveTier).mockResolvedValue({
-        id: 'tier-base',
-        code: 'base',
-        name: 'Base',
-        features: {},
-      } as never);
+      tierAccess.getTierCode.mockResolvedValue('base');
 
-      const result = await generateRecommendations('user-123');
+      const result = await generateRecommendations('user-123', tierAccess);
 
       expect(result).toEqual({
         strengths: [],
@@ -70,18 +58,12 @@ describe('recommendation-engine', () => {
     });
 
     it('should generate recommendations for Pro users with data', async () => {
-      const { tierService } = await import('@/lib/tier/server');
       const { prisma } = await import('@/lib/db');
       const { chatCompletion } = await import('@/lib/ai/server');
 
-      vi.mocked(tierService.getEffectiveTier).mockResolvedValue({
-        id: 'tier-pro',
-        code: 'pro',
-        name: 'Pro',
-        features: {},
-      } as never);
+      tierAccess.getTierCode.mockResolvedValue('pro');
 
-      vi.mocked(tierService.getFeatureAIConfigForUser).mockResolvedValue({
+      tierAccess.getAIConfig.mockResolvedValue({
         model: 'gpt-5-mini',
         temperature: 0.7,
         maxTokens: 2000,
@@ -141,7 +123,7 @@ describe('recommendation-engine', () => {
         }),
       } as never);
 
-      const result = await generateRecommendations('user-123');
+      const result = await generateRecommendations('user-123', tierAccess);
 
       expect(result.strengths).toHaveLength(2);
       expect(result.weaknesses).toHaveLength(2);

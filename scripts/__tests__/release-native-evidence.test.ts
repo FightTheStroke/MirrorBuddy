@@ -54,4 +54,38 @@ describe('complete native release evidence', () => {
     expect(validateNativeEvidence(data).e2e.flaky).toBe(1);
     expect(validateNativeEvidence(data).e2e.flakyTests).toEqual(['a.spec.ts › case-a [chromium]']);
   });
+  it('lists skipped tests with reasons and rejects a skip without one', () => {
+    const data = valid();
+    data.e2e.stats.skipped = 1;
+    data.e2e.suites[0].specs.push({
+      id: 'case-b',
+      file: 'b.spec.ts',
+      tests: [
+        {
+          projectId: 'chromium',
+          status: 'skipped',
+          results: [],
+          annotations: [{ type: 'skip', description: 'needs Stripe keys' }],
+        },
+      ],
+    });
+    expect(validateNativeEvidence(data).e2e.skips).toEqual([
+      { name: 'b.spec.ts › case-b [chromium]', reason: 'needs Stripe keys' },
+    ]);
+    data.e2e.suites[0].specs[1].tests[0].annotations = [{ type: 'skip' }];
+    expect(() => validateNativeEvidence(data)).toThrow(/without a recorded reason/);
+  });
+  it('requires a reason after the dash in skipped unit test titles', () => {
+    const data = valid();
+    data.unit.numTotalTests = 2;
+    data.unit.numPendingTests = 1;
+    data.unit.testResults[0].assertionResults.push({
+      title: 'case b',
+      ancestorTitles: ['suite — needs local database'],
+      status: 'skipped',
+    });
+    expect(validateNativeEvidence(data).unit.skips[0].reason).toBe('needs local database');
+    data.unit.testResults[0].assertionResults[1].ancestorTitles = ['suite'];
+    expect(() => validateNativeEvidence(data)).toThrow(/without a recorded reason/);
+  });
 });

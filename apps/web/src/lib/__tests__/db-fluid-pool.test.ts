@@ -48,6 +48,7 @@ vi.mock('../../../../../packages/db/src/ssl-config', () => ({
   loadSupabaseCertificate: () => undefined,
   buildSslConfig: () => undefined,
   cleanConnectionString: (url: string) => url,
+  isLocalDatabase: () => true,
 }));
 vi.mock('../../../../../packages/db/src/pii-middleware', () => ({
   createPIIMiddleware: () => ({}),

@@ -10,7 +10,7 @@ import {
 import { useTranslations } from 'next-intl';
 import nextDynamic from 'next/dynamic';
 import { ChartLoading } from './chart-loading';
-import type { ExperimentRow } from './benchmark-heatmap';
+import type { ExperimentRow } from './experiment-row';
 
 const HeatmapProgressionChart = nextDynamic(() => import('./heatmap-progression-chart'), {
   ssr: false,

@@ -1,7 +1,7 @@
 /**
- * Lighthouse CI Configuration (SEO Focus)
+ * Lighthouse CI Configuration (Accessibility + SEO gate)
  *
- * Run with (after a build): DATABASE_URL=... SESSION_SECRET=... npx --yes @lhci/cli@0.14.x autorun
+ * Run with (after a build): DATABASE_URL=... SESSION_SECRET=... npx --yes @lhci/cli@0.16.x autorun
  * (same CLI version the CI performance job installs; it is not a project dependency)
  */
 
@@ -32,9 +32,18 @@ module.exports = {
       startServerReadyTimeout: 60000,
     },
     assert: {
-      // SEO Category: Target 90% for all locales (F-81)
-      preset: 'lighthouse:all',
+      // No preset: performance and best-practice audits are out of scope here.
+      // The gate is accessibility (blocking, every scored audit must pass,
+      // plus the zero-weight Label in Name audit) and SEO.
       assertions: {
+        'categories:accessibility': ['error', { minScore: 1 }],
+        'label-content-name-mismatch': ['error', { minScore: 1 }],
+        'color-contrast': ['error', { minScore: 1 }],
+        'link-name': ['error', { minScore: 1 }],
+        'heading-order': ['error', { minScore: 1 }],
+        'document-title': ['error', { minScore: 1 }],
+        'html-has-lang': ['error', { minScore: 1 }],
+        'landmark-one-main': ['error', { minScore: 1 }],
         'categories:seo': ['error', { minScore: 0.9 }],
 
         // Core SEO checks
@@ -46,7 +55,8 @@ module.exports = {
       },
     },
     upload: {
-      target: 'temporary-public-storage',
+      target: 'filesystem',
+      outputDir: '.lighthouseci',
     },
   },
 };

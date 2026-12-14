@@ -147,7 +147,7 @@ test.describe('Chat Tools: Mindmap @slow', () => {
 
     // Skip if no AI provider available
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -179,7 +179,7 @@ test.describe('Chat Tools: Mindmap @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -212,7 +212,7 @@ test.describe('Chat Tools: Quiz @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -251,7 +251,7 @@ test.describe('Chat Tools: Quiz @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -282,7 +282,7 @@ test.describe('Chat Tools: Flashcards @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -321,7 +321,7 @@ test.describe('Chat Tools: Summary @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -363,7 +363,7 @@ test.describe('Chat Tools: Diagram @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -410,7 +410,7 @@ test.describe('Chat Tools: Timeline @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 
@@ -484,7 +484,7 @@ test.describe('Chat Tools: Cross-functional @slow', () => {
     );
 
     if (result.error?.includes('No AI provider')) {
-      test.skip();
+      test.skip(true, 'No AI provider configured in this environment');
       return;
     }
 

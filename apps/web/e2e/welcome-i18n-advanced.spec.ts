@@ -2,7 +2,6 @@
  * E2E TESTS: Welcome Flow - Advanced i18n Tests
  *
  * Advanced internationalization tests for welcome page:
- * - Accept-Language header detection
  * - Page structure validation
  * - Responsive layout in all locales
  * - Content section translation verification
@@ -18,19 +17,6 @@ import { waitForLocale } from './fixtures';
 test.use({ storageState: undefined });
 
 test.describe('Welcome Flow - Advanced i18n Tests', () => {
-  /**
-   * Test 1: Accept-Language header influences initial locale
-   * Verifies that different Accept-Language headers are respected
-   */
-  // Skip: Accept-Language header detection requires intlMiddleware configuration
-  // that is not yet implemented. The proxy detects locale from URL prefix, not headers.
-  // Re-enable when createIntlMiddleware supports Accept-Language detection.
-  test.skip('should detect Italian from Accept-Language header', async () => {});
-  test.skip('should detect English from Accept-Language header', async () => {});
-  test.skip('should detect French from Accept-Language header', async () => {});
-  test.skip('should detect German from Accept-Language header', async () => {});
-  test.skip('should detect Spanish from Accept-Language header', async () => {});
-
   /**
    * Test 2: Page elements have correct data attributes for i18n
    * Verifies that locale-sensitive elements are properly marked

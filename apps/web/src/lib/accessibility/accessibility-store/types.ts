@@ -69,3 +69,14 @@ export interface ADHDSessionStats {
 
 // Accessibility context
 export type AccessibilityContext = 'student' | 'parent';
+
+// Profile ID type for tracking active profile
+export type A11yProfileId =
+  | 'dyslexia'
+  | 'adhd'
+  | 'visual'
+  | 'motor'
+  | 'autism'
+  | 'auditory'
+  | 'cerebral'
+  | null;

@@ -16,7 +16,7 @@ vi.mock('@/lib/logger', () => ({
 }));
 
 describe.runIf(policyTestDatabaseEnabled())(
-  'Azure provider contract with read-only PostgreSQL',
+  'Azure provider contract with read-only PostgreSQL — needs local PostgreSQL harness',
   () => {
     let collect: typeof collectServiceLimitsSamples;
     let owned: ReturnType<typeof createReadOnlyTestDatabase> | undefined;

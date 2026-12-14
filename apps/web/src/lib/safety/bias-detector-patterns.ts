@@ -3,7 +3,7 @@
  * EU AI Act Art. 10 Compliance. Separated from bias-detector.ts for 250-line limit.
  */
 
-import type { BiasCategory, BiasSeverity } from './bias-detector';
+import type { BiasCategory, BiasSeverity } from './bias-detector-types';
 
 export interface BiasPattern {
   pattern: RegExp;

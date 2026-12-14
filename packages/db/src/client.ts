@@ -14,7 +14,12 @@ import { isStagingMode } from '@mirrorbuddy/utils';
 import { createPIIMiddleware } from './pii-middleware';
 import { createSlowQueryMonitor } from './slow-query-monitor';
 import { createTransientRetry, isTransientDatabaseError } from './transient-retry';
-import { loadSupabaseCertificate, buildSslConfig, cleanConnectionString } from './ssl-config';
+import {
+  loadSupabaseCertificate,
+  buildSslConfig,
+  cleanConnectionString,
+  isLocalDatabase,
+} from './ssl-config';
 
 const globalForPrisma = globalThis as typeof globalThis & {
   mirrorbuddyDatabase?: { prisma: PrismaClient; pool: Pool };
@@ -74,7 +79,10 @@ const connectionString = isE2E
 
 function createDatabase(): { prisma: PrismaClient; pool: Pool } {
   // Load Supabase certificate chain (ADR 0067)
-  const supabaseCaCert = loadSupabaseCertificate();
+  // Only remote production databases use the chain; local and E2E databases skip it,
+  // so no "certificate not found" warning is logged when it is not needed.
+  const needsCertificate = isProduction && !isE2E && !isLocalDatabase(connectionString);
+  const supabaseCaCert = needsCertificate ? loadSupabaseCertificate() : undefined;
 
   // Connection pool configuration optimized for Vercel serverless (ADR 0065)
   // Serverless functions are stateless and short-lived, so we minimize idle connections

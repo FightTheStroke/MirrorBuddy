@@ -61,7 +61,7 @@ test('rendered library map recovers an independent write after ten seconds offli
       return id;
     }) as typeof window.setTimeout;
     window.clearTimeout = (id) => {
-      if (id !== undefined) active.delete(id);
+      if (typeof id === 'number') active.delete(id);
       cancel(id);
     };
     Object.defineProperty(window, 'activeFunctionTimeoutCount', { get: () => active.size });
@@ -134,7 +134,7 @@ test('rendered library map recovers an independent write after ten seconds offli
         children: Node[];
       }
       return elements
-        .map((element) => (element as Element & { __data__: Node }).__data__)
+        .map((element) => (element as unknown as { __data__: Node }).__data__)
         .filter((node) => node.payload?.mindmapId)
         .map((node) => ({
           id: node.payload?.mindmapId,
@@ -172,28 +172,57 @@ test('rendered library map recovers an independent write after ten seconds offli
     await page.keyboard.press('Escape');
     await expect(map).toHaveCount(0);
     await expect.poll(() => connections.size).toBe(0);
+    const pendingTimers = () =>
+      page.evaluate(() => Number(Reflect.get(window, 'activeFunctionTimeoutCount')));
+    // Unrelated page timers keep running with the map closed: the baseline is the settled
+    // count without the map, taken once it stops changing.
+    let settled = await pendingTimers();
+    await expect
+      .poll(async () => {
+        const now = await pendingTimers();
+        const stable = now === settled;
+        settled = now;
+        return stable;
+      })
+      .toBe(true);
+    const baseline = settled;
     const session = await reader.newCDPSession(page);
+    const listenerCount = async () => {
+      await session.send('HeapProfiler.collectGarbage');
+      return (await session.send('Memory.getDOMCounters')).jsEventListeners;
+    };
+    // A map that has just closed can stay reachable for a moment, so a single reading may
+    // still count its listeners (+26 on a random cycle, back to the floor on the next one).
+    // A leak never drops back: each cycle waits until the count is within 5 of the lowest
+    // count seen so far, and records that settled count.
+    let floor = Number.POSITIVE_INFINITY;
+    const settledListeners = async () => {
+      let count = 0;
+      await expect
+        .poll(async () => {
+          count = await listenerCount();
+          floor = Math.min(floor, count);
+          return count - floor;
+        })
+        .toBeLessThanOrEqual(5);
+      return count;
+    };
     const listeners: number[] = [];
     for (let cycle = 0; cycle < 10; cycle++) {
       await page.getByText(title, { exact: true }).click();
       await expect(map.getByLabel('Nuovo nodo', { exact: true })).toBeEnabled();
-      expect(connections.size).toBe(1);
-      expect(
-        await page.evaluate(() => Reflect.get(window, 'activeFunctionTimeoutCount')),
-      ).toBeGreaterThan(0);
+      await expect.poll(() => connections.size).toBe(1);
+      await expect.poll(pendingTimers).toBeGreaterThan(baseline);
       await reader.setOffline(true);
       await expect(map.getByLabel('Nuovo nodo', { exact: true })).toBeDisabled();
       await page.keyboard.press('Escape');
       await expect(map).toHaveCount(0);
       await reader.setOffline(false);
       await expect.poll(() => connections.size).toBe(0);
-      await expect
-        .poll(() => page.evaluate(() => Reflect.get(window, 'activeFunctionTimeoutCount')))
-        .toBe(0);
-      await session.send('HeapProfiler.collectGarbage');
-      listeners.push((await session.send('Memory.getDOMCounters')).jsEventListeners);
+      await expect.poll(pendingTimers).toBeLessThanOrEqual(baseline);
+      listeners.push(await settledListeners());
     }
-    expect(listeners[9]).toBeLessThanOrEqual(listeners[0] + 5);
+    expect(listeners[9] - floor).toBeLessThanOrEqual(5);
     await session.detach();
     console.log(
       `RENDERED_RECOVERY offline10s recoveryMs=${recoveryMs}; exact rendered reload tree and durable undo; cycles=10 opened=${opened} closedActive=${connections.size} functionTimeouts=0 listeners=${listeners.join(',')}`,

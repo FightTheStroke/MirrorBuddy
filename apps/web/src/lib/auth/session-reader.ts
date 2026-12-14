@@ -1,11 +1,11 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
 import type { Prisma } from '@prisma/client';
-import type { AuthenticatedSession } from './session-auth';
 import { parseSessionToken } from '@/lib/auth/session-token';
 import {
   evaluateSessionPolicy,
   SessionReadError,
+  type AuthenticatedSession,
   type SessionResolution,
   type VerifiedCredential,
 } from '@/lib/auth/session-policy';

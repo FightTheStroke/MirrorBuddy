@@ -15,15 +15,21 @@ vi.mock('@/lib/maintenance/maintenance-service', () => ({
   getUpcomingMaintenanceWindow: (...args: unknown[]) => mockGetUpcomingMaintenanceWindow(...args),
 }));
 
-import { GET, revalidate } from '../route';
+import { GET, dynamic } from '../route';
 
 describe('GET /api/maintenance', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('exports revalidate as 30 seconds', () => {
-    expect(revalidate).toBe(30);
+  it('is rendered per request and cached for 30 seconds by the CDN', async () => {
+    mockGetMaintenanceState.mockResolvedValue({ isActive: false });
+    mockGetUpcomingMaintenanceWindow.mockResolvedValue(null);
+
+    const response = await GET(new NextRequest('http://localhost:3000/api/maintenance') as never);
+
+    expect(dynamic).toBe('force-dynamic');
+    expect(response.headers.get('Cache-Control')).toContain('s-maxage=30');
   });
 
   it('returns active status when maintenance is active', async () => {

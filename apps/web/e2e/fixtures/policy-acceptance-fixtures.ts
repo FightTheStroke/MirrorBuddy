@@ -172,7 +172,7 @@ export const test = base.extend<object, { policy: PolicyAcceptance }>({
             const response = await fetch(`${options.control}${path}`, {
               method: data ? 'POST' : 'GET',
               headers: { authorization: options.controlToken, 'content-type': 'application/json' },
-              ...(data && { body: JSON.stringify(data) }),
+              ...(data ? { body: JSON.stringify(data) } : {}),
             });
             if (!response.ok) throw new Error(`Fault control failed: ${response.status}`);
             return response.json();

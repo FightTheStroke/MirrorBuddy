@@ -6,8 +6,7 @@
  * information (PII) including phone numbers, fiscal IDs (NIR), and addresses.
  */
 
-import type { PIIPatternCategory } from "./pii-patterns";
-import { COMBINED_NAME_PATTERN } from "./pii-patterns-shared";
+import { COMBINED_NAME_PATTERN, type PIIPatternCategory } from './pii-patterns-shared';
 
 /**
  * French PII patterns

@@ -9,6 +9,9 @@ import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { featuresFor } from './features';
 
+// Tiers come from the database, so the page is rendered per request, never at build time.
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({ params }: { params: { locale: string } }) {
   const t = await getTranslations({
     locale: params.locale,

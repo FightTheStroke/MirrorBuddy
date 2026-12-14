@@ -8,10 +8,13 @@
  * Plan 105 - W5-Alerting [T5-04]
  */
 
-import { getCostStats } from "@/lib/metrics/cost-tracking-service";
-import { getAllExternalServiceUsage } from "@/lib/metrics/external-service-metrics";
-import type { ExternalServiceUsage } from "@/lib/metrics/external-service-metrics";
-import { sendAlertEmails } from "./alert-email";
+import { getCostStats } from '@/lib/metrics/cost-tracking-service';
+import { getAllExternalServiceUsage } from '@/lib/metrics/external-service-metrics';
+import type { ExternalServiceUsage } from '@/lib/metrics/external-service-metrics';
+import { sendAlertEmails } from './alert-email';
+import type { CostAlert } from './cost-alert';
+
+export type { CostAlert };
 
 export interface ServiceCostSummary {
   service: string;
@@ -19,14 +22,8 @@ export interface ServiceCostSummary {
   currentSpend: number;
   budgetLimit: number;
   budgetUsagePercent: number;
-  status: "ok" | "warning" | "exceeded";
+  status: 'ok' | 'warning' | 'exceeded';
   details: Record<string, number>;
-}
-
-export interface CostAlert {
-  service: string;
-  message: string;
-  severity: "warning" | "critical";
 }
 
 export interface CostDashboardData {
@@ -40,10 +37,10 @@ export interface CostDashboardData {
 
 /** Fixed monthly budgets (EUR) from env vars with sensible defaults */
 const BUDGETS = {
-  vercel: parseFloat(process.env.BUDGET_VERCEL_EUR || "20"),
-  supabase: parseFloat(process.env.BUDGET_SUPABASE_EUR || "25"),
-  sentry: parseFloat(process.env.BUDGET_SENTRY_EUR || "26"),
-  total: parseFloat(process.env.BUDGET_TOTAL_EUR || "150"),
+  vercel: parseFloat(process.env.BUDGET_VERCEL_EUR || '20'),
+  supabase: parseFloat(process.env.BUDGET_SUPABASE_EUR || '25'),
+  sentry: parseFloat(process.env.BUDGET_SENTRY_EUR || '26'),
+  total: parseFloat(process.env.BUDGET_TOTAL_EUR || '150'),
 };
 
 const WARN_THRESHOLD = 0.8;
@@ -70,40 +67,37 @@ export async function getCostDashboardData(): Promise<CostDashboardData> {
 
   const services: ServiceCostSummary[] = [
     azureCosts,
-    createFixedService("Vercel", BUDGETS.vercel),
-    createFixedService("Supabase", BUDGETS.supabase),
-    createFixedService("Sentry", BUDGETS.sentry),
+    createFixedService('Vercel', BUDGETS.vercel),
+    createFixedService('Supabase', BUDGETS.supabase),
+    createFixedService('Sentry', BUDGETS.sentry),
   ];
 
-  const totalMonthly = services.reduce(
-    (sum, s) => sum + s.estimatedMonthlyCost,
-    0,
-  );
+  const totalMonthly = services.reduce((sum, s) => sum + s.estimatedMonthlyCost, 0);
 
   const alerts: CostAlert[] = [];
   for (const svc of services) {
-    if (svc.status === "exceeded") {
+    if (svc.status === 'exceeded') {
       alerts.push({
         service: svc.service,
         message: `${svc.service} has exceeded budget (${svc.budgetUsagePercent.toFixed(0)}%)`,
-        severity: "critical",
+        severity: 'critical',
       });
-    } else if (svc.status === "warning") {
+    } else if (svc.status === 'warning') {
       alerts.push({
         service: svc.service,
         message: `${svc.service} approaching budget limit (${svc.budgetUsagePercent.toFixed(0)}%)`,
-        severity: "warning",
+        severity: 'warning',
       });
     }
   }
 
   // Add quota alerts from external services
   for (const q of quotas) {
-    if (q.status === "critical" || q.status === "exceeded") {
+    if (q.status === 'critical' || q.status === 'exceeded') {
       alerts.push({
         service: q.service,
         message: `${q.metric}: ${q.usagePercent.toFixed(1)}% of quota used`,
-        severity: "critical",
+        severity: 'critical',
       });
     }
   }
@@ -133,24 +127,18 @@ export async function getCostDashboardData(): Promise<CostDashboardData> {
 async function getAzureOpenAICosts(): Promise<ServiceCostSummary> {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const daysInMonth = new Date(
-    now.getFullYear(),
-    now.getMonth() + 1,
-    0,
-  ).getDate();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const dayOfMonth = now.getDate();
 
   const stats = await getCostStats(monthStart, now);
 
   const dailyAvg = dayOfMonth > 0 ? stats.totalCost / dayOfMonth : 0;
   const estimatedMonthly = dailyAvg * daysInMonth;
-  const budgetLimit =
-    BUDGETS.total - BUDGETS.vercel - BUDGETS.supabase - BUDGETS.sentry;
-  const usagePercent =
-    budgetLimit > 0 ? (estimatedMonthly / budgetLimit) * 100 : 0;
+  const budgetLimit = BUDGETS.total - BUDGETS.vercel - BUDGETS.supabase - BUDGETS.sentry;
+  const usagePercent = budgetLimit > 0 ? (estimatedMonthly / budgetLimit) * 100 : 0;
 
   return {
-    service: "Azure OpenAI",
+    service: 'Azure OpenAI',
     estimatedMonthlyCost: round(estimatedMonthly),
     currentSpend: round(stats.totalCost),
     budgetLimit: round(budgetLimit),
@@ -165,25 +153,22 @@ async function getAzureOpenAICosts(): Promise<ServiceCostSummary> {
 }
 
 /** Create summary for fixed-cost services */
-function createFixedService(
-  service: string,
-  monthlyBudget: number,
-): ServiceCostSummary {
+function createFixedService(service: string, monthlyBudget: number): ServiceCostSummary {
   return {
     service,
     estimatedMonthlyCost: monthlyBudget,
     currentSpend: monthlyBudget,
     budgetLimit: monthlyBudget,
     budgetUsagePercent: 100,
-    status: "ok",
+    status: 'ok',
     details: { fixedMonthly: monthlyBudget },
   };
 }
 
-function getStatus(ratio: number): "ok" | "warning" | "exceeded" {
-  if (ratio >= CRITICAL_THRESHOLD) return "exceeded";
-  if (ratio >= WARN_THRESHOLD) return "warning";
-  return "ok";
+function getStatus(ratio: number): 'ok' | 'warning' | 'exceeded' {
+  if (ratio >= CRITICAL_THRESHOLD) return 'exceeded';
+  if (ratio >= WARN_THRESHOLD) return 'warning';
+  return 'ok';
 }
 
 function round(n: number): number {

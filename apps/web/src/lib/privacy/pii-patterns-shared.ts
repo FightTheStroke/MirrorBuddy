@@ -19,3 +19,18 @@
 export const COMBINED_NAME_PATTERN =
   // eslint-disable-next-line security/detect-unsafe-regex -- Intentional PII detection pattern for multi-locale names
   /\b\p{Lu}\p{Ll}+(?:[-\s']\p{Lu}\p{Ll}*)+\b/u;
+
+/**
+ * PII Pattern Category
+ * Contains patterns for different types of PII specific to a locale
+ */
+export interface PIIPatternCategory {
+  /** Phone number patterns */
+  phone: RegExp[];
+  /** Fiscal/Tax ID patterns (e.g., Italian Codice Fiscale, SSN, etc.) */
+  fiscalId: RegExp[];
+  /** Address patterns (street names, postal codes) */
+  address: RegExp[];
+  /** Name pattern (shared across locales with Unicode support) */
+  name: RegExp;
+}

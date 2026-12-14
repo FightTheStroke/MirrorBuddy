@@ -230,6 +230,8 @@ jobs:
 
       - run: npm run lint
       - run: npm run typecheck
+      - name: Typecheck e2e specs
+        run: npx tsc -p apps/web/e2e/tsconfig.json --noEmit
       - name: Build (Turbo + Vercel remote cache)
         run: npx turbo run build --filter=@mirrorbuddy/web
         env:
@@ -717,21 +719,13 @@ jobs:
 
       - name: Check for circular imports
         run: |
-          BASELINE=32
           npx madge --circular --extensions ts,tsx apps/web/src/ > circular.txt 2>&1 || true
           if grep -q "Found .* circular" circular.txt; then
-            COUNT=$(grep -oE "Found ([0-9]+)" circular.txt | grep -oE "[0-9]+")
-            echo "Found $COUNT circular dependencies (baseline: $BASELINE)"
             cat circular.txt
-            if [ "$COUNT" -gt "$BASELINE" ]; then
-              echo "BLOCKING: New circular dependencies introduced! ($COUNT > $BASELINE)"
-              exit 1
-            else
-              echo "WARNING: $COUNT circular dependencies exist (baseline: $BASELINE)"
-            fi
-          else
-            echo "No circular imports detected"
+            echo "::error::BLOCKING: circular dependencies found (policy: zero)"
+            exit 1
           fi
+          echo "No circular imports detected"
 
       - name: Check module boundary violations
         run: |
@@ -2069,8 +2063,8 @@ jobs:
       # secrets (admin credentials, encryption keys) are not required. No secrets here.
       - name: Run Lighthouse CI
         run: |
-          npm install -g @lhci/cli@0.14.x
-          lhci autorun || echo "Lighthouse completed with warnings"
+          npm install -g @lhci/cli@0.16.x
+          lhci autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           E2E_TESTS: '1'
@@ -2110,6 +2104,8 @@ jobs:
         with:
           name: lighthouse-report
           path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 30
 
   # ==========================================================================
