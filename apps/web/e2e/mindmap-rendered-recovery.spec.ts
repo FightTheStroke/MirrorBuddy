@@ -61,7 +61,7 @@ test('rendered library map recovers an independent write after ten seconds offli
       return id;
     }) as typeof window.setTimeout;
     window.clearTimeout = (id) => {
-      if (id !== undefined) active.delete(id);
+      if (typeof id === 'number') active.delete(id);
       cancel(id);
     };
     Object.defineProperty(window, 'activeFunctionTimeoutCount', { get: () => active.size });
@@ -134,7 +134,7 @@ test('rendered library map recovers an independent write after ten seconds offli
         children: Node[];
       }
       return elements
-        .map((element) => (element as Element & { __data__: Node }).__data__)
+        .map((element) => (element as unknown as { __data__: Node }).__data__)
         .filter((node) => node.payload?.mindmapId)
         .map((node) => ({
           id: node.payload?.mindmapId,

@@ -156,23 +156,13 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
+            const bk = require(require('path').join(process.env.GITHUB_WORKSPACE, 'scripts/ci/github-bookkeeping.cjs'));
             const url = '${{ steps.find-staging.outputs.deployment_url }}';
-            const { data: deployment } = await github.rest.repos.createDeployment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: context.sha,
+            await bk.recordDeployment({ github, context, core }, {
               environment: 'Production',
-              auto_merge: false,
-              required_contexts: [],
+              environmentUrl: 'https://www.mirrorbuddy.org',
               description: `Promoted from staging: ${url}`,
-            });
-            await github.rest.repos.createDeploymentStatus({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              deployment_id: deployment.id,
-              state: 'success',
-              environment_url: 'https://www.mirrorbuddy.org',
-              description: 'Promoted from staging to production',
+              statusDescription: 'Promoted from staging to production',
             });
 
       - name: Post Summary
@@ -199,20 +189,7 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const label = 'staging-pending-promotion';
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const open = await github.rest.issues.listForRepo({
-              owner, repo, labels: label, state: 'open',
+            const bk = require(require('path').join(process.env.GITHUB_WORKSPACE, 'scripts/ci/github-bookkeeping.cjs'));
+            await bk.closeReminderIssues({ github, context, core }, {
+              comment: '✅ Promoted to production successfully.',
             });
-            for (const issue of open.data) {
-              await github.rest.issues.update({
-                owner, repo, issue_number: issue.number,
-                state: 'closed',
-                state_reason: 'completed',
-              });
-              await github.rest.issues.createComment({
-                owner, repo, issue_number: issue.number,
-                body: '✅ Promoted to production successfully.',
-              });
-            }

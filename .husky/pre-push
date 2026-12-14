@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# One heavy local check at a time across worktrees and sessions; waits while the
+# machine is overloaded (2026-12-13: overlapping hooks took the shared Mac to load 521).
+source ./scripts/lib/heavy-lock.sh
+acquire_heavy_lock "pre-push"
+
 # === PRE-PUSH GATES: related tests + debt + fast Vercel checks ===
 # No production build here: the CI "Build & Lint" job owns it. Opt in locally with PRE_PUSH_BUILD=1.
 

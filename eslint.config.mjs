@@ -545,7 +545,7 @@ const eslintConfig = defineConfig([
       "**/__tests__/**",
     ],
     rules: {
-      "local-rules/enforce-dependency-direction": "warn",
+      "local-rules/enforce-dependency-direction": "error",
     },
   },
   // ADR 0130: Enforce AI provider router - no direct provider imports

@@ -105,7 +105,7 @@ test.describe('database-backed mindmap stream', () => {
     const cookies = [
       {
         name: VISITOR_COOKIE_NAME,
-        value: visitorId,
+        value: String(visitorId),
         domain: 'localhost',
         path: '/',
         httpOnly: true,

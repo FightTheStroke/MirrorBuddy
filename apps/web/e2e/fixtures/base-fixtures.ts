@@ -86,3 +86,4 @@ export const test = base.extend<BaseFixtures>({
 });
 
 export { expect };
+export type { APIRequestContext } from '@playwright/test';

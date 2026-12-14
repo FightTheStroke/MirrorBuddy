@@ -51,3 +51,27 @@ export interface Settings {
   budgetLimit: number;
   studentProfile: StudentProfile;
 }
+
+/**
+ * Learning differences that the platform supports.
+ * Used for both student profiles and buddy matching.
+ */
+export type LearningDifference =
+  | 'dyslexia'
+  | 'dyscalculia'
+  | 'dysgraphia'
+  | 'adhd'
+  | 'autism'
+  | 'cerebralPalsy'
+  | 'visualImpairment'
+  | 'auditoryProcessing';
+
+/**
+ * Extended student profile with learning differences.
+ * Used by Mario/Noemi buddies to personalize their approach.
+ */
+export interface ExtendedStudentProfile extends StudentProfile {
+  learningDifferences: LearningDifference[];
+  preferredCoach?: 'melissa' | 'roberto' | 'chiara' | 'andrea' | 'favij' | 'laura';
+  preferredBuddy?: 'mario' | 'noemi' | 'enea' | 'bruno' | 'sofia' | 'marta';
+}

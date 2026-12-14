@@ -2,42 +2,17 @@ import { analyzeAttachmentImage } from './client-api';
 import type { AttachmentMimeType, AttachmentPage, AttachmentUpload } from './types';
 import { MAX_ATTACHMENT_BYTES } from './limits';
 
-export { MAX_ATTACHMENT_BYTES };
+import {
+  AttachmentReadError,
+  type AttachmentReadErrorCode,
+  type PdfLoader,
+  type PdfPageSource,
+  type PdfSource,
+} from './client-types';
+
+export { MAX_ATTACHMENT_BYTES, AttachmentReadError };
+export type { AttachmentReadErrorCode, PdfLoader, PdfPageSource, PdfSource };
 export const ATTACHMENT_ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp';
-
-export type AttachmentReadErrorCode =
-  | 'unsupported'
-  | 'encrypted'
-  | 'unreadable'
-  | 'too_large'
-  | 'too_many_pages'
-  | 'no_text'
-  | 'ocr_failed'
-  | 'ocr_needs_account'
-  | 'ocr_limit'
-  | 'attachment_tool_not_allowed'
-  | 'cancelled';
-
-export class AttachmentReadError extends Error {
-  constructor(public readonly code: AttachmentReadErrorCode) {
-    super(code);
-    this.name = 'AttachmentReadError';
-  }
-}
-
-export interface PdfPageSource {
-  getText(): Promise<string>;
-  renderJpeg(): Promise<string>;
-}
-
-export interface PdfSource {
-  numPages: number;
-  maxPages: number;
-  page(pageNumber: number): Promise<PdfPageSource>;
-  destroy(): void;
-}
-
-export type PdfLoader = (data: ArrayBuffer) => Promise<PdfSource>;
 
 export interface ReadOptions {
   signal?: AbortSignal;

@@ -15,6 +15,8 @@ import { Capacitor } from '@capacitor/core';
 import { Camera } from '@capacitor/camera';
 import { clientLogger as logger } from '@/lib/logger/client';
 import { addBreadcrumb } from '@/lib/sentry';
+import { getPlatform, type MicrophoneConstraints } from './media-bridge-platform';
+export { getPlatform, type MicrophoneConstraints } from './media-bridge-platform';
 export { capturePhoto, type CapturePhotoOptions, type PhotoResult } from './media-bridge-photo';
 
 // ============================================================================
@@ -28,24 +30,9 @@ export function isNativePlatform(): boolean {
   return Capacitor.isNativePlatform();
 }
 
-/**
- * Get current platform name
- */
-export function getPlatform(): string {
-  return Capacitor.getPlatform();
-}
-
 // ============================================================================
 // Microphone Stream Access
 // ============================================================================
-
-export interface MicrophoneConstraints {
-  echoCancellation?: boolean;
-  noiseSuppression?: boolean;
-  autoGainControl?: boolean;
-  sampleRate?: number;
-  deviceId?: string | { exact?: string; ideal?: string };
-}
 
 /**
  * Request microphone access and return MediaStream

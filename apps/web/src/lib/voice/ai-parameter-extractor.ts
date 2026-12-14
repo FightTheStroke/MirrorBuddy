@@ -6,7 +6,7 @@
 import { logger } from '@/lib/logger';
 import { chatCompletion } from '@/lib/ai/server';
 import type { ToolParameterSchema } from './tool-parameter-schemas';
-import type { ExtractedParameters } from './voice-parameter-extractor';
+import type { ExtractedParameters } from './voice-parameter-types';
 
 /**
  * Extract tool parameters using AI when regex extraction fails

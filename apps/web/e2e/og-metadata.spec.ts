@@ -145,7 +145,7 @@ test.describe('Open Graph Metadata', () => {
   }
 
   test('should have consistent metadata across all locales', async ({ page }) => {
-    const metadataByLocale: Record<string, unknown> = {};
+    const metadataByLocale: Record<string, Record<string, string | null>> = {};
 
     // Collect metadata for all locales
     for (const locale of locales) {

@@ -36,6 +36,7 @@ function fixture() {
     join(root, 'scripts/lib/build-lock.sh'),
     'acquire_build_lock() { :; }\nrelease_build_lock() { :; }\n',
   );
+  writeFileSync(join(root, 'scripts/lib/heavy-lock.sh'), 'acquire_heavy_lock() { :; }\n');
   for (const command of [
     'bin/npm',
     'bin/npx',

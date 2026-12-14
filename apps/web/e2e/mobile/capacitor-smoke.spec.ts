@@ -137,7 +137,7 @@ test.describe('Camera/Microphone Permission Flow', () => {
           return { platform: 'native', status: 'prompt' };
         } else {
           // Web: check if getUserMedia is available
-          if (navigator.mediaDevices?.getUserMedia) {
+          if (typeof navigator.mediaDevices?.getUserMedia === 'function') {
             return { platform: 'web', status: 'prompt' };
           }
           return { platform: 'web', status: 'denied' };
@@ -170,7 +170,7 @@ test.describe('Camera/Microphone Permission Flow', () => {
         }
 
         // Fallback: check if getUserMedia is available
-        if (navigator.mediaDevices?.getUserMedia) {
+        if (typeof navigator.mediaDevices?.getUserMedia === 'function') {
           return { status: 'prompt', api: 'fallback' };
         }
 

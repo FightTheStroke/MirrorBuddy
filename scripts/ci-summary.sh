@@ -35,6 +35,8 @@ cd "$PROJECT_DIR"
 source "$SCRIPT_DIR/lib/build-lock.sh"
 # shellcheck source=lib/ci-summary-diagnostics.sh
 source "$SCRIPT_DIR/lib/ci-summary-diagnostics.sh"
+# shellcheck source=lib/heavy-lock.sh
+source "$SCRIPT_DIR/lib/heavy-lock.sh"
 
 MODE="${1:---default}"
 ERRORS=0
@@ -86,6 +88,7 @@ if [[ "$MODE" == "--help" ]]; then
 	exit 0
 fi
 
+acquire_heavy_lock "ci-summary $MODE"
 echo "=== CI Summary ==="
 case "$MODE" in
 --lint) run_lint ;;
