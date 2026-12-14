@@ -48,6 +48,9 @@ if (dsn) {
     // 100% sampling for beta - reduce when traffic increases
     tracesSampleRate: 1.0,
 
+    // Profiles for performance analysis (10% of transactions)
+    profilesSampleRate: 0.1,
+
     debug: process.env.SENTRY_DEBUG === 'true',
 
     // Distributed tracing: propagate trace context to these targets

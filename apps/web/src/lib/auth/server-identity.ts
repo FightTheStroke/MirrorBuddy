@@ -32,7 +32,11 @@ export async function getServerIdentity(): Promise<ClientIdentity> {
       : { status: 'anonymous' };
   } catch (error) {
     if (error instanceof AuthenticationError) return { status: 'unavailable', reason: error.code };
-    logger.error('Server identity unavailable', { code: 'SESSION_UNAVAILABLE' });
+    // `next build` prerenders pages without a request, so there is never a session to
+    // read; the unavailable state is expected there and is not an error worth logging.
+    if (process.env.NEXT_PHASE !== 'phase-production-build') {
+      logger.error('Server identity unavailable', { code: 'SESSION_UNAVAILABLE' });
+    }
     return { status: 'unavailable', reason: 'SESSION_UNAVAILABLE' };
   }
 }

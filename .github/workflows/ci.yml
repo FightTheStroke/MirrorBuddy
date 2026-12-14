@@ -230,6 +230,8 @@ jobs:
 
       - run: npm run lint
       - run: npm run typecheck
+      - name: Typecheck e2e specs
+        run: npx tsc -p apps/web/e2e/tsconfig.json --noEmit
       - name: Build (Turbo + Vercel remote cache)
         run: npx turbo run build --filter=@mirrorbuddy/web
         env:

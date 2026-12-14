@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import bundleAnalyzer from '@next/bundle-analyzer';
-import { withSentryConfig } from '@sentry/nextjs/config';
+import { withSentryConfig } from '@sentry/nextjs';
 import createNextIntlPlugin from 'next-intl/plugin';
 import mobileConfig from './next.config.mobile';
 
