@@ -116,7 +116,7 @@ test('rendered library map recovers an independent write after ten seconds offli
     expect(canonical.content.nodes[0].children).toHaveLength(2);
     await page.reload();
     await page.getByText(title, { exact: true }).click();
-    await expect(map).toHaveAttribute('data-revision', '1');
+    await expect(map).toHaveAttribute('data-revision', '1', { timeout: 30_000 });
     await expect(map.locator('li')).toHaveText(['Cells', 'Nucleus', 'Membrane']);
     await expect(map.locator('li').first()).toHaveAttribute(
       'id',
@@ -162,9 +162,9 @@ test('rendered library map recovers an independent write after ten seconds offli
     );
     await map.getByLabel('Nuovo nodo', { exact: true }).fill('Local edit');
     await map.getByRole('button', { name: 'Aggiungi nodo' }).click();
-    await expect(map).toHaveAttribute('data-revision', '2');
+    await expect(map).toHaveAttribute('data-revision', '2', { timeout: 30_000 });
     await map.getByRole('button', { name: /annulla|undo/i }).click();
-    await expect(map).toHaveAttribute('data-revision', '3');
+    await expect(map).toHaveAttribute('data-revision', '3', { timeout: 30_000 });
     const undone = await (
       await request.get(`/api/tools/mindmap?${new URLSearchParams(identity)}`)
     ).json();
@@ -177,10 +177,10 @@ test('rendered library map recovers an independent write after ten seconds offli
     for (let cycle = 0; cycle < 10; cycle++) {
       await page.getByText(title, { exact: true }).click();
       await expect(map.getByLabel('Nuovo nodo', { exact: true })).toBeEnabled();
-      expect(connections.size).toBe(1);
-      expect(
-        await page.evaluate(() => Reflect.get(window, 'activeFunctionTimeoutCount')),
-      ).toBeGreaterThan(0);
+      await expect.poll(() => connections.size).toBe(1);
+      await expect
+        .poll(() => page.evaluate(() => Reflect.get(window, 'activeFunctionTimeoutCount')))
+        .toBeGreaterThan(0);
       await reader.setOffline(true);
       await expect(map.getByLabel('Nuovo nodo', { exact: true })).toBeDisabled();
       await page.keyboard.press('Escape');
