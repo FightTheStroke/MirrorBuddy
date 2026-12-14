@@ -68,14 +68,21 @@ require_cloud_coverage() {
 	echo "Complete unit suite is mandatory in cloud CI; local related coverage is insufficient."
 }
 
-# Portable (no GNU timeout on macOS): stop a process and all descendants, children first.
-kill_tree() {
-	local child
-	for child in $(pgrep -P "$1" 2>/dev/null || true); do
-		kill_tree "$child"
+# Portable (no GNU timeout on macOS): the related run is its own process group (set -m),
+# so one signal to the group stops npx, vitest, its workers and any replacement it spawns.
+run_pid=""
+kill_group() {
+	[[ -n "$run_pid" ]] || return 0
+	kill -TERM -- "-$run_pid" 2>/dev/null || true
+	local waited=0
+	while kill -0 -- "-$run_pid" 2>/dev/null && [[ "$waited" -lt 3 ]]; do
+		sleep 1
+		waited=$((waited + 1))
 	done
-	kill -KILL "$1" 2>/dev/null || true
+	kill -KILL -- "-$run_pid" 2>/dev/null || true
 }
+trap 'kill_group; exit 130' INT
+trap 'kill_group; exit 143' TERM
 
 if $full_unit; then
 	require_cloud_coverage
@@ -89,21 +96,24 @@ if [[ "$unit_count" -gt 0 ]]; then
 	limit="${MB_SMART_TEST_TIMEOUT:-900}"
 	[[ "$limit" =~ ^[0-9]+$ && "$limit" -gt 0 ]] || limit=900
 	# A scalar outputFile overrides the app config's shared report path.
+	set -m
 	nice -n 19 npx vitest related "${unit_files[@]}" --run --root apps/web --maxWorkers=2 --no-file-parallelism \
 		--passWithNoTests=false --retry=0 --reporter=dot --reporter=json \
 		"--outputFile=$unit_report" >"$unit_log" 2>&1 &
 	run_pid=$!
+	set +m
 	elapsed=0
 	while kill -0 "$run_pid" 2>/dev/null; do
 		if [[ "$elapsed" -ge "$limit" ]]; then
 			timed_out=true
-			kill_tree "$run_pid"
+			kill_group
 			break
 		fi
 		sleep 1
 		elapsed=$((elapsed + 1))
 	done
 	wait "$run_pid" 2>/dev/null || status=$?
+	run_pid=""
 	cat "$unit_log"
 	if $timed_out; then
 		echo "Related unit selection exceeded $limit s locally and was stopped."

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, expect, it } from 'vitest';
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanupSelectorFixtures, repository, selectorFixture } from './smart-test-fixtures';
@@ -102,25 +103,57 @@ function alive(pid: number) {
   }
 }
 
-it('stops a related run that outlives the time limit, whole process tree, and defers to cloud', () => {
-  const fixture = selectorFixture(['apps/web/src/example.ts']);
+function respawningStub(fixture: ReturnType<typeof selectorFixture>) {
   const pids = join(fixture.root, 'pids');
   writeFileSync(
     join(fixture.root, 'bin/npx'),
     `#!/usr/bin/env bash
 echo $$ >> "${pids}"
-bash -c 'echo $$ >> "${pids}"; bash -c "echo \\$\\$ >> \\"${pids}\\"; exec sleep 60" & wait' &
+bash -c 'echo $$ >> "${pids}"; while :; do bash -c "echo \\$\\$ >> \\"${pids}\\"; exec sleep 60" & sleep 0.2; done' &
 wait
 `,
     { mode: 0o755 },
   );
+  return () => readFileSync(pids, 'utf8').split('\n').filter(Boolean).map(Number);
+}
+
+it('stops a related run that outlives the time limit, whole process group, and defers to cloud', () => {
+  const fixture = selectorFixture(['apps/web/src/example.ts']);
+  const recorded = respawningStub(fixture);
   const started = Date.now();
   const result = fixture.run('smart-test.sh', [], { MB_SMART_TEST_TIMEOUT: '1' });
   expect(Date.now() - started).toBeLessThan(15_000);
   expect(result.status, result.stdout + result.stderr).toBe(0);
   expect(result.stdout).toContain('exceeded 1 s locally');
   expect(result.stdout).toContain('Complete unit suite is mandatory in cloud CI');
-  const recorded = readFileSync(pids, 'utf8').split('\n').filter(Boolean).map(Number);
-  expect(recorded).toHaveLength(3);
-  expect(recorded.filter(alive)).toEqual([]);
+  expect(recorded().length).toBeGreaterThanOrEqual(3);
+  expect(recorded().filter(alive)).toEqual([]);
 }, 30_000);
+
+it.each([
+  ['SIGTERM', 143],
+  ['SIGINT', 130],
+] as const)(
+  '%s on the script stops the related run group and exits %i',
+  async (signal, code) => {
+    const fixture = selectorFixture(['apps/web/src/example.ts']);
+    const recorded = respawningStub(fixture);
+    const child = spawn('bash', [join(fixture.root, 'scripts/smart-test.sh')], {
+      cwd: join(fixture.root, 'elsewhere'),
+      env: fixture.env,
+      stdio: 'ignore',
+    });
+    const exited = new Promise<number | null>((done) => child.on('exit', done));
+    const deadline = Date.now() + 10_000;
+    while (
+      Date.now() < deadline &&
+      !(existsSync(join(fixture.root, 'pids')) && recorded().length >= 3)
+    )
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(recorded().length).toBeGreaterThanOrEqual(3);
+    child.kill(signal);
+    expect(await exited).toBe(code);
+    expect(recorded().filter(alive)).toEqual([]);
+  },
+  30_000,
+);
