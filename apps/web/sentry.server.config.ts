@@ -49,8 +49,9 @@ if (dsn) {
     // No personal data: Sentry 11 collects it by default when this is unset.
     dataCollection: SENTRY_DATA_COLLECTION,
 
-    // 100% sampling for beta - reduce when traffic increases
-    tracesSampleRate: 1.0,
+    // Sentry 11 traces every request, far more than Sentry 10 did, so 5% keeps the
+    // volume near the earlier level. Errors are always sent, whatever this rate.
+    tracesSampleRate: 0.05,
 
     debug: process.env.SENTRY_DEBUG === 'true',
 
