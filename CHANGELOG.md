@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.4] - 2026-12-15
+
+- Privacy: error reporting moves to a newer version and is explicitly set not to collect IP addresses, cookies, request contents or AI conversations. Error reports still carry an internal user ID and plan type to help diagnose problems. Outdated monitoring components were replaced. Nothing changes in how the app behaves.
+
 ## [0.45.3] - 2026-12-15
 
 - No user-facing changes recorded.
