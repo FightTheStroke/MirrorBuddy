@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.45.4] - 2026-12-15
 
-- No user-facing changes recorded.
+- Privacy: error reporting moves to a newer version that is explicitly set to collect no personal data (no IP addresses, cookies, request contents or AI conversations), and outdated monitoring components were replaced. Nothing changes in how the app behaves.
 
 ## [0.45.3] - 2026-12-15
 
