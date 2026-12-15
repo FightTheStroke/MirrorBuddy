@@ -215,8 +215,9 @@ lives at the single canonical module ID.
   `package.json` to pin the version, or add a precise cast at the
   interop point (see `packages/db/src/client.ts` for the `@types/pg` example).
 - **`spawn pnpm ENOENT`** on Vercel or a GitHub runner: pnpm isn't on
-PATH. Add `pnpm/action-setup@v5` to the workflow (see ADR 0164 and
-PR #320 for precedent). Stay on v5 while the repo pins pnpm 10: v6
-bootstraps pnpm 11 and then switches back, printing a `[WARN] Detected a
-pnpm v10 installation layout` line in every job.
+PATH. Add a `npm install --global pnpm@<version>` step before
+`actions/setup-node` (see ADR 0164 and PR #320 for precedent). Do not use
+`pnpm/action-setup` while the repo pins pnpm 10: v6 bootstraps pnpm 11 and
+warns when switching back, and v5's installer prints a Node `url.parse()`
+deprecation warning.
 <!-- ci-trigger: 1777214747 -->
