@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.2] - 2026-12-15
+
+- Accessibility: every page now passes the full accessibility check with no exceptions, including colour contrast and the homework page. Controls whose visible label differed from their spoken name were fixed, so screen-reader and voice-control users hear and say the same words.
+- Reliability: the pricing page and the maintenance notice are always read fresh from the server, and the browser tests that sometimes passed only on a second try were fixed at the cause. Nothing else changes in how the app behaves.
+
 ## [0.45.1] - 2026-12-13
 
 - Reliability: error reports produced by crawlers that are not browsers are no longer recorded as app errors, and an offline-mode check that cannot fail in a real browser no longer raises an alert, so real problems for students stand out.
