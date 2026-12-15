@@ -3,27 +3,15 @@
  * @brief Sentry AI Agent Monitoring integration for LLM calls
  *
  * Manual instrumentation for Azure OpenAI (and Ollama) chat completions.
- * Creates gen_ai.request spans with token usage tracking.
+ * Creates gen_ai.request spans with model, token usage and outcome metadata only.
+ * Message and response text are never attached: users are minors (GDPR, COPPA),
+ * and manual span attributes bypass Sentry's dataCollection.genAI setting.
  *
  * @see https://docs.sentry.io/platforms/javascript/guides/node/tracing/instrumentation/ai-agents-module/
  */
 
 import * as Sentry from '@sentry/nextjs';
 import type { ChatCompletionResult } from './types';
-
-/**
- * Truncate messages for span attributes (Sentry has size limits)
- * Keep first 500 chars of each message content
- */
-function truncateMessages(
-  messages: Array<{ role: string; content: string }>,
-): Array<{ role: string; content: string }> {
-  return messages.map((msg) => ({
-    role: msg.role,
-    content:
-      msg.content.length > 500 ? msg.content.substring(0, 500) + '...[truncated]' : msg.content,
-  }));
-}
 
 /**
  * Wrap an LLM completion call with Sentry AI monitoring span
@@ -54,10 +42,8 @@ export async function withAITracing<T extends ChatCompletionResult>(
     return completionFn();
   }
 
-  // Build the full messages array for tracing (including system prompt)
-  const allMessages = systemPrompt
-    ? [{ role: 'system', content: systemPrompt }, ...messages]
-    : messages;
+  // Only the number of messages is recorded, never their text.
+  const messageCount = messages.length + (systemPrompt ? 1 : 0);
 
   // Create the span with AI monitoring attributes
   return Sentry.startSpan(
@@ -69,8 +55,7 @@ export async function withAITracing<T extends ChatCompletionResult>(
         'gen_ai.request.model': model,
         // Provider info
         'gen_ai.system': provider,
-        // Messages (truncated for size)
-        'gen_ai.request.messages': JSON.stringify(truncateMessages(allMessages)),
+        'gen_ai.request.message_count': messageCount,
         // Configuration
         ...(options.temperature !== undefined && {
           'gen_ai.request.temperature': options.temperature,
@@ -87,16 +72,6 @@ export async function withAITracing<T extends ChatCompletionResult>(
     async (span) => {
       try {
         const result = await completionFn();
-
-        // Add response attributes
-        if (result.content) {
-          // Truncate response for span (keep first 500 chars)
-          const truncatedResponse =
-            result.content.length > 500
-              ? result.content.substring(0, 500) + '...[truncated]'
-              : result.content;
-          span.setAttribute('gen_ai.response.text', JSON.stringify([truncatedResponse]));
-        }
 
         // Add token usage if available
         if (result.usage) {
