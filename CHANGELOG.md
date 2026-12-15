@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.45.5] - 2026-12-15
 
-- No user-facing changes recorded.
+- Reliability: error reporting no longer records the hosting platform's automatic health pings, which had flooded it after the previous update. Nothing changes in how the app behaves.
 
 ## [0.45.4] - 2026-12-15
 
