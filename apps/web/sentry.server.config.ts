@@ -4,6 +4,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { getEnvironment, isEnabled, getDsn, getRelease } from '@/lib/sentry/env';
+import { SENTRY_DATA_COLLECTION } from '@/lib/sentry/data-collection';
 import { classifyClient, normalizeRequestRoute } from '@/lib/observability/client-provenance';
 import { classifyNodeProcessWarning } from '@/lib/sentry/node-process-warning';
 
@@ -45,11 +46,11 @@ if (dsn) {
   Sentry.init({
     dsn,
 
+    // No personal data: Sentry 11 collects it by default when this is unset.
+    dataCollection: SENTRY_DATA_COLLECTION,
+
     // 100% sampling for beta - reduce when traffic increases
     tracesSampleRate: 1.0,
-
-    // Profiles for performance analysis (10% of transactions)
-    profilesSampleRate: 0.1,
 
     debug: process.env.SENTRY_DEBUG === 'true',
 

@@ -75,7 +75,8 @@ describe.runIf(policyTestDatabaseEnabled())(
         }),
         beforeSend(event) {
           reports.push({
-            kind: event.exception ? 'exception' : 'message',
+            // Sentry 11 attaches a synthetic exception to message events
+            kind: event.message || !event.exception ? 'message' : 'exception',
             level: event.level,
             codes: errorCodes(event.extra),
             collector: event.extra?.collector,
