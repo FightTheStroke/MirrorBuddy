@@ -76,7 +76,11 @@ if (dsn) {
       Sentry.onUncaughtExceptionIntegration({
         exitEvenIfOtherHandlersAreRegistered: false,
       }),
-      Sentry.httpIntegration(),
+      // Vercel pings every function instance (GET /_vercel/ping); since Sentry 11 each
+      // ping became its own trace, about 28,000 an hour, so they are not instrumented.
+      Sentry.httpIntegration({
+        ignoreIncomingRequests: (urlPath) => urlPath.startsWith('/_vercel/'),
+      }),
       Sentry.prismaIntegration(),
     ],
 

@@ -203,6 +203,20 @@ describe('sentry.server.config', () => {
     expectNoPersonalData(initCall);
   });
 
+  it('does not trace Vercel platform pings', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://test@sentry.io/123');
+
+    const Sentry = await import('@sentry/nextjs');
+    await import('../../../sentry.server.config');
+
+    const options = vi.mocked(Sentry.httpIntegration).mock.calls[0]?.[0];
+    const ignore = options?.ignoreIncomingRequests;
+    expect(ignore?.('/_vercel/ping', {} as never)).toBe(true);
+    expect(ignore?.('/api/user', {} as never)).toBe(false);
+  });
+
   it('calls init with enabled=false when not on Vercel', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://test@sentry.io/123');
