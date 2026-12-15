@@ -28,6 +28,18 @@ vi.mock('@sentry/nextjs', () => ({
   prismaIntegration: vi.fn(() => ({ name: 'Prisma' })),
 }));
 
+// Sentry 11 collects personal data unless dataCollection says otherwise (GDPR, COPPA).
+function expectNoPersonalData(initCall: { dataCollection?: unknown }) {
+  expect(initCall.dataCollection).toMatchObject({
+    userInfo: false,
+    cookies: false,
+    httpBodies: [],
+    genAI: { inputs: false, outputs: false },
+    databaseQueryData: false,
+    queues: false,
+  });
+}
+
 describe('sentry.client.config', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -63,6 +75,7 @@ describe('sentry.client.config', () => {
     const initCall = vi.mocked(Sentry.init).mock.calls[0][0];
     expect(initCall.enabled).toBe(true);
     expect(initCall.dsn).toBe('https://test@sentry.io/123');
+    expectNoPersonalData(initCall);
   });
 
   // Used to assert the opposite. Browser reporting keyed off a build-time
@@ -187,6 +200,7 @@ describe('sentry.server.config', () => {
     const initCall = vi.mocked(Sentry.init).mock.calls[0][0];
     expect(initCall.enabled).toBe(true);
     expect(initCall.dsn).toBe('https://test@sentry.io/123');
+    expectNoPersonalData(initCall);
   });
 
   it('calls init with enabled=false when not on Vercel', async () => {
@@ -284,6 +298,7 @@ describe('sentry.edge.config', () => {
     const initCall = vi.mocked(Sentry.init).mock.calls[0][0];
     expect(initCall.enabled).toBe(true);
     expect(initCall.dsn).toBe('https://test@sentry.io/123');
+    expectNoPersonalData(initCall);
   });
 
   it('calls init with enabled=false when not on Vercel', async () => {
