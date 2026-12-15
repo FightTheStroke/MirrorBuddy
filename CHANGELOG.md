@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.3] - 2026-12-15
+
+- No user-facing changes recorded.
+
 ## [0.45.2] - 2026-12-15
 
 - Accessibility: every page now passes the full accessibility check with no exceptions, including colour contrast and the homework page. Controls whose visible label differed from their spoken name were fixed, so screen-reader and voice-control users hear and say the same words.
