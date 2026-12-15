@@ -19,7 +19,13 @@
  * - a11y-instant-access.spec.ts (instant access feature tests)
  */
 
-import { test, expect, toLocalePath, waitForDyslexiaFont } from './fixtures/a11y-fixtures';
+import {
+  test,
+  expect,
+  toLocalePath,
+  waitForAnimationsToFinish,
+  waitForDyslexiaFont,
+} from './fixtures/a11y-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import { waitForSettledPage } from './helpers/page-settle';
 
@@ -49,6 +55,8 @@ test.describe('WCAG 2.1 AA Compliance', () => {
     test(`${page.name} (${page.path}) passes axe-core`, async ({ page: playwrightPage }) => {
       await playwrightPage.goto(page.path);
       await waitForSettledPage(playwrightPage);
+      // Pages fade in with Framer Motion; axe must measure contrast at rest, not mid-fade.
+      await waitForAnimationsToFinish(playwrightPage);
 
       const results = await new AxeBuilder({ page: playwrightPage })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
