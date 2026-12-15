@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.45.5] - 2026-12-15
 
-- Reliability: error reporting no longer records the hosting platform's automatic health pings, which had flooded it after the previous update. Nothing changes in how the app behaves.
+- Privacy: performance traces no longer include the text of students' messages or the tutor's replies, only technical details such as the model and token counts. This text had been attached to AI request traces; since 0.45.4 every request was traced, so it reached the error-reporting service far more often.
+- Reliability: error reporting no longer records the hosting platform's automatic health pings, and only 5% of requests are traced, as before the 0.45.4 update. Every error is still reported. Nothing changes in how the app behaves.
 
 ## [0.45.4] - 2026-12-15
 
