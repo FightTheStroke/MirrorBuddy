@@ -5,7 +5,7 @@
 > Complete visual documentation of the MirrorBuddy platform architecture.
 > All diagrams are in Mermaid format for easy maintenance and version control.
 
-**Version**: 0.45.4
+**Version**: 0.45.5
 **Technical Layout Review**: 2026-09-14 (workspace paths, provider boundaries, tier caps, ADR relationships)
 **Release Boundary Review**: 2026-10-16 (single-model tiers, FightTheStroke Azure tenant, tool-request protocol; not production acceptance)
 **Release Boundary Review**: 2026-12-10 (v0.44.1 to 0.44.11: chat attachments, reply formatting, observability, staging keepalive and dependency updates; v0.44.12 version-only release reviewed; v0.44.13 dependency-override and tooling release reviewed (security pins, lint hardening, unused devDependencies removed, no app behavior change); v0.45.0 reviewed: login now requires a CSRF double-submit token and JSON-only auth bodies (sequence diagram §4 updated), search and homework-analyze routes removed (not documented), CI and lint hardening (no diagram nodes changed))
@@ -13,6 +13,7 @@
 **Release Boundary Review**: 2026-12-14 (v0.45.2 reviewed: accessibility fixes across pages (colour contrast, accessible names that match visible labels) with the accessibility and Lighthouse gates now covering every audit on every page; flaky browser tests fixed at the cause and skipped tests required to carry a recorded reason in release evidence; 15 circular imports broken by extracting leaf modules; Stripe and database-certificate setup made lazy, pricing page and maintenance endpoint rendered per request; deployment bookkeeping tolerant of GitHub 5xx; developer-machine heavy-check lock and hook caps; Payment Flow (§26) and the CI Lighthouse nodes are unchanged at diagram level, so no diagram nodes changed)
 **Release Boundary Review**: 2026-12-15 (v0.45.3 reviewed: CI installs the pinned pnpm 10 with a plain npm global install instead of pnpm/action-setup, build tooling only with no app behaviour change; no diagram nodes changed)
 **Release Boundary Review**: 2026-12-15 (v0.45.4 reviewed: error reporting moves to Sentry 11 and OpenTelemetry 3 with the restrictive v10 data-collection baseline pinned in the browser, server and edge setups, so the data-residency node "Error traces (PII scrubbed)" stays true; the build-time source-map uploader changes from @sentry/cli to sentry (FSL-1.1, allowed in dependency review), same SourceMaps --> Sentry edge; no diagram nodes changed)
+**Release Boundary Review**: 2026-12-15 (v0.45.5 reviewed: the server Sentry HTTP integration no longer instruments Vercel platform pings (/_vercel/*), which Sentry 11 had turned into one trace each; AI request spans carry only metadata, never message or reply text, keeping the data-residency node "Error traces (PII scrubbed)" true; trace sampling 5% in browser, server and edge, errors always sent; no diagram nodes changed)
 **Update Policy**: Release owners review diagrams and explicitly update both version markers to `VERSION`. Checks never modify this file.
 
 This is a structural reference, not proof of a successful production release or
@@ -3579,7 +3580,7 @@ graph TB
 
 ---
 
-_Version: 0.45.4_
+_Version: 0.45.5_
 _Technical layout reviewed: 14 September 2026_
 _Generated from codebase analysis and ADR documentation_
 _Release owner updates both version markers after review; validation is read-only._
