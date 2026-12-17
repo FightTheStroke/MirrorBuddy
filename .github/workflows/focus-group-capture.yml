@@ -11,9 +11,6 @@ on:
         description: 'Run tag for docs/focus-group/runs/<tag>/stimulus'
         type: string
         default: 'manual'
-  pull_request:
-    paths:
-      - '.github/workflows/focus-group-capture.yml'
 
 permissions:
   contents: read

@@ -114,7 +114,7 @@ jobs:
       - name: Run visual regression
         run: |
           ARGS=""
-          if true; then ARGS="--update-snapshots"; fi
+          if [ "${{ inputs.update_snapshots }}" = "true" ]; then ARGS="--update-snapshots"; fi
           npx playwright test --config apps/web/playwright.config.ts --project=chromium \
             apps/web/e2e/full-ui-audit/visual-regression.spec.ts \
             --workers=1 --reporter=list $ARGS
@@ -127,7 +127,7 @@ jobs:
           OLLAMA_URL: http://localhost:11434
 
       - name: Upload Linux baselines
-        if: always()
+        if: always() && inputs.update_snapshots == true
         uses: actions/upload-artifact@v7
         with:
           name: visual-baselines
