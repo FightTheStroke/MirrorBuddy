@@ -17,7 +17,10 @@ permissions:
 # Cancel in-progress runs for same PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Superseded pull-request and branch runs are cancelled. A main run promotes to production,
+  # syncs admin credentials and smoke-tests the deploy, so a newer push queues behind it
+  # instead of cutting it in half (run 49263410126 on 2026-12-14 lost its smoke test).
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # ISE Engineering Fundamentals: CI/CD
 # https://microsoft.github.io/code-with-engineering-playbook/CI-CD/
