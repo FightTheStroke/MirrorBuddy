@@ -7,15 +7,14 @@
  * `adminPage` fixture (a marked test account), so no Stripe key or real login is needed.
  */
 
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures/auth-fixtures';
 
 test.describe('Admin Tier Management', () => {
   test('should display tier list page', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
-    // Verify page loads
-    await expect(page.locator('h1')).toContainText(/tier|piani/i);
-
+    // The page title lives in the admin layout; the page itself is the tier table
     // Verify tier table exists
     await expect(page.locator('table')).toBeVisible();
 
@@ -29,10 +28,7 @@ test.describe('Admin Tier Management', () => {
     await page.goto('/admin/tiers');
 
     // Look for create button
-    const createBtn = page.locator(
-      "a:has-text('Create'), button:has-text('Create'), a:has-text('Nuovo'), button:has-text('Nuovo')",
-    );
-    await expect(createBtn.first()).toBeVisible();
+    await expect(page.locator("a[href$='/admin/tiers/new']").first()).toBeVisible();
   });
 
   test('should have edit links for each tier', async ({ adminPage: page }) => {
@@ -43,20 +39,18 @@ test.describe('Admin Tier Management', () => {
     await expect(editLinks.first()).toBeVisible();
   });
 
-  test('should have features links for each tier', async ({ adminPage: page }) => {
+  test('should show the status column for each tier', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
-    // Look for features links
-    const featuresLinks = page.locator("a:has-text('Features'), a:has-text('Funzionalità')");
-    await expect(featuresLinks.first()).toBeVisible();
+    // Features and pricing are edited in the tier form, not through separate links
+    await expect(page.getByRole('columnheader', { name: /status|stato/i })).toBeVisible();
+    await expect(page.getByText(/^(active|attivo)$/i).first()).toBeVisible();
   });
 
-  test('should have pricing links for each tier', async ({ adminPage: page }) => {
+  test('should show the monthly price column', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
-    // Look for pricing links
-    const pricingLinks = page.locator("a:has-text('Pricing'), a:has-text('Prezzi')");
-    await expect(pricingLinks.first()).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /monthly price|prezzo mensile/i })).toBeVisible();
   });
 
   test('create tier page should load', async ({ adminPage: page }) => {
@@ -73,35 +67,35 @@ test.describe('Admin Revenue Dashboard', () => {
   test('should display revenue dashboard', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
-    // Verify page loads
-    await expect(page.locator('h1')).toContainText(/revenue|ricavi|entrate/i);
+    await expect(page).toHaveURL(/\/admin\/revenue/);
+    await expect(page.getByText('MRR', { exact: true })).toBeVisible();
   });
 
   test('should show MRR metric', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     // Look for MRR
-    await expect(page.getByText(/MRR/i)).toBeVisible();
-    await expect(page.getByText(/€/)).toBeVisible();
+    await expect(page.getByText('MRR', { exact: true })).toBeVisible();
+    await expect(page.getByText(/€/).first()).toBeVisible();
   });
 
   test('should show ARR metric', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
-    await expect(page.getByText(/ARR/i)).toBeVisible();
+    await expect(page.getByText('ARR', { exact: true })).toBeVisible();
   });
 
   test('should show churn rate', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
-    await expect(page.getByText(/churn/i)).toBeVisible();
-    await expect(page.getByText(/%/)).toBeVisible();
+    await expect(page.getByText(/churn/i).first()).toBeVisible();
+    await expect(page.getByText(/%/).first()).toBeVisible();
   });
 
   test('should show LTV metric', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
-    await expect(page.getByText(/LTV/i)).toBeVisible();
+    await expect(page.getByText(/LTV/i).first()).toBeVisible();
   });
 
   test('should show subscription counts', async ({ adminPage: page }) => {
@@ -115,8 +109,8 @@ test.describe('Admin Tax Configuration', () => {
   test('should display tax configuration page', async ({ adminPage: page }) => {
     await page.goto('/admin/tax');
 
-    // Verify page loads
-    await expect(page.locator('h1')).toContainText(/tax|vat|iva/i);
+    await expect(page).toHaveURL(/\/admin\/tax/);
+    await expect(page.locator("input[type='number']").first()).toBeVisible();
   });
 
   test('should show EU countries', async ({ adminPage: page }) => {
@@ -154,35 +148,28 @@ test.describe('Admin Tax Configuration', () => {
 });
 
 test.describe('Admin Feature Flags', () => {
-  test('should display features page for a tier', async ({ adminPage: page }) => {
-    // First get a tier ID from the list
+  // Feature flags and model choices are configured in the tier edit form
+  async function openFirstTierEditForm(page: Page) {
     await page.goto('/admin/tiers');
+    await page.locator("a[href$='/edit']").first().click();
+    await expect(page.getByRole('heading', { level: 1, name: /edit|modific/i })).toBeVisible();
+  }
 
-    // Click on features link
-    const featuresLink = page.locator("a:has-text('Features')").first();
-    await featuresLink.click();
-
-    // Verify features page loads
-    await expect(page.locator('h1')).toContainText(/feature/i);
+  test('should display the edit form for a tier', async ({ adminPage: page }) => {
+    await openFirstTierEditForm(page);
   });
 
   test('should have feature toggles', async ({ adminPage: page }) => {
-    await page.goto('/admin/tiers');
-    const featuresLink = page.locator("a:has-text('Features')").first();
-    await featuresLink.click();
+    await openFirstTierEditForm(page);
 
     // Look for checkboxes (feature toggles)
-    const toggles = page.locator("input[type='checkbox']");
-    await expect(toggles.first()).toBeVisible();
+    await expect(page.locator("input[type='checkbox']").first()).toBeVisible();
   });
 
   test('should have model selection dropdowns', async ({ adminPage: page }) => {
-    await page.goto('/admin/tiers');
-    const featuresLink = page.locator("a:has-text('Features')").first();
-    await featuresLink.click();
+    await openFirstTierEditForm(page);
 
     // Look for select elements (model dropdowns)
-    const selects = page.locator('select');
-    await expect(selects.first()).toBeVisible();
+    await expect(page.locator('select').first()).toBeVisible();
   });
 });
