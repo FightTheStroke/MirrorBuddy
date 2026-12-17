@@ -12,7 +12,7 @@
 import { useRef, useState, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import type { Markmap } from 'markmap-view';
+import type { Markmap } from '@markmap/view';
 import { cn } from '@/lib/utils';
 import { useAccessibilityStore } from '@/lib/accessibility';
 import type { InteractiveMarkMapRendererProps, InteractiveMarkMapHandle } from './types';

@@ -20,7 +20,7 @@ export type {
 } from './accessibility-store';
 
 export { applyMindmapKeyboardAccessibility } from './mindmap-keyboard-nav';
-export type { MindmapKeyboardNavOptions } from './mindmap-keyboard-nav';
+export type { MindmapKeyboardNavOptions, MindmapNavTarget } from './mindmap-keyboard-nav';
 
 export { resolveSpeechLanguage, selectSpeechVoice } from './speech-locale';
 export type { SpeechVoiceLike, SpeechVoiceMatch, SpeechVoiceSelection } from './speech-locale';

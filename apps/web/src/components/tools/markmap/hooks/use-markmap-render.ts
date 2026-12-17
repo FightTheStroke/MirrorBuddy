@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useRef, useState, type RefObject } from "react";
-import type { Markmap } from "markmap-view";
+import type { Markmap } from "@markmap/view";
 import { logger } from "@/lib/logger";
 import {
   applyMindmapKeyboardAccessibility,
@@ -119,139 +119,47 @@ export function useMarkmapRender({
         svgRef.current.setAttribute("width", String(rect.width));
         svgRef.current.setAttribute("height", String(rect.height - 60)); // Account for toolbar
 
-        // Lazy-load markmap-lib
-        const { Transformer } = await import("markmap-lib");
+        // Lazy-load the parser and view to keep them out of the main bundle
+        const [{ parse }, { Markmap: MarkmapClass }, { createMindmapTheme, mindmapFontFamily }] =
+          await Promise.all([
+            import("@markmap/parse"),
+            import("@markmap/view"),
+            import("@/lib/mindmap/markmap-theme"),
+          ]);
         if (cancelled) return;
 
-        const transformer = new Transformer();
+        const { root } = parse(getMarkdownContent());
+        const isHighContrast = Boolean(settings.highContrast || accessibilityMode);
+        const theme = createMindmapTheme({
+          fontFamily: mindmapFontFamily(
+            Boolean(settings.dyslexiaFont || accessibilityMode),
+          ),
+          largeText: Boolean(settings.largeText),
+          isHighContrast,
+        });
 
-        // Get markdown and transform to markmap data
-        const content = getMarkdownContent();
-        const { root } = transformer.transform(content);
+        // duration is zeroed by the view itself under prefers-reduced-motion
+        const mm = MarkmapClass.create(svgRef.current, root, {
+          duration: 300,
+          wrapWidth: 280,
+          levelGap: 100,
+          siblingGap: 8,
+          foldLevel: 3, // first 3 levels expanded, the rest collapsed
+          zoom: true,
+          pan: true,
+          theme,
+        });
+        markmapRef.current = mm;
+        if (isHighContrast) svgRef.current.style.backgroundColor = "#000000";
 
-        // Determine font family based on accessibility settings
-        const fontFamily =
-          settings.dyslexiaFont || accessibilityMode
-            ? "OpenDyslexic, Comic Sans MS, sans-serif"
-            : "Arial, Helvetica, sans-serif";
-
-        // Determine colors based on accessibility settings
-        const isHighContrast = settings.highContrast || accessibilityMode;
-
-        // Lazy-load markmap-view
-        const { Markmap: MarkmapClass } = await import("markmap-view");
-        if (cancelled) return;
-
-        markmapRef.current = MarkmapClass.create(
+        // T2.10: Tab/Enter/Space/Arrow/Escape navigation on the rendered
+        // nodes; the layer re-applies itself on every Markmap render.
+        keyboardNavCleanupRef.current?.();
+        keyboardNavCleanupRef.current = applyMindmapKeyboardAccessibility(
           svgRef.current,
-          {
-            autoFit: true,
-            duration: 300,
-            maxWidth: 280,
-            paddingX: 16,
-            spacingVertical: 8,
-            spacingHorizontal: 100,
-            initialExpandLevel: 3, // Start with first 3 levels expanded, rest collapsed
-            zoom: true, // Enable zoom/pan
-            pan: true, // Enable panning
-            color: (node) => {
-              if (isHighContrast) {
-                // High contrast colors
-                const colors = [
-                  "#ffff00",
-                  "#00ffff",
-                  "#ff00ff",
-                  "#00ff00",
-                  "#ff8000",
-                ];
-                return colors[node.state?.depth % colors.length] || "#ffffff";
-              }
-              // Normal theme colors
-              const colors = [
-                "#3b82f6",
-                "#10b981",
-                "#f59e0b",
-                "#ef4444",
-                "#8b5cf6",
-                "#ec4899",
-              ];
-              return colors[node.state?.depth % colors.length] || "#64748b";
-            },
-          },
-          root,
+          mm,
+          { isHighContrast },
         );
-
-        // Apply custom styles after render
-        setTimeout(() => {
-          if (svgRef.current) {
-            // Apply font to all text elements
-            const textElements = svgRef.current.querySelectorAll(
-              "text, foreignObject",
-            );
-            textElements.forEach((el) => {
-              if (el instanceof SVGElement || el instanceof HTMLElement) {
-                el.style.fontFamily = fontFamily;
-                if (settings.largeText) {
-                  el.style.fontSize = "16px";
-                }
-              }
-            });
-
-            // C-20 FIX: Style expand/collapse circles for better visibility and ensure they're clickable
-            const circles = svgRef.current.querySelectorAll("circle");
-            circles.forEach((circle) => {
-              if (circle instanceof SVGCircleElement) {
-                circle.style.cursor = "pointer";
-                circle.style.pointerEvents = "auto";
-                // Make circles larger and more visible
-                const r = parseFloat(circle.getAttribute("r") || "4");
-                if (r < 6) {
-                  circle.setAttribute("r", "6");
-                }
-                // Ensure stroke is visible
-                if (!circle.getAttribute("stroke")) {
-                  circle.setAttribute(
-                    "stroke",
-                    isHighContrast ? "#ffffff" : "#475569",
-                  );
-                  circle.setAttribute("stroke-width", "2");
-                }
-              }
-            });
-
-            // C-20 FIX: Ensure all g elements (node groups) have pointer-events enabled
-            const nodeGroups =
-              svgRef.current.querySelectorAll("g.markmap-node");
-            nodeGroups.forEach((g) => {
-              if (g instanceof SVGGElement) {
-                g.style.pointerEvents = "auto";
-                g.style.cursor = "pointer";
-              }
-            });
-
-            // High contrast background
-            if (isHighContrast) {
-              const rect = document.createElementNS(
-                "http://www.w3.org/2000/svg",
-                "rect",
-              );
-              rect.setAttribute("width", "100%");
-              rect.setAttribute("height", "100%");
-              rect.setAttribute("fill", "#000000");
-              svgRef.current.insertBefore(rect, svgRef.current.firstChild);
-            }
-          }
-          // T2.10: wire Tab/Enter/Space/Arrow/Escape keyboard navigation onto
-          // the node groups markmap-view just rendered (mouse-only by
-          // default). Re-applied on every render since nodes are recreated.
-          keyboardNavCleanupRef.current?.();
-          if (svgRef.current) {
-            keyboardNavCleanupRef.current = applyMindmapKeyboardAccessibility(
-              svgRef.current,
-              { isHighContrast },
-            );
-          }
-        }, 100);
 
         // Add ARIA attributes. role="tree": the SVG contains focusable
         // role="treeitem" children (see applyMindmapKeyboardAccessibility),
