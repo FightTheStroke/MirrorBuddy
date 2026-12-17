@@ -1,0 +1,72 @@
+name: Azure Deployment Checks
+
+# Runs the 10 Azure GPT-Audio / GPT-Realtime deployment checks (read-only `az cognitiveservices`
+# calls) with a short-lived GitHub OIDC token: no stored secret. It is OFF until the repository
+# variables AZURE_CI_CLIENT_ID, AZURE_CI_TENANT_ID and AZURE_CI_SUBSCRIPTION_ID are set; see
+# SETUP.md "Azure deployment checks in CI". Never triggered by pull_request, so forks and
+# branches cannot obtain a token.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/src/lib/azure/**'
+      - '.github/workflows/azure-deployment-checks.yml'
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  not-configured:
+    name: Azure checks not configured
+    if: ${{ vars.AZURE_CI_CLIENT_ID == '' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Explain the skip
+        run: |
+          echo "::notice title=Azure deployment checks skipped::Repository variable AZURE_CI_CLIENT_ID is not set, so the 10 GPT-Audio/Realtime deployment checks did not run. See SETUP.md, Azure deployment checks in CI."
+
+  azure-deployment-checks:
+    name: Azure deployment checks
+    if: ${{ vars.AZURE_CI_CLIENT_ID != '' && github.repository == 'FightTheStroke/MirrorBuddy' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup pnpm
+        run: npm install --global pnpm@10.33.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CI_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_CI_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_CI_SUBSCRIPTION_ID }}
+      - name: Run Azure deployment checks
+        shell: bash
+        run: |
+          npx vitest run --root apps/web \
+            src/lib/azure/__tests__/gpt-audio-deployment.test.ts \
+            src/lib/azure/__tests__/gpt-realtime-deployment.test.ts | tee "$RUNNER_TEMP/azure-checks.txt"
+          # A login that cannot read the resource makes the suites skip themselves; that is a failure here.
+          if grep -qE '[0-9]+ skipped' "$RUNNER_TEMP/azure-checks.txt"; then
+            echo "::error::Azure suites were skipped: the CI identity cannot read the staging resources."
+            exit 1
+          fi

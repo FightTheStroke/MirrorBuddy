@@ -415,6 +415,29 @@ refuses to act unless exactly one ADMIN account matches, and never deletes).
 Never point tests that write at production. `./scripts/smoke-prod.sh` runs the
 175-test read-only suite against the live site.
 
+### Azure deployment checks in CI
+
+`gpt-audio-deployment.test.ts` and `gpt-realtime-deployment.test.ts` (10 tests) call the
+`az` CLI against resource group `roberdan-3954-resource`, so they skip themselves in the
+normal unit job. `.github/workflows/azure-deployment-checks.yml` runs them with GitHub OIDC
+(no stored secret) on pushes to `main`, weekly and on manual dispatch, never on
+`pull_request`. It stays off, with a notice, until three repository **variables** exist
+(they are IDs, not secrets, and must not be added to `.env.example`):
+`AZURE_CI_CLIENT_ID`, `AZURE_CI_TENANT_ID`, `AZURE_CI_SUBSCRIPTION_ID`.
+
+One-time setup by an operator with `az login` and rights to create app registrations and
+role assignments:
+
+```bash
+./scripts/azure/create-ci-readonly-identity.sh            # dry run, calls nothing
+./scripts/azure/create-ci-readonly-identity.sh --apply    # creates the identity
+# then run the three `gh variable set` commands it prints
+```
+
+The identity can only read Cognitive Services accounts and deployments in that resource
+group (custom role, resource-group scope) and only a workflow run on `main` can use it.
+Remove it by deleting the app registration `mirrorbuddy-ci-azure-readonly`.
+
 ---
 
 ## Available Scripts
