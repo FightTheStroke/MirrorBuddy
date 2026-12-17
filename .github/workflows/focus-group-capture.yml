@@ -1,0 +1,122 @@
+name: Focus Group Capture
+
+# e2e/focus-group-capture.spec.ts is a capture script (no assertions): it records screenshots,
+# accessibility trees and TTS utterances per persona for the focus-group stimulus pack.
+# It is excluded from the default test run and executed only on demand here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_tag:
+        description: 'Run tag for docs/focus-group/runs/<tag>/stimulus'
+        type: string
+        default: 'manual'
+  pull_request:
+    paths:
+      - '.github/workflows/focus-group-capture.yml'
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  capture:
+    name: Capture stimulus pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          # Literal on purpose: container-local fixture database, same as ci.yml.
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mirrorbuddy_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mirrorbuddy_test
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup pnpm
+        run: npm install --global pnpm@10.33.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Cache node_modules
+        uses: actions/cache@v6
+        id: npm-cache
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup database
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+
+      - name: Build
+        run: npx turbo run build --filter=@mirrorbuddy/web
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          OLLAMA_URL: http://localhost:11434
+          NEXT_PUBLIC_SITE_URL: https://www.mirrorbuddy.org
+
+      - name: Prepare standalone output
+        run: |
+          find apps/web/.next -name "*:*" -delete 2>/dev/null || true
+          cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
+          cp -r apps/web/public apps/web/.next/standalone/apps/web/public
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        run: npx playwright install chromium
+      - name: Install Playwright OS deps
+        timeout-minutes: 5
+        continue-on-error: true
+        run: npx playwright install-deps chromium
+
+      - name: Capture
+        run: |
+          npx playwright test --config apps/web/playwright.config.ts --project=chromium \
+            apps/web/e2e/focus-group-capture.spec.ts --workers=1 --reporter=list
+        env:
+          CI: true
+          FOCUS_GROUP: '1'
+          FOCUS_GROUP_RUN_TAG: ${{ inputs.run_tag }}
+          E2E_SERVER_MODE: production
+          SESSION_SECRET: e2e-test-session-secret-32-characters-min
+          PII_ENCRYPTION_KEY: e2e-test-pii-encryption-key-at-least-32-chars
+          OLLAMA_URL: http://localhost:11434
+
+      - name: Upload stimulus pack
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: focus-group-stimulus-${{ inputs.run_tag }}
+          path: docs/focus-group/runs/${{ inputs.run_tag }}/stimulus/
+          if-no-files-found: warn
+          retention-days: 14
