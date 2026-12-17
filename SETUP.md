@@ -415,6 +415,35 @@ refuses to act unless exactly one ADMIN account matches, and never deletes).
 Never point tests that write at production. `./scripts/smoke-prod.sh` runs the
 175-test read-only suite against the live site.
 
+### Azure deployment checks in CI
+
+`azure-production-account.test.ts` and `gpt-realtime-deployment.test.ts` (6 tests) call the
+`az` CLI, read-only, against the production AI resource `mirrorbuddy-aoai-swc` (resource
+group `rg-mirrorbuddy-ai`, swedencentral, FightTheStroke tenant, ADR 0183). They check the
+account region and the deployments production uses: `mb-gpt-61-sol`, `gpt-realtime-2.1`,
+`gpt-4o-transcribe`, `gpt-realtime-whisper`, plus every deployment the app mapping resolves
+to. They skip themselves in the normal unit job.
+`.github/workflows/azure-deployment-checks.yml` runs them with GitHub OIDC
+(no stored secret) on pushes to `main`, weekly and on manual dispatch, never on
+`pull_request`; the job fails if any of them is skipped. It stays off, with a notice, until
+three repository **variables** exist (they are IDs, not secrets, and must not be added to
+`.env.example`): `AZURE_CI_CLIENT_ID`, `AZURE_CI_TENANT_ID`, `AZURE_CI_SUBSCRIPTION_ID`.
+
+One-time setup by an operator who is logged in to the FightTheStroke tenant
+(`az login --tenant 86206bb7-a364-4ae5-ade6-e773578ea4dc`) with rights to create app
+registrations and role assignments on subscription `906ca84a-6733-4eb0-904e-c7a2fd67ef72`.
+`--apply` refuses to run when the logged-in tenant differs (override only with `--tenant`):
+
+```bash
+./scripts/azure/create-ci-readonly-identity.sh            # dry run, calls nothing
+./scripts/azure/create-ci-readonly-identity.sh --apply    # creates the identity
+# then run the three `gh variable set` commands it prints
+```
+
+The identity can only read Cognitive Services accounts and deployments in that resource
+group (custom role, resource-group scope) and only a workflow run on `main` can use it.
+Remove it by deleting the app registration `mirrorbuddy-ci-azure-readonly`.
+
 ---
 
 ## Available Scripts
