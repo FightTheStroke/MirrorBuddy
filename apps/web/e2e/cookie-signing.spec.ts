@@ -4,7 +4,7 @@
 // Related: #013 Implement Cryptographically Signed Session Cookies
 // ============================================================================
 
-import { test, expect } from './fixtures/base-fixtures';
+import { test, expect } from './fixtures/user-fixtures';
 import type { APIRequestContext } from '@playwright/test';
 import { authenticateTestUser } from './helpers/auth-session';
 import { cleanupTestData } from './helpers/test-data';
@@ -17,12 +17,16 @@ async function getCsrfToken(request: APIRequestContext): Promise<string> {
 }
 
 test.describe('Signed Cookie Authentication', () => {
-  // /api/user auto-creates users only in dev mode (ADR 0151).
-  // In CI, the server runs in production mode (next start), so these tests
-  // are skipped — cookie signing is covered by unit tests and auth-fixtures.
-  test.skip(process.env.CI === 'true', 'Skipped in CI: /api/user returns 401 in production mode');
+  // /api/user never creates users in production mode (ADR 0151), so every test starts from a
+  // durable fixture session instead of the dev-only auto-create path.
+  test.beforeEach(async ({ context }) => {
+    await authenticateTestUser(context);
+  });
+  test.afterEach(async () => {
+    await cleanupTestData();
+  });
 
-  test('GET /api/user - sets signed cookie for new user', async ({ page, context }) => {
+  test('GET /api/user - sets signed cookie for the session owner', async ({ page, context }) => {
     // Use page.goto to get cookie set in browser context
     await page.goto('/api/user');
     await page.waitForLoadState('domcontentloaded');
@@ -46,7 +50,6 @@ test.describe('Signed Cookie Authentication', () => {
   });
 
   test('Signed cookie - subsequent authenticated requests work', async ({ request }) => {
-    // First request creates user with signed cookie
     const userResponse = await request.get('/api/user');
     expect(userResponse.ok()).toBeTruthy();
 
@@ -72,9 +75,6 @@ test.describe('Signed Cookie Authentication', () => {
   });
 
   test('Signed cookie - persists across multiple requests', async ({ request }) => {
-    // Create user
-    await request.get('/api/user');
-
     // Get CSRF token for mutations (PUT/POST require CSRF)
     const csrfToken = await getCsrfToken(request);
 

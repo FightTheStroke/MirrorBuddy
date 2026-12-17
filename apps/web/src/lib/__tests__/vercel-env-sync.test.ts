@@ -15,7 +15,9 @@ import { criticalProductionEnv } from '../../../../../scripts/lib/production-env
 
 // __dirname is apps/web/src/lib/__tests__ — repo root is 5 levels up.
 const ROOT = resolve(__dirname, '../../../../..');
+// CI has no local .env; .env.example is the tracked contract for the same variable names.
 const HAS_ENV_FILE = existsSync(resolve(ROOT, '.env'));
+const ENV_SOURCE = HAS_ENV_FILE ? '.env' : '.env.example';
 
 /** Variables that are dev/test/iOS-only and should NOT be on Vercel */
 const DEV_ONLY_VARS = new Set([
@@ -91,16 +93,25 @@ function parseRequiredVarsFromBash(filePath: string): string[] {
   return blockMatches.map((m) => m.replace(/"/g, ''));
 }
 
-describe.skipIf(!HAS_ENV_FILE)('Vercel environment variable alignment — needs local .env', () => {
-  const envVars = HAS_ENV_FILE ? parseEnvVarNames('.env') : [];
+describe('Vercel environment variable alignment', () => {
+  const envVars = parseEnvVarNames(ENV_SOURCE);
   const productionVars = envVars.filter((v) => !ALLOW_EMPTY.has(v));
 
-  it('should have production vars in .env', () => {
+  it('should have production vars in the env source', () => {
     expect(productionVars.length).toBeGreaterThan(30);
   });
 
-  it('pre-push-vercel.sh REQUIRED_VARS should cover all .env production vars', () => {
+  it('pre-push-vercel.sh REQUIRED_VARS and the env source should agree', () => {
     const requiredVars = new Set(parseRequiredVarsFromBash('scripts/pre-push-vercel.sh'));
+
+    if (!HAS_ENV_FILE) {
+      // .env.example also documents optional and feature-flagged vars, so only
+      // the reverse direction holds: every required var must be documented there.
+      const documented = new Set(envVars);
+      const undocumented = [...requiredVars].filter((v) => !documented.has(v));
+      expect(undocumented, 'REQUIRED_VARS entries missing from .env.example').toEqual([]);
+      return;
+    }
 
     const missing = productionVars.filter((v) => !requiredVars.has(v));
 
