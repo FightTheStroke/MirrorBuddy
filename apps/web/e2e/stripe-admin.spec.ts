@@ -2,23 +2,15 @@
  * E2E Tests - Admin Billing Management
  * Task: T1-16 (F-26 through F-30)
  *
- * SKIPPED with a recorded reason: loginAsAdmin() needs a seeded admin user and Stripe test-mode data.
+ * Every page under test reads the database only; Stripe is called solely when a sync
+ * button is pressed, which these tests never do. The admin session comes from the owned
+ * `adminPage` fixture (a marked test account), so no Stripe key or real login is needed.
  */
 
-import { test, expect } from './fixtures/base-fixtures';
-import { loginAsAdmin } from './admin-helpers';
+import { test, expect } from './fixtures/auth-fixtures';
 
 test.describe('Admin Tier Management', () => {
-  test.skip(
-    true,
-    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
-  );
-
-  test.beforeEach(async ({ page }) => {
-    await loginAsAdmin(page);
-  });
-
-  test('should display tier list page', async ({ page }) => {
+  test('should display tier list page', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
     // Verify page loads
@@ -33,7 +25,7 @@ test.describe('Admin Tier Management', () => {
     await expect(page.getByText(/pro/i).first()).toBeVisible();
   });
 
-  test('should have create tier button', async ({ page }) => {
+  test('should have create tier button', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
     // Look for create button
@@ -43,7 +35,7 @@ test.describe('Admin Tier Management', () => {
     await expect(createBtn.first()).toBeVisible();
   });
 
-  test('should have edit links for each tier', async ({ page }) => {
+  test('should have edit links for each tier', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
     // Look for edit links
@@ -51,7 +43,7 @@ test.describe('Admin Tier Management', () => {
     await expect(editLinks.first()).toBeVisible();
   });
 
-  test('should have features links for each tier', async ({ page }) => {
+  test('should have features links for each tier', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
     // Look for features links
@@ -59,7 +51,7 @@ test.describe('Admin Tier Management', () => {
     await expect(featuresLinks.first()).toBeVisible();
   });
 
-  test('should have pricing links for each tier', async ({ page }) => {
+  test('should have pricing links for each tier', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
 
     // Look for pricing links
@@ -67,7 +59,7 @@ test.describe('Admin Tier Management', () => {
     await expect(pricingLinks.first()).toBeVisible();
   });
 
-  test('create tier page should load', async ({ page }) => {
+  test('create tier page should load', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers/new');
 
     // Verify form elements
@@ -78,23 +70,14 @@ test.describe('Admin Tier Management', () => {
 });
 
 test.describe('Admin Revenue Dashboard', () => {
-  test.skip(
-    true,
-    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
-  );
-
-  test.beforeEach(async ({ page }) => {
-    await loginAsAdmin(page);
-  });
-
-  test('should display revenue dashboard', async ({ page }) => {
+  test('should display revenue dashboard', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     // Verify page loads
     await expect(page.locator('h1')).toContainText(/revenue|ricavi|entrate/i);
   });
 
-  test('should show MRR metric', async ({ page }) => {
+  test('should show MRR metric', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     // Look for MRR
@@ -102,26 +85,26 @@ test.describe('Admin Revenue Dashboard', () => {
     await expect(page.getByText(/€/)).toBeVisible();
   });
 
-  test('should show ARR metric', async ({ page }) => {
+  test('should show ARR metric', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     await expect(page.getByText(/ARR/i)).toBeVisible();
   });
 
-  test('should show churn rate', async ({ page }) => {
+  test('should show churn rate', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     await expect(page.getByText(/churn/i)).toBeVisible();
     await expect(page.getByText(/%/)).toBeVisible();
   });
 
-  test('should show LTV metric', async ({ page }) => {
+  test('should show LTV metric', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     await expect(page.getByText(/LTV/i)).toBeVisible();
   });
 
-  test('should show subscription counts', async ({ page }) => {
+  test('should show subscription counts', async ({ adminPage: page }) => {
     await page.goto('/admin/revenue');
 
     await expect(page.getByText(/subscription|abbonament/i).first()).toBeVisible();
@@ -129,23 +112,14 @@ test.describe('Admin Revenue Dashboard', () => {
 });
 
 test.describe('Admin Tax Configuration', () => {
-  test.skip(
-    true,
-    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
-  );
-
-  test.beforeEach(async ({ page }) => {
-    await loginAsAdmin(page);
-  });
-
-  test('should display tax configuration page', async ({ page }) => {
+  test('should display tax configuration page', async ({ adminPage: page }) => {
     await page.goto('/admin/tax');
 
     // Verify page loads
     await expect(page.locator('h1')).toContainText(/tax|vat|iva/i);
   });
 
-  test('should show EU countries', async ({ page }) => {
+  test('should show EU countries', async ({ adminPage: page }) => {
     await page.goto('/admin/tax');
 
     // Verify EU countries are listed
@@ -154,7 +128,7 @@ test.describe('Admin Tax Configuration', () => {
     await expect(page.getByText(/germany|germania/i).first()).toBeVisible();
   });
 
-  test('should have VAT rate inputs', async ({ page }) => {
+  test('should have VAT rate inputs', async ({ adminPage: page }) => {
     await page.goto('/admin/tax');
 
     // Look for number inputs for VAT rates
@@ -162,7 +136,7 @@ test.describe('Admin Tax Configuration', () => {
     await expect(vatInputs.first()).toBeVisible();
   });
 
-  test('should have reverse charge toggles', async ({ page }) => {
+  test('should have reverse charge toggles', async ({ adminPage: page }) => {
     await page.goto('/admin/tax');
 
     // Look for checkboxes
@@ -170,7 +144,7 @@ test.describe('Admin Tax Configuration', () => {
     await expect(checkboxes.first()).toBeVisible();
   });
 
-  test('should have Stripe sync buttons', async ({ page }) => {
+  test('should have Stripe sync buttons', async ({ adminPage: page }) => {
     await page.goto('/admin/tax');
 
     // Look for sync buttons
@@ -180,16 +154,7 @@ test.describe('Admin Tax Configuration', () => {
 });
 
 test.describe('Admin Feature Flags', () => {
-  test.skip(
-    true,
-    'Admin billing UI needs a seeded admin login and Stripe test-mode data, not provisioned in CI',
-  );
-
-  test.beforeEach(async ({ page }) => {
-    await loginAsAdmin(page);
-  });
-
-  test('should display features page for a tier', async ({ page }) => {
+  test('should display features page for a tier', async ({ adminPage: page }) => {
     // First get a tier ID from the list
     await page.goto('/admin/tiers');
 
@@ -201,7 +166,7 @@ test.describe('Admin Feature Flags', () => {
     await expect(page.locator('h1')).toContainText(/feature/i);
   });
 
-  test('should have feature toggles', async ({ page }) => {
+  test('should have feature toggles', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
     const featuresLink = page.locator("a:has-text('Features')").first();
     await featuresLink.click();
@@ -211,7 +176,7 @@ test.describe('Admin Feature Flags', () => {
     await expect(toggles.first()).toBeVisible();
   });
 
-  test('should have model selection dropdowns', async ({ page }) => {
+  test('should have model selection dropdowns', async ({ adminPage: page }) => {
     await page.goto('/admin/tiers');
     const featuresLink = page.locator("a:has-text('Features')").first();
     await featuresLink.click();
