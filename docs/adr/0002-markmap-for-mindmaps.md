@@ -92,6 +92,6 @@ mindmap
   colours are theme inputs instead of DOM patching after render.
 - Saved maps are built straight into a Markmap tree (`src/lib/mindmap/markmap-tree.ts`); labels are plain text, so
   raw HTML in labels is no longer interpreted.
-- Markdown content/KaTeX: paragraphs, code and tables become node notes; math renders with MathJax.
+- Markdown content: paragraphs, code and tables become node notes. Math is not rendered (as before: no KaTeX/MathJax assets were ever loaded, and `@markmap/plugin-math` is not installed); formulas come from the separate formula tool.
 - Keyboard navigation (`src/lib/accessibility/mindmap-keyboard-nav.ts`) works on the Markmap tree and fold state
   (roles `tree`/`treeitem`, `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded`).
