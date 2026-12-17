@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.6] - 2026-12-17
+
+- No user-facing changes recorded.
+
 ## [0.45.5] - 2026-12-15
 
 - Privacy: performance traces no longer include the text of students' messages or the tutor's replies, only technical details such as the model and token counts. This text had been attached to AI request traces; since 0.45.4 every request was traced, so it reached the error-reporting service far more often.
