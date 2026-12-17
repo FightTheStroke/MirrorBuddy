@@ -122,44 +122,50 @@ test('rendered library map recovers an independent write after ten seconds offli
       'id',
       `mindmap-node-${identity.toolId}-root`,
     );
-    await expect.poll(() => map.locator('svg g.markmap-node').count()).toBe(4);
+    await expect.poll(() => map.locator('svg g[role="treeitem"]').count()).toBe(4);
     await expect(map.getByRole('tree')).toContainText('Membrane');
-    await expect(
-      map.locator('g.markmap-node').filter({ hasText: 'Cells' }).locator('circle'),
-    ).toHaveAttribute('stroke', '#123456');
-    const displayed = await map.locator('g.markmap-node').evaluateAll((elements) => {
-      interface Node {
-        content: string;
-        payload?: { mindmapId?: string; mindmapColor?: string };
-        children: Node[];
-      }
-      return elements
-        .map((element) => (element as unknown as { __data__: Node }).__data__)
-        .filter((node) => node.payload?.mindmapId)
-        .map((node) => ({
-          id: node.payload?.mindmapId,
-          label: node.content,
-          color: node.payload?.mindmapColor ?? null,
-          children: node.children.map((child) => child.payload?.mindmapId),
-        }));
-    });
-    const expected: Array<{ id: string; label: string; color: string | null; children: string[] }> =
-      [];
-    const collect = (nodes: typeof canonical.content.nodes) => {
+    await expect(map.locator('svg g[data-mindmap-id="root"] path').first()).toHaveAttribute(
+      'style',
+      /#123456/,
+    );
+    const displayed = await map
+      .locator('svg g[role="treeitem"][data-mindmap-id]')
+      .evaluateAll((elements) =>
+        elements.map((element) => ({
+          id: element.getAttribute('data-mindmap-id'),
+          label: element.getAttribute('aria-label'),
+          color: /#[0-9a-f]{6}/i.exec(element.querySelector('path')?.getAttribute('style') ?? '')?.[0] ?? null,
+          parent: element.getAttribute('data-mindmap-parent'),
+        })),
+      );
+    const expected: Array<{
+      id: string;
+      label: string;
+      color: string | null;
+      parent: string | null;
+    }> = [];
+    const collect = (nodes: typeof canonical.content.nodes, parent: string | null) => {
       for (const node of nodes) {
         expected.push({
           id: node.id,
           label: node.label,
           color: node.color ?? null,
-          children: node.children.map((child) => child.id),
+          parent,
         });
-        collect(node.children);
+        collect(node.children, node.id);
       }
     };
-    collect(canonical.content.nodes);
-    expect(Object.fromEntries(displayed.map((node) => [node.id, node]))).toEqual(
-      Object.fromEntries(expected.map((node) => [node.id, node])),
-    );
+    collect(canonical.content.nodes, null);
+    // Nodes without a saved colour are drawn with the depth palette, so only saved colours are compared.
+    const savedColors = new Map(expected.map((node) => [node.id, node.color]));
+    expect(
+      Object.fromEntries(
+        displayed.map((node) => [
+          node.id,
+          { ...node, color: savedColors.get(node.id ?? '') ? node.color : null },
+        ]),
+      ),
+    ).toEqual(Object.fromEntries(expected.map((node) => [node.id, node])));
     await map.getByLabel('Nuovo nodo', { exact: true }).fill('Local edit');
     await map.getByRole('button', { name: 'Aggiungi nodo' }).click();
     await expect(map).toHaveAttribute('data-revision', '2');

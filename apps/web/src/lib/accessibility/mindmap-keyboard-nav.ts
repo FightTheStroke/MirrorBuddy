@@ -1,131 +1,129 @@
 /**
  * @file mindmap-keyboard-nav.ts
- * @brief Keyboard accessibility for markmap-view (d3/SVG) mind maps — T2.10
+ * @brief Keyboard + screen-reader accessibility for Markmap 1.0 mind maps — T2.10
  *
- * markmap-view (used by both `components/tools/markmap` and
- * `components/tools/interactive-markmap`) renders every node as a
- * `<g class="markmap-node" data-path="...">` with an expand/collapse
- * `<circle>` that only responds to mouse clicks — there is no Tab/Enter/
- * Arrow/Escape equivalent, so a keyboard-only student (or a Motor / Cerebral
- * Palsy profile, or anyone honoring the plain WCAG 2.1 AA keyboard
- * requirement) cannot use the mind map at all.
+ * Markmap 1.0 draws each visible node as `<g data-key="node:<id>"
+ * data-node-id="<id>">` and only folds a branch from a pointer click on its
+ * circle, so a keyboard-only student (or a Motor / Cerebral Palsy profile, or
+ * anyone relying on WCAG 2.1 AA keyboard operability) cannot use the map.
  *
- * This wires keyboard navigation onto the already-rendered DOM after
- * markmap-view finishes drawing — no change to the markmap-view/d3 rendering
- * internals required:
+ * This wires the keyboard onto those groups, driven by the map's own tree
+ * (`target.tree`, `target.toggle(id)`) rather than by DOM positions:
  *  - Tab / Shift+Tab: browser-native, follows `tabindex="0"` in DOM order.
- *  - Enter / Space: toggle expand/collapse (dispatches a click on the node's
- *    circle, which is what markmap-view's own handler listens for).
- *  - ArrowRight: expand (if collapsed) or move to the first child.
- *  - ArrowLeft: collapse (if expanded) or move to the parent.
- *  - ArrowDown / ArrowUp: move to the next / previous sibling node.
- *  - Escape: collapse the current node if expanded, else move to the parent.
- *  - Visible 3px focus outline (>= 3:1 contrast), color-adjusted for
- *    high-contrast mode.
+ *  - Enter / Space: fold or unfold the node (Ctrl/Cmd: the whole branch).
+ *  - ArrowRight: unfold if folded, else move to the first child.
+ *  - ArrowLeft / Escape: fold if unfolded, else move to the parent.
+ *  - ArrowDown / ArrowUp: next / previous sibling.
+ *  - Visible 3px focus outline (>= 3:1 contrast), adjusted for high contrast.
  *
- * Expansion re-render: markmap-view renders a folded branch's children only
- * when it is expanded, so a one-time snapshot would leave those later-inserted
- * `g.markmap-node` elements un-wired — a keyboard user could open a branch but
- * not navigate into it. A MutationObserver re-wires newly inserted nodes, and
- * all navigation reads the LIVE DOM (not a stale snapshot) so parent/child/
- * sibling movement stays correct across expand/collapse.
+ * Screen readers get role="treeitem" with aria-level, aria-posinset,
+ * aria-setsize and aria-expanded (only on nodes that have children), updated
+ * after every render. Nodes the view inserts later (unfolded branches) are
+ * wired by a MutationObserver; navigation always reads the live tree and DOM.
  */
+
+import { indexTree, siblingId, type NavNode } from './mindmap-tree-nav';
 
 const FOCUS_OUTLINE_COLOR = '#1d4ed8'; // blue-700: >= 3:1 contrast on white and slate-900
 const FOCUS_OUTLINE_COLOR_HIGH_CONTRAST = '#ffff00';
+const NODE_SELECTOR = 'g[data-key^="node:"][data-node-id]';
 
-/** Direct child paths are `${parentPath}.N`; root paths have no dot. */
-function getParentPath(path: string): string | null {
-  const dotIndex = path.lastIndexOf('.');
-  return dotIndex === -1 ? null : path.slice(0, dotIndex);
-}
-
-function isDirectChild(path: string, parentPath: string | null): boolean {
-  if (parentPath === null) {
-    return !path.includes('.');
-  }
-  return path.startsWith(`${parentPath}.`) && path.slice(parentPath.length + 1).indexOf('.') === -1;
+/** The subset of the Markmap view the keyboard layer drives. */
+export interface MindmapNavTarget {
+  readonly tree: NavNode | undefined;
+  readonly foldedIds: ReadonlySet<string>;
+  toggle(id: string): void;
+  expandAll?(id?: string): void;
+  foldAll?(id?: string): void;
+  focusNode?(id: string, options?: { animate?: boolean }): boolean;
+  on?(type: 'render', listener: () => void): () => void;
 }
 
 export interface MindmapKeyboardNavOptions {
   isHighContrast?: boolean;
+  /** Saved node id for a Markmap node id (undefined for the title root). */
+  mindmapIdOf?: (nodeId: string) => string | undefined;
+}
+
+function labelOf(group: SVGGElement, fallback: string): string {
+  const lines = Array.from(group.querySelectorAll('text')).map((text) => {
+    const parts = Array.from(text.querySelectorAll('tspan')).map((span) => span.textContent ?? '');
+    return (parts.length ? parts.join(' ') : (text.textContent ?? '')).trim();
+  });
+  return lines.join(' ').trim() || fallback;
 }
 
 /**
- * Wire keyboard navigation + a visible focus indicator onto every rendered
- * mindmap node inside `svg`, and keep wiring nodes that markmap-view inserts
- * later (e.g. when a folded branch is expanded). Returns a cleanup function
- * that removes all listeners and stops observing — call it before the SVG
- * content is destroyed / re-rendered.
+ * Wire keyboard navigation, a visible focus indicator and tree semantics onto
+ * every rendered mind map node inside `svg`. Returns a cleanup function that
+ * removes all listeners and stops observing — call it before the map is
+ * destroyed or re-rendered.
  */
 export function applyMindmapKeyboardAccessibility(
   svg: SVGSVGElement,
+  target: MindmapNavTarget,
   options: MindmapKeyboardNavOptions = {},
 ): () => void {
   const outlineColor = options.isHighContrast
     ? FOCUS_OUTLINE_COLOR_HIGH_CONTRAST
     : FOCUS_OUTLINE_COLOR;
 
-  // Read the live DOM every time so navigation follows the CURRENT tree, not a
-  // snapshot taken before a branch was expanded.
   const liveGroups = (): SVGGElement[] =>
-    Array.from(svg.querySelectorAll<SVGGElement>('g.markmap-node'));
+    Array.from(svg.querySelectorAll<SVGGElement>(NODE_SELECTOR));
+  const groupOf = (id: string): SVGGElement | null =>
+    liveGroups().find((group) => group.getAttribute('data-node-id') === id) ?? null;
 
-  const groupByPath = (path: string): SVGGElement | null => {
-    for (const g of liveGroups()) {
-      if (g.getAttribute('data-path') === path) return g;
+  const focusNodeId = (id: string | null | undefined): void => {
+    if (!id) return;
+    const group = groupOf(id);
+    if (!group) return;
+    group.focus();
+    // Bring the node back into view when the arrow keys moved focus off-screen.
+    const box = group.getBoundingClientRect();
+    const view = svg.getBoundingClientRect();
+    const outside =
+      box.right < view.left ||
+      box.left > view.right ||
+      box.bottom < view.top ||
+      box.top > view.bottom;
+    if (view.width > 0 && outside) target.focusNode?.(id, { animate: false });
+  };
+
+  const describe = (group: SVGGElement, entries = indexTree(target.tree)): void => {
+    const id = group.getAttribute('data-node-id');
+    const entry = id ? entries.get(id) : undefined;
+    if (!id || !entry) return;
+    group.setAttribute('aria-label', labelOf(group, id));
+    group.setAttribute('aria-level', String(entry.level));
+    group.setAttribute('aria-posinset', String(entry.position));
+    group.setAttribute('aria-setsize', String(entry.setSize));
+    if (entry.node.children.length > 0) {
+      group.setAttribute('aria-expanded', String(!target.foldedIds.has(id)));
+    } else {
+      group.removeAttribute('aria-expanded');
     }
-    return null;
+    const saved = options.mindmapIdOf?.(id);
+    if (saved !== undefined) {
+      group.dataset.mindmapId = saved;
+      const parentSaved = entry.parent ? options.mindmapIdOf?.(entry.parent.id) : undefined;
+      if (parentSaved !== undefined) group.dataset.mindmapParent = parentSaved;
+      else delete group.dataset.mindmapParent;
+    }
   };
 
-  const findSibling = (path: string, direction: 1 | -1): SVGGElement | null => {
-    const parentPath = getParentPath(path);
-    const siblings = liveGroups()
-      .filter((g) => {
-        const p = g.getAttribute('data-path');
-        return p !== null && isDirectChild(p, parentPath);
-      })
-      .sort((a, b) => {
-        const ai = Number(a.getAttribute('data-path')?.split('.').pop());
-        const bi = Number(b.getAttribute('data-path')?.split('.').pop());
-        return ai - bi;
-      });
-    const currentIndex = siblings.findIndex((g) => g.getAttribute('data-path') === path);
-    return siblings[currentIndex + direction] ?? null;
-  };
-
-  const findFirstChild = (path: string): SVGGElement | null => groupByPath(`${path}.0`);
-
-  // Track wiring per node so re-runs (via the observer) never double-bind, and
-  // so cleanup can detach every listener.
+  // Track wiring per node so observer re-runs never double-bind, and so
+  // cleanup can detach every listener.
   const wired = new WeakSet<SVGGElement>();
-  const cleanupByNode = new WeakMap<SVGGElement, () => void>();
-  const wiredNodes = new Set<SVGGElement>();
+  const cleanups = new Map<SVGGElement, () => void>();
 
   const wireNode = (group: SVGGElement): void => {
     if (wired.has(group)) return;
     wired.add(group);
-    wiredNodes.add(group);
 
     group.setAttribute('tabindex', '0');
     group.setAttribute('role', 'treeitem');
     group.style.cursor = 'pointer';
-
-    if (!group.getAttribute('aria-label')) {
-      const label =
-        group.querySelector('text')?.textContent?.trim() ||
-        group.querySelector('foreignObject')?.textContent?.trim() ||
-        `Nodo ${wiredNodes.size}`;
-      group.setAttribute('aria-label', label);
-    }
-
-    const circle = group.querySelector('circle');
-    // markmap-view only draws an expand/collapse circle on nodes that have
-    // children — use it as the "expandable" signal so aria-expanded is set
-    // even while the branch is still folded (children not yet in the DOM).
-    if (circle) {
-      group.setAttribute('aria-expanded', String(!group.classList.contains('markmap-fold')));
-    }
+    describe(group);
 
     const handleFocus = () => {
       group.style.outline = `3px solid ${outlineColor}`;
@@ -135,69 +133,47 @@ export function applyMindmapKeyboardAccessibility(
       group.style.outline = 'none';
     };
 
-    const toggle = (event: KeyboardEvent) => {
-      group.querySelector('circle')?.dispatchEvent(
-        new MouseEvent('click', {
-          bubbles: true,
-          cancelable: true,
-          ctrlKey: event.ctrlKey,
-          metaKey: event.metaKey,
-        }),
-      );
-    };
-
     const handleKeyDown = (event: KeyboardEvent) => {
-      const currentPath = group.getAttribute('data-path');
-      const hasCircle = !!group.querySelector('circle');
+      const id = group.getAttribute('data-node-id');
+      const entries = indexTree(target.tree);
+      const entry = id ? entries.get(id) : undefined;
+      if (!id || !entry) return;
+      const expandable = entry.node.children.length > 0;
+      const folded = target.foldedIds.has(id);
+      const toggle = () => {
+        if (!expandable) return;
+        const whole = event.ctrlKey || event.metaKey;
+        if (whole && folded && target.expandAll) target.expandAll(id);
+        else if (whole && !folded && target.foldAll) target.foldAll(id);
+        else target.toggle(id);
+      };
+
       switch (event.key) {
         case 'Enter':
         case ' ':
         case 'Spacebar':
           event.preventDefault();
-          toggle(event);
+          toggle();
           break;
-        case 'ArrowRight': {
+        case 'ArrowRight':
           event.preventDefault();
-          if (!currentPath) break;
-          if (group.classList.contains('markmap-fold') && hasCircle) {
-            toggle(event);
-          } else {
-            findFirstChild(currentPath)?.focus();
-          }
+          if (expandable && folded) toggle();
+          else focusNodeId(entry.node.children[0]?.id);
           break;
-        }
-        case 'ArrowLeft': {
+        case 'ArrowLeft':
+        case 'Escape':
           event.preventDefault();
-          if (!currentPath) break;
-          if (!group.classList.contains('markmap-fold') && hasCircle) {
-            toggle(event);
-          } else {
-            const parentPath = getParentPath(currentPath);
-            if (parentPath !== null) groupByPath(parentPath)?.focus();
-          }
+          if (expandable && !folded) toggle();
+          else focusNodeId(entry.parent?.id);
           break;
-        }
         case 'ArrowDown':
           event.preventDefault();
-          if (currentPath) findSibling(currentPath, 1)?.focus();
+          focusNodeId(siblingId(entries, id, 1));
           break;
         case 'ArrowUp':
           event.preventDefault();
-          if (currentPath) findSibling(currentPath, -1)?.focus();
+          focusNodeId(siblingId(entries, id, -1));
           break;
-        case 'Escape': {
-          event.preventDefault();
-          if (!currentPath) break;
-          if (!group.classList.contains('markmap-fold') && hasCircle) {
-            // Collapse the current (expanded) node.
-            toggle(event);
-          } else {
-            // Already collapsed / leaf: move focus up to the parent.
-            const parentPath = getParentPath(currentPath);
-            if (parentPath !== null) groupByPath(parentPath)?.focus();
-          }
-          break;
-        }
         default:
           break;
       }
@@ -206,8 +182,7 @@ export function applyMindmapKeyboardAccessibility(
     group.addEventListener('focus', handleFocus);
     group.addEventListener('blur', handleBlur);
     group.addEventListener('keydown', handleKeyDown);
-
-    cleanupByNode.set(group, () => {
+    cleanups.set(group, () => {
       group.removeEventListener('focus', handleFocus);
       group.removeEventListener('blur', handleBlur);
       group.removeEventListener('keydown', handleKeyDown);
@@ -217,20 +192,28 @@ export function applyMindmapKeyboardAccessibility(
   const wireAll = (): void => {
     for (const group of liveGroups()) wireNode(group);
   };
+  const refreshAll = (): void => {
+    const entries = indexTree(target.tree);
+    for (const group of liveGroups()) describe(group, entries);
+  };
 
-  // Wire everything already rendered, then keep wiring nodes markmap-view
-  // inserts on expand (childList mutations anywhere under the svg).
   wireAll();
 
+  // Unfolding a branch inserts new node groups under the svg.
   let observer: MutationObserver | null = null;
   if (typeof MutationObserver !== 'undefined') {
-    observer = new MutationObserver(() => wireAll());
+    observer = new MutationObserver(wireAll);
     observer.observe(svg, { childList: true, subtree: true });
   }
+  const unsubscribe = target.on?.('render', () => {
+    wireAll();
+    refreshAll();
+  });
 
   return () => {
     observer?.disconnect();
-    for (const group of wiredNodes) cleanupByNode.get(group)?.();
-    wiredNodes.clear();
+    unsubscribe?.();
+    for (const cleanup of cleanups.values()) cleanup();
+    cleanups.clear();
   };
 }

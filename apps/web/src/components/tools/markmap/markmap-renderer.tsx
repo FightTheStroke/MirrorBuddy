@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import type { Markmap } from "markmap-view";
+import type { Markmap } from "@markmap/view";
 import {
   Printer,
   Download,

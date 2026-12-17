@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react';
-import type { Markmap } from 'markmap-view';
+import type { Markmap } from '@markmap/view';
 import { logger } from '@/lib/logger';
 
 export function useFullscreen(
