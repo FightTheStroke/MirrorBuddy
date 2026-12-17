@@ -136,7 +136,7 @@
     "@opentelemetry/otlp-transformer": {
       "protobufjs": "8.8.1"
     },
-    "vite": "8.1.6",
+    "vite": "8.1.7",
     "@grpc/grpc-js": "1.14.5",
     "eslint-plugin-react-hooks": "7.0.1",
     "basic-ftp": "6.2.6",
@@ -333,7 +333,7 @@
       "undici": "6.29.1",
       "linkify-it": "5.0.2",
       "@opentelemetry/otlp-transformer>protobufjs": "8.8.1",
-      "vite": "8.1.6",
+      "vite": "8.1.7",
       "@grpc/grpc-js": "1.14.5",
       "eslint-plugin-react-hooks": "7.0.1",
       "basic-ftp": "6.2.6",
