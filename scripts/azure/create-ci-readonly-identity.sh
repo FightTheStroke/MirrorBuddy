@@ -5,14 +5,18 @@
 #   ./scripts/azure/create-ci-readonly-identity.sh --apply    # needs `az login` with rights to create
 #                                                             # app registrations and role assignments
 # Options: --subscription <id> --resource-group <name> --repo <owner/name> --branch <name> --name <app>
+#          --tenant <id>   expected tenant (default: FightTheStroke); --apply refuses any other tenant
+#
+# Targets the production AI resource (ADR 0183): mirrorbuddy-aoai-swc in rg-mirrorbuddy-ai.
 #
 # Idempotent: every object is looked up first and only created when missing. Nothing is stored:
 # GitHub proves its identity with a short-lived OIDC token bound to the exact repo and branch.
 set -euo pipefail
 
 APPLY=0
-SUBSCRIPTION=""
-RESOURCE_GROUP="roberdan-3954-resource"
+SUBSCRIPTION="906ca84a-6733-4eb0-904e-c7a2fd67ef72"
+EXPECTED_TENANT="86206bb7-a364-4ae5-ade6-e773578ea4dc"
+RESOURCE_GROUP="rg-mirrorbuddy-ai"
 REPO="FightTheStroke/MirrorBuddy"
 BRANCH="main"
 APP_NAME="mirrorbuddy-ci-azure-readonly"
@@ -26,7 +30,8 @@ while [ $# -gt 0 ]; do
     --repo) REPO="$2"; shift ;;
     --branch) BRANCH="$2"; shift ;;
     --name) APP_NAME="$2"; shift ;;
-    -h|--help) sed -n 2,11p "$0"; exit 0 ;;
+    --tenant) EXPECTED_TENANT="$2"; shift ;;
+    -h|--help) sed -n 2,13p "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -53,7 +58,7 @@ JSON
 if [ "$APPLY" -eq 0 ]; then
   cat <<PLAN
 DRY RUN (no Azure call is made). With --apply this would:
-  1. use subscription: ${SUBSCRIPTION:-<current az login subscription>}
+  1. require the az login to be in tenant ${EXPECTED_TENANT}, then use subscription ${SUBSCRIPTION}
   2. verify resource group '${RESOURCE_GROUP}' exists in it
   3. create the Entra app registration + service principal '${APP_NAME}' (if missing)
   4. add the federated credential '${FED_NAME}'
@@ -73,9 +78,13 @@ fi
 command -v az >/dev/null || { echo "Azure CLI not installed" >&2; exit 1; }
 az account show --only-show-errors >/dev/null 2>&1 || { echo "Run 'az login' first" >&2; exit 1; }
 
-[ -n "$SUBSCRIPTION" ] || SUBSCRIPTION=$(az account show --query id -o tsv)
-az account set --subscription "$SUBSCRIPTION"
+az account set --subscription "$SUBSCRIPTION" \
+  || { echo "Subscription ${SUBSCRIPTION} is not reachable from this login. Run: az login --tenant ${EXPECTED_TENANT}" >&2; exit 1; }
 TENANT=$(az account show --query tenantId -o tsv)
+if [ "$TENANT" != "$EXPECTED_TENANT" ]; then
+  echo "Refusing: logged-in tenant is ${TENANT}, expected ${EXPECTED_TENANT}. Nothing was created." >&2
+  exit 1
+fi
 SCOPE="/subscriptions/${SUBSCRIPTION}/resourceGroups/${RESOURCE_GROUP}"
 az group show --name "$RESOURCE_GROUP" --query id -o tsv >/dev/null \
   || { echo "Resource group ${RESOURCE_GROUP} not found in subscription ${SUBSCRIPTION}" >&2; exit 1; }

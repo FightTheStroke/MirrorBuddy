@@ -1,7 +1,8 @@
 name: Azure Deployment Checks
 
-# Runs the 10 Azure GPT-Audio / GPT-Realtime deployment checks (read-only `az cognitiveservices`
-# calls) with a short-lived GitHub OIDC token: no stored secret. It is OFF until the repository
+# Runs the 6 checks on the production Azure OpenAI resource (mirrorbuddy-aoai-swc in
+# rg-mirrorbuddy-ai, FightTheStroke tenant, ADR 0183; read-only `az cognitiveservices` calls)
+# with a short-lived GitHub OIDC token: no stored secret. It is OFF until the repository
 # variables AZURE_CI_CLIENT_ID, AZURE_CI_TENANT_ID and AZURE_CI_SUBSCRIPTION_ID are set; see
 # SETUP.md "Azure deployment checks in CI". Never triggered by pull_request, so forks and
 # branches cannot obtain a token.
@@ -34,7 +35,7 @@ jobs:
     steps:
       - name: Explain the skip
         run: |
-          echo "::notice title=Azure deployment checks skipped::Repository variable AZURE_CI_CLIENT_ID is not set, so the 10 GPT-Audio/Realtime deployment checks did not run. See SETUP.md, Azure deployment checks in CI."
+          echo "::notice title=Azure deployment checks skipped::Repository variable AZURE_CI_CLIENT_ID is not set, so the 6 production Azure deployment checks did not run. See SETUP.md, Azure deployment checks in CI."
 
   azure-deployment-checks:
     name: Azure deployment checks
@@ -63,10 +64,10 @@ jobs:
         shell: bash
         run: |
           npx vitest run --root apps/web \
-            src/lib/azure/__tests__/gpt-audio-deployment.test.ts \
+            src/lib/azure/__tests__/azure-production-account.test.ts \
             src/lib/azure/__tests__/gpt-realtime-deployment.test.ts | tee "$RUNNER_TEMP/azure-checks.txt"
           # A login that cannot read the resource makes the suites skip themselves; that is a failure here.
           if grep -qE '[0-9]+ skipped' "$RUNNER_TEMP/azure-checks.txt"; then
-            echo "::error::Azure suites were skipped: the CI identity cannot read the staging resources."
+            echo "::error::Azure suites were skipped: the CI identity cannot read mirrorbuddy-aoai-swc."
             exit 1
           fi
