@@ -15,7 +15,8 @@ import { criticalProductionEnv } from '../../../../../scripts/lib/production-env
 
 // __dirname is apps/web/src/lib/__tests__ — repo root is 5 levels up.
 const ROOT = resolve(__dirname, '../../../../..');
-const HAS_ENV_FILE = existsSync(resolve(ROOT, '.env'));
+// CI has no local .env; .env.example is the tracked contract for the same variable names.
+const ENV_SOURCE = existsSync(resolve(ROOT, '.env')) ? '.env' : '.env.example';
 
 /** Variables that are dev/test/iOS-only and should NOT be on Vercel */
 const DEV_ONLY_VARS = new Set([
@@ -91,11 +92,11 @@ function parseRequiredVarsFromBash(filePath: string): string[] {
   return blockMatches.map((m) => m.replace(/"/g, ''));
 }
 
-describe.skipIf(!HAS_ENV_FILE)('Vercel environment variable alignment — needs local .env', () => {
-  const envVars = HAS_ENV_FILE ? parseEnvVarNames('.env') : [];
+describe('Vercel environment variable alignment', () => {
+  const envVars = parseEnvVarNames(ENV_SOURCE);
   const productionVars = envVars.filter((v) => !ALLOW_EMPTY.has(v));
 
-  it('should have production vars in .env', () => {
+  it('should have production vars in the env source', () => {
     expect(productionVars.length).toBeGreaterThan(30);
   });
 

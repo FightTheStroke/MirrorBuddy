@@ -177,16 +177,12 @@ test.describe('Cookie Consistency', () => {
   test.afterEach(async () => {
     await cleanupTestData();
   });
-  // /api/user auto-creates users only in dev mode (ADR 0151).
-  // In CI, the server runs in production mode (next start), so these tests
-  // are skipped — cookie signing is covered by unit tests and auth-fixtures.
-  test.skip(process.env.CI === 'true', 'Skipped in CI: /api/user returns 401 in production mode');
+  // /api/user never creates users in production mode (ADR 0151); use a durable fixture session.
+  test.beforeEach(async ({ context }) => {
+    await authenticateTestUser(context);
+  });
 
   test('Both auth cookies are set on login', async ({ page, context }) => {
-    // Clear cookies
-    await context.clearCookies();
-
-    // Create user through /api/user
     await page.goto('/api/user');
     await page.waitForLoadState('domcontentloaded');
 
