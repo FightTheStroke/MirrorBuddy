@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.45.6] - 2026-12-17
 
-- No user-facing changes recorded.
+- Accessibility: mind maps now use the current version of their drawing library, and keyboard use was rebuilt on it: arrow keys move between ideas, Enter or Space opens and closes a branch (with Ctrl or Cmd, the whole branch), and screen readers announce each idea's level and position. Saved maps keep their text and colours; formatting typed as raw HTML inside an idea is now shown as plain text.
+- Security: build tools updated to fix newly published vulnerabilities, including a critical one; nothing changes in how the app behaves.
+- Reliability: a new update no longer interrupts the previous one while it is being checked and published, and 11 automated checks that used to be skipped now run on every change.
 
 ## [0.45.5] - 2026-12-15
 

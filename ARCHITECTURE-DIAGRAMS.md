@@ -5,7 +5,7 @@
 > Complete visual documentation of the MirrorBuddy platform architecture.
 > All diagrams are in Mermaid format for easy maintenance and version control.
 
-**Version**: 0.45.5
+**Version**: 0.45.6
 **Technical Layout Review**: 2026-09-14 (workspace paths, provider boundaries, tier caps, ADR relationships)
 **Release Boundary Review**: 2026-10-16 (single-model tiers, FightTheStroke Azure tenant, tool-request protocol; not production acceptance)
 **Release Boundary Review**: 2026-12-10 (v0.44.1 to 0.44.11: chat attachments, reply formatting, observability, staging keepalive and dependency updates; v0.44.12 version-only release reviewed; v0.44.13 dependency-override and tooling release reviewed (security pins, lint hardening, unused devDependencies removed, no app behavior change); v0.45.0 reviewed: login now requires a CSRF double-submit token and JSON-only auth bodies (sequence diagram §4 updated), search and homework-analyze routes removed (not documented), CI and lint hardening (no diagram nodes changed))
@@ -14,6 +14,7 @@
 **Release Boundary Review**: 2026-12-15 (v0.45.3 reviewed: CI installs the pinned pnpm 10 with a plain npm global install instead of pnpm/action-setup, build tooling only with no app behaviour change; no diagram nodes changed)
 **Release Boundary Review**: 2026-12-15 (v0.45.4 reviewed: error reporting moves to Sentry 11 and OpenTelemetry 3 with the restrictive v10 data-collection baseline pinned in the browser, server and edge setups, so the data-residency node "Error traces (PII scrubbed)" stays true; the build-time source-map uploader changes from @sentry/cli to sentry (FSL-1.1, allowed in dependency review), same SourceMaps --> Sentry edge; no diagram nodes changed)
 **Release Boundary Review**: 2026-12-15 (v0.45.5 reviewed: the server Sentry HTTP integration no longer instruments Vercel platform pings (/_vercel/*), which Sentry 11 had turned into one trace each; AI request spans carry only metadata, never message or reply text, keeping the data-residency node "Error traces (PII scrubbed)" true; trace sampling 5% in browser, server and edge, errors always sent; no diagram nodes changed)
+**Release Boundary Review**: 2026-12-17 (v0.45.6 reviewed: mind maps move from the deprecated markmap 0.18 packages to @markmap/* 1.x, with keyboard navigation and screen-reader tree semantics rebuilt on the map's own tree; the mind map data model, the mindmap-plugin and Active Mindmap nodes are unchanged, and the new layout dependency d3-flextree (WTFPL) is allowed in dependency review; dependency overrides clear the new vite (one critical) and semver advisories; CI only: main runs now queue instead of cancelling each other, previously skipped tests run, visual comparisons and focus-group captures have their own jobs; no diagram nodes changed)
 **Update Policy**: Release owners review diagrams and explicitly update both version markers to `VERSION`. Checks never modify this file.
 
 This is a structural reference, not proof of a successful production release or
@@ -3580,7 +3581,7 @@ graph TB
 
 ---
 
-_Version: 0.45.5_
+_Version: 0.45.6_
 _Technical layout reviewed: 14 September 2026_
 _Generated from codebase analysis and ADR documentation_
 _Release owner updates both version markers after review; validation is read-only._
