@@ -5,7 +5,7 @@
  */
 
 import { useState, useCallback, useEffect, RefObject } from 'react';
-import type { Markmap } from 'markmap-view';
+import type { Markmap } from '@markmap/view';
 import { logger } from '@/lib/logger';
 
 export interface UseMindmapViewProps {
@@ -19,14 +19,14 @@ export function useMindmapView({ markmapRef, containerRef }: UseMindmapViewProps
 
   const handleZoomIn = useCallback(() => {
     if (markmapRef.current) {
-      markmapRef.current.rescale(1.25);
+      markmapRef.current.zoomBy(1.25);
     }
     setZoom((z) => Math.min(z * 1.25, 3));
   }, [markmapRef]);
 
   const handleZoomOut = useCallback(() => {
     if (markmapRef.current) {
-      markmapRef.current.rescale(0.8);
+      markmapRef.current.zoomBy(0.8);
     }
     setZoom((z) => Math.max(z * 0.8, 0.5));
   }, [markmapRef]);

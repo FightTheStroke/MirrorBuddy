@@ -176,6 +176,10 @@ export default defineConfig({
         '**/mobile/**', // Mobile tests run in dedicated projects
         '**/accessibility.spec.ts', // A11y tests run in dedicated project
         '**/a11y-*.spec.ts', // A11y tests run in dedicated project
+        // Dedicated CI jobs set these flags: .github/workflows/visual-regression.yml and
+        // focus-group-capture.yml. Excluded from the default run so they never show as skips.
+        ...(process.env.VISUAL_REGRESSION ? [] : ['**/full-ui-audit/visual-regression.spec.ts']),
+        ...(process.env.FOCUS_GROUP ? [] : ['**/focus-group-capture.spec.ts']),
       ],
     },
     {
