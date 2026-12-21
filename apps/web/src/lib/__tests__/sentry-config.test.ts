@@ -106,6 +106,22 @@ describe('sentry.client.config', () => {
   // Used to assert the opposite. Browser reporting keyed off a build-time
   // variable that the promoted bundle never carried, so the live site reported
   // nothing for months while this test called that the correct behaviour.
+  it('never records sessions: the privacy notice allows replay only with explicit consent', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://test@sentry.io/123');
+
+    const Sentry = await import('@sentry/nextjs');
+    await import('../../../sentry.client.config');
+
+    const initCall = vi.mocked(Sentry.init).mock.calls[0][0];
+    expect(initCall.replaysSessionSampleRate ?? 0).toBe(0);
+    expect(initCall.replaysOnErrorSampleRate ?? 0).toBe(0);
+    expect(Sentry.replayIntegration).not.toHaveBeenCalled();
+    const names = (initCall.integrations as Array<{ name: string }>).map((i) => i.name);
+    expect(names).not.toContain('Replay');
+  });
+
   it('calls init with enabled=true for a production bundle carrying a DSN', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://test@sentry.io/123');
