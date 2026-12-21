@@ -7,11 +7,20 @@ import type { NextRequest } from 'next/server';
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: vi.fn(async () => ({ get: () => undefined })) }));
-vi.mock('@/lib/auth/server', async () => ({
-  validateAuth: vi.fn(async () => ({ authenticated: false })),
-  revalidateSession: vi.fn(),
-  AuthenticationError: (await import('@/lib/auth/auth-error')).AuthenticationError,
-}));
+vi.mock('@/lib/auth/server', async () => {
+  const { ApiError } = await import('@/lib/api/pipe');
+  // Same shape as the real AuthenticationError for the absent-session code.
+  class AuthenticationError extends ApiError {
+    constructor(code: string) {
+      super('Authentication required', 401, { code });
+    }
+  }
+  return {
+    validateAuth: vi.fn(async () => ({ authenticated: false })),
+    revalidateSession: vi.fn(),
+    AuthenticationError,
+  };
+});
 vi.mock('@/lib/auth', () => ({
   VISITOR_COOKIE_NAME: 'visitor',
   TRIAL_CONSENT_COOKIE: 'consent',
