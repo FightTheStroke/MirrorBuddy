@@ -115,8 +115,12 @@ describe('sentry.client.config', () => {
     await import('../../../sentry.client.config');
 
     const initCall = vi.mocked(Sentry.init).mock.calls[0][0];
-    expect(initCall.replaysSessionSampleRate ?? 0).toBe(0);
-    expect(initCall.replaysOnErrorSampleRate ?? 0).toBe(0);
+    const replayRates = initCall as {
+      replaysSessionSampleRate?: number;
+      replaysOnErrorSampleRate?: number;
+    };
+    expect(replayRates.replaysSessionSampleRate ?? 0).toBe(0);
+    expect(replayRates.replaysOnErrorSampleRate ?? 0).toBe(0);
     expect(Sentry.replayIntegration).not.toHaveBeenCalled();
     const names = (initCall.integrations as Array<{ name: string }>).map((i) => i.name);
     expect(names).not.toContain('Replay');
