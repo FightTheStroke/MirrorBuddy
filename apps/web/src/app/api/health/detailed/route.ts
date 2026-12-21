@@ -87,7 +87,8 @@ function isAuthorized(request: NextRequest, log: ReturnType<typeof getRequestLog
 
   if (isAllowedIP(clientIP)) return true;
 
-  log.warn('Unauthorized access to /api/health/detailed', { clientIP });
+  // An expected rejection (scanners probe this path), and the caller's IP must not reach Sentry.
+  log.info('Unauthorized access to /api/health/detailed');
   return false;
 }
 
