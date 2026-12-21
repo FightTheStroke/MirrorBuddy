@@ -835,7 +835,7 @@
             "gdprCompliantDesc": "Vercel Analytics and Sentry are GDPR compliant and do not require consent for technical cookies.",
             "h3Collection": "Analytics Data Collection",
             "p1": "MirrorBuddy uses Vercel Analytics to monitor website performance. Vercel Analytics operates server-side and does not install tracking cookies in the user's browser.",
-            "p2": "We also use Sentry for error and performance monitoring. Sentry receives only technical data (stack traces, performance metrics): IP addresses are removed and the data is stored in the United States, under Sentry's data processing agreement and the EU Standard Contractual Clauses (GDPR Art. 46).",
+            "p2": "We also use Sentry for error and performance monitoring. Sentry receives technical data (stack traces, performance metrics), a pseudonymous user identifier and the plan type: IP addresses are removed and the data is stored in the United States, under Sentry's data processing agreement and the EU Standard Contractual Clauses (GDPR Art. 46).",
             "readMore": "For more information, see the Vercel Analytics and Sentry privacy documentation.",
             "serverSide": "Server-Side Collection",
             "serverSideDesc": "Analytics data is collected server-side, without installing cookies or tracking scripts in your browser.",
@@ -1165,12 +1165,12 @@
             "performance": "Measures speed and responsiveness",
             "aiMonitoring": "Monitors AI interactions for quality",
             "sessionReplay": "Records sessions (only with explicit consent)",
-            "noPii": "Receives only technical error data: IP addresses are removed and it does not receive the content of conversations",
+            "noPii": "Receives technical error data, a pseudonymous user identifier and the plan type; IP addresses are removed and it does not receive the content of conversations",
             "euServers": "Data is stored in the United States, protected by Sentry's data processing agreement and the EU Standard Contractual Clauses",
             "improvement": "Helps improve global reliability"
           },
           "noTracking": "MirrorBuddy does not use advertising tracking or commercial profiling.",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Error and Performance Monitoring):"
         },
         "section12": {
           "title": "Google Drive and Integrations",
@@ -1252,7 +1252,7 @@
           "closing": "We appreciate your trust in protecting your privacy and remain available for any questions you may have.",
           "contactEmailAriaLabel": "Invia email a info@fightthestroke.org per domande sulla Privacy Policy",
           "vercelAnalytics": "Vercel Analytics",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Error and Performance Monitoring):"
         },
         "section16": {
           "title": "16. Artificial Intelligence Systems and User Rights",

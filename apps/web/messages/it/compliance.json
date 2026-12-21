@@ -835,7 +835,7 @@
             "gdprCompliantDesc": "Vercel Analytics e Sentry sono conformi al GDPR e non richiedono il consenso per i cookie tecnici.",
             "h3Collection": "Raccolta Dati di Analytics",
             "p1": "MirrorBuddy utilizza Vercel Analytics per monitorare le prestazioni del sito web. Vercel Analytics opera lato server e non installa cookie di tracciamento nel browser dell'utente.",
-            "p2": "Utilizziamo inoltre Sentry per il monitoraggio degli errori e delle performance. Sentry riceve solo dati tecnici (stack trace, metriche di performance): gli indirizzi IP vengono rimossi e i dati sono conservati negli Stati Uniti, con l'accordo sul trattamento dei dati di Sentry e le clausole contrattuali standard UE (GDPR art. 46).",
+            "p2": "Utilizziamo inoltre Sentry per il monitoraggio degli errori e delle performance. Sentry riceve dati tecnici (stack trace, metriche di performance), un identificativo utente pseudonimo e il tipo di piano: gli indirizzi IP vengono rimossi e i dati sono conservati negli Stati Uniti, con l'accordo sul trattamento dei dati di Sentry e le clausole contrattuali standard UE (GDPR art. 46).",
             "readMore": "Per maggiori informazioni, consulta la documentazione di Vercel Analytics e Sentry sulla privacy.",
             "serverSide": "Raccolta Lato Server",
             "serverSideDesc": "I dati di analytics vengono raccolti lato server, senza installare cookie o script di tracciamento nel tuo browser.",
@@ -1165,7 +1165,7 @@
             "performance": "Misura velocità e responsività",
             "aiMonitoring": "Monitora interazioni AI per qualità",
             "sessionReplay": "Registra sessioni (solo con consenso esplicito)",
-            "noPii": "Riceve solo dati tecnici sugli errori: gli indirizzi IP vengono rimossi e non riceve il contenuto delle conversazioni",
+            "noPii": "Riceve dati tecnici sugli errori, un identificativo utente pseudonimo e il tipo di piano; gli indirizzi IP vengono rimossi e non riceve il contenuto delle conversazioni",
             "euServers": "I dati sono conservati negli Stati Uniti, protetti dall'accordo sul trattamento dei dati di Sentry e dalle clausole contrattuali standard UE",
             "improvement": "Aiuta a migliorare l'affidabilità globale"
           },

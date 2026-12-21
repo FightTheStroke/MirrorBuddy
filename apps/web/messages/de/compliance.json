@@ -742,7 +742,7 @@
             "gdprCompliantDesc": "Vercel Analytics und Sentry sind DSGVO-konform und erfordern keine Einwilligung für technische Cookies.",
             "h3Collection": "Erhebung von Analysedaten",
             "p1": "MirrorBuddy verwendet Vercel Analytics, um die Leistung der Website zu überwachen. Vercel Analytics arbeitet serverseitig und installiert keine Tracking-Cookies im Browser des Nutzers.",
-            "p2": "Wir verwenden außerdem Sentry zur Überwachung von Fehlern und Performance. Sentry erhält nur technische Daten (Stack-Traces, Leistungskennzahlen): IP-Adressen werden entfernt und die Daten werden in den USA gespeichert, mit der Auftragsverarbeitungsvereinbarung von Sentry und den EU-Standardvertragsklauseln (GDPR Art. 46).",
+            "p2": "Wir verwenden außerdem Sentry zur Überwachung von Fehlern und Performance. Sentry erhält technische Daten (Stack-Traces, Leistungskennzahlen), eine pseudonyme Nutzerkennung und den Tariftyp: IP-Adressen werden entfernt und die Daten werden in den USA gespeichert, mit der Auftragsverarbeitungsvereinbarung von Sentry und den EU-Standardvertragsklauseln (GDPR Art. 46).",
             "readMore": "Weitere Informationen finden Sie in der Datenschutzdokumentation von Vercel Analytics und Sentry.",
             "serverSide": "Serverseitig",
             "serverSideDesc": "Die Analysedaten werden serverseitig erfasst, ohne Cookies oder Tracking-Skripte in Ihrem Browser zu installieren.",
@@ -1072,12 +1072,12 @@
             "performance": "Misst Geschwindigkeit und Reaktionsfähigkeit",
             "aiMonitoring": "Überwacht KI-Interaktionen für Qualität",
             "sessionReplay": "Zeichnet Sitzungen auf (nur mit ausdrücklicher Einwilligung)",
-            "noPii": "Erhält nur technische Fehlerdaten: IP-Adressen werden entfernt und der Inhalt von Gesprächen wird nicht übermittelt",
+            "noPii": "Erhält technische Fehlerdaten, eine pseudonyme Nutzerkennung und den Tariftyp; IP-Adressen werden entfernt und der Inhalt von Gesprächen wird nicht übermittelt",
             "euServers": "Die Daten werden in den USA gespeichert, geschützt durch die Auftragsverarbeitungsvereinbarung von Sentry und die EU-Standardvertragsklauseln",
             "improvement": "Hilft, die Gesamtzuverlässigkeit zu verbessern"
           },
           "noTracking": "MirrorBuddy verwendet kein Werbe-Tracking oder kommerzielle Profilerstellung.",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Fehler- und Performance-Überwachung):"
         },
         "section12": {
           "title": "Google Drive und Integrationen",
@@ -1159,7 +1159,7 @@
           "closing": "Wir schätzen Ihr Vertrauen in den Schutz Ihrer Privatsphäre und stehen Ihnen für alle Fragen zur Verfügung.",
           "contactEmailAriaLabel": "Sende eine E-Mail an info@fightthestroke.org für Fragen zur Datenschutzrichtlinie",
           "vercelAnalytics": "Vercel Analytics",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Fehler- und Performance-Überwachung):"
         },
         "section16": {
           "title": "16. Künstliche Intelligenz-Systeme und Benutzerrechte",
