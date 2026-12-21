@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Privacy: session recording in the error-reporting tool is switched off; the privacy notice promised it only with explicit consent, and no recordings had been stored.
+
 - Privacy: error reports no longer include the visitor's internet address, which one hosting header still carried despite the 0.45.4 note. Only a short list of harmless request headers is now sent with an error report, and two expected rejections (an unauthorised health check and a mind map request without a login) no longer raise warnings.
 
 ## [0.45.7] - 2026-12-17
