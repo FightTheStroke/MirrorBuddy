@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Privacy: error reports no longer include the visitor's internet address, which one hosting header still carried despite the 0.45.4 note. Header names are now sent only from a short list of harmless ones, and two expected rejections (an unauthorised health check and a mind map request without a login) no longer raise warnings.
+
 ## [0.45.7] - 2026-12-17
 
 - No user-facing changes recorded.
