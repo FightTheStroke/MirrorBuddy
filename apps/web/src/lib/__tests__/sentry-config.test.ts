@@ -40,6 +40,31 @@ function expectNoPersonalData(initCall: { dataCollection?: unknown }) {
   });
 }
 
+type HeaderRule = { allow?: string[]; deny?: string[] };
+
+// Mirrors how Sentry applies `dataCollection.httpHeaders`: case-insensitive substring match.
+function headerIsSent(name: string, rule: HeaderRule): boolean {
+  const key = name.toLowerCase();
+  if (rule.allow) return rule.allow.some((term) => key.includes(term.toLowerCase()));
+  return !(rule.deny ?? []).some((term) => key.includes(term.toLowerCase()));
+}
+
+describe('SENTRY_DATA_COLLECTION http headers', () => {
+  it.each(['request', 'response'] as const)('%s headers are an allowlist', async (direction) => {
+    const { SENTRY_DATA_COLLECTION } = await import('@/lib/sentry/data-collection');
+    const rule = SENTRY_DATA_COLLECTION.httpHeaders[direction] as HeaderRule;
+    expect(rule.allow).toBeDefined();
+    expect(rule.deny).toBeUndefined();
+
+    for (const name of ['X-Vercel-Proxied-For', 'X-Some-New-Proxy-For', 'Referer', 'X-Real-Ip']) {
+      expect(headerIsSent(name, rule), name).toBe(false);
+    }
+    for (const name of ['Content-Type', 'User-Agent', 'X-Vercel-Id']) {
+      expect(headerIsSent(name, rule), name).toBe(true);
+    }
+  });
+});
+
 describe('sentry.client.config', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -81,6 +106,26 @@ describe('sentry.client.config', () => {
   // Used to assert the opposite. Browser reporting keyed off a build-time
   // variable that the promoted bundle never carried, so the live site reported
   // nothing for months while this test called that the correct behaviour.
+  it('never records sessions: the privacy notice allows replay only with explicit consent', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://test@sentry.io/123');
+
+    const Sentry = await import('@sentry/nextjs');
+    await import('../../../sentry.client.config');
+
+    const initCall = vi.mocked(Sentry.init).mock.calls[0][0];
+    const replayRates = initCall as {
+      replaysSessionSampleRate?: number;
+      replaysOnErrorSampleRate?: number;
+    };
+    expect(replayRates.replaysSessionSampleRate ?? 0).toBe(0);
+    expect(replayRates.replaysOnErrorSampleRate ?? 0).toBe(0);
+    expect(Sentry.replayIntegration).not.toHaveBeenCalled();
+    const names = (initCall.integrations as Array<{ name: string }>).map((i) => i.name);
+    expect(names).not.toContain('Replay');
+  });
+
   it('calls init with enabled=true for a production bundle carrying a DSN', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://test@sentry.io/123');
