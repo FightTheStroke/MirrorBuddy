@@ -9,7 +9,7 @@ test('counts isolated app PostgreSQL protocol executions with one and four activ
 }, testInfo) => {
   test.skip(
     !testInfo.config.configFile?.endsWith('mindmap-proxy.config.ts'),
-    'Requires session-local protocol counter and app-only proxy configuration',
+    'Needs mindmap-proxy.config.ts and a protocol counter on 127.0.0.1:35477; neither is in this repo',
   );
   test.setTimeout(90_000);
   const count = async () => {

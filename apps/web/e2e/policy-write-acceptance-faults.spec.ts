@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures/policy-acceptance-fixtures';
 
 test.beforeEach(({}, info) => {
-  test.skip(!info.project.metadata.policyAcceptance, 'Requires dedicated local acceptance harness');
+  test.skip(!info.project.metadata.policyAcceptance, 'Needs a Playwright config setting metadata.policyAcceptance (origin, control, observer services); none in this repo');
 });
 
 test('C3 a real write outage retains effective protection without success audit', async ({
