@@ -40,6 +40,31 @@ function expectNoPersonalData(initCall: { dataCollection?: unknown }) {
   });
 }
 
+type HeaderRule = { allow?: string[]; deny?: string[] };
+
+// Mirrors how Sentry applies `dataCollection.httpHeaders`: case-insensitive substring match.
+function headerIsSent(name: string, rule: HeaderRule): boolean {
+  const key = name.toLowerCase();
+  if (rule.allow) return rule.allow.some((term) => key.includes(term.toLowerCase()));
+  return !(rule.deny ?? []).some((term) => key.includes(term.toLowerCase()));
+}
+
+describe('SENTRY_DATA_COLLECTION http headers', () => {
+  it.each(['request', 'response'] as const)('%s headers are an allowlist', async (direction) => {
+    const { SENTRY_DATA_COLLECTION } = await import('@/lib/sentry/data-collection');
+    const rule = SENTRY_DATA_COLLECTION.httpHeaders[direction] as HeaderRule;
+    expect(rule.allow).toBeDefined();
+    expect(rule.deny).toBeUndefined();
+
+    for (const name of ['X-Vercel-Proxied-For', 'X-Some-New-Proxy-For', 'Referer', 'X-Real-Ip']) {
+      expect(headerIsSent(name, rule), name).toBe(false);
+    }
+    for (const name of ['Content-Type', 'User-Agent', 'X-Vercel-Id']) {
+      expect(headerIsSent(name, rule), name).toBe(true);
+    }
+  });
+});
+
 describe('sentry.client.config', () => {
   beforeEach(() => {
     vi.resetModules();
