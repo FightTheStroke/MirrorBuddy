@@ -164,6 +164,9 @@ export function PrivacyContent() {
           <li>
             <strong>Azure</strong>: {s8("subprocessors.azure")}
           </li>
+          <li>
+            <strong>Sentry</strong>: {s8("subprocessors.sentry")}
+          </li>
         </ul>
 
         <p className="text-sm text-slate-600 dark:text-gray-400 mt-3">

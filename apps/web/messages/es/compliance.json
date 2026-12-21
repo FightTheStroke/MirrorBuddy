@@ -742,7 +742,7 @@
             "gdprCompliantDesc": "Vercel Analytics y Sentry cumplen con el RGPD y no requieren consentimiento para las cookies técnicas.",
             "h3Collection": "Recopilación de Datos de Analítica",
             "p1": "MirrorBuddy utiliza Vercel Analytics para monitorizar el rendimiento del sitio web. Vercel Analytics funciona del lado del servidor y no instala cookies de seguimiento en el navegador del usuario.",
-            "p2": "También utilizamos Sentry para la monitorización de errores y rendimiento. Sentry solo recopila datos técnicos (trazas de pila, métricas de rendimiento) sin información personal identificable.",
+            "p2": "También utilizamos Sentry para la monitorización de errores y rendimiento. Sentry solo recibe datos técnicos (trazas de pila, métricas de rendimiento): las direcciones IP se eliminan y los datos se conservan en Estados Unidos, con el acuerdo de tratamiento de datos de Sentry y las cláusulas contractuales estándar de la UE (GDPR art. 46).",
             "readMore": "Para más información, consulte la documentación sobre privacidad de Vercel Analytics y Sentry.",
             "serverSide": "Del Lado del Servidor",
             "serverSideDesc": "Descripción Del Lado del Servidor",
@@ -987,7 +987,8 @@
             "vercel": "Alojamiento y CDN global - sede en la UE, certificado SOC 2 Type II",
             "supabase": "Base de datos PostgreSQL gestionada - sede en la UE, certificado ISO 27001",
             "resend": "Servicio de correo transaccional - sede en la UE, con DPA conforme a GDPR",
-            "azure": "Procesamiento de IA conversacional - sede en EE.UU. pero con SCC y OneTrust conformes"
+            "azure": "Procesamiento de IA conversacional - sede en EE.UU. pero con SCC y OneTrust conformes",
+            "sentry": "Monitorización de errores y rendimiento - sede en EE.UU. con acuerdo de tratamiento de datos y SCC"
           },
           "gdprObligations": "Todos los subencargados han firmado contratos DPA conformes a GDPR Art. 28 y 32. Puede solicitar una copia de nuestros DPA escribiendo a info@fightthestroke.org."
         },
@@ -1062,8 +1063,8 @@
             "performance": "Monitoreo de rendimiento",
             "aiMonitoring": "Monitoreo de IA",
             "sessionReplay": "Reproducción de sesión",
-            "noPii": "Sin PII",
-            "euServers": "Servidores UE",
+            "noPii": "Datos mínimos",
+            "euServers": "Datos en EE.UU.",
             "improvement": "Mejora del servicio"
           },
           "sentryFeatures": {
@@ -1071,8 +1072,8 @@
             "performance": "Mide velocidad y capacidad de respuesta",
             "aiMonitoring": "Monitorea interacciones de IA para calidad",
             "sessionReplay": "Registra sesiones (solo con consentimiento explícito)",
-            "noPii": "No recopila datos personales identificables",
-            "euServers": "Los datos permanecen en servidores europeos",
+            "noPii": "Solo recibe datos técnicos sobre errores: las direcciones IP se eliminan y no recibe el contenido de las conversaciones",
+            "euServers": "Los datos se conservan en Estados Unidos, protegidos por el acuerdo de tratamiento de datos de Sentry y por las cláusulas contractuales estándar de la UE",
             "improvement": "Ayuda a mejorar la fiabilidad global"
           },
           "noTracking": "MirrorBuddy no utiliza seguimiento publicitario ni perfilado comercial.",

@@ -835,7 +835,7 @@
             "gdprCompliantDesc": "Vercel Analytics and Sentry are GDPR compliant and do not require consent for technical cookies.",
             "h3Collection": "Analytics Data Collection",
             "p1": "MirrorBuddy uses Vercel Analytics to monitor website performance. Vercel Analytics operates server-side and does not install tracking cookies in the user's browser.",
-            "p2": "We also use Sentry for error and performance monitoring. Sentry collects only technical data (stack traces, performance metrics) without personally identifiable information.",
+            "p2": "We also use Sentry for error and performance monitoring. Sentry receives only technical data (stack traces, performance metrics): IP addresses are removed and the data is stored in the United States, under Sentry's data processing agreement and the EU Standard Contractual Clauses (GDPR Art. 46).",
             "readMore": "For more information, see the Vercel Analytics and Sentry privacy documentation.",
             "serverSide": "Server-Side Collection",
             "serverSideDesc": "Analytics data is collected server-side, without installing cookies or tracking scripts in your browser.",
@@ -1080,7 +1080,8 @@
             "vercel": "Hosting and global CDN - EU-based, SOC 2 Type II certified",
             "supabase": "Managed PostgreSQL database - EU-based, ISO 27001 certified",
             "resend": "Transactional email service - EU-based, with UK GDPR compliant DPA",
-            "azure": "Conversational AI processing - USA-based but with SCC and OneTrust compliant"
+            "azure": "Conversational AI processing - USA-based but with SCC and OneTrust compliant",
+            "sentry": "Error and performance monitoring - USA-based with a data processing agreement and SCC"
           },
           "gdprObligations": "All data processors have signed DPA contracts compliant with UK GDPR Art. 28 and 32. You can request a copy of our DPAs by writing to info@fightthestroke.org."
         },
@@ -1155,8 +1156,8 @@
             "performance": "Performance Monitoring",
             "aiMonitoring": "AI Monitoring",
             "sessionReplay": "Session Replay",
-            "noPii": "No PII",
-            "euServers": "EU Servers",
+            "noPii": "Minimal data",
+            "euServers": "Data in the USA",
             "improvement": "Service Improvement"
           },
           "sentryFeatures": {
@@ -1164,8 +1165,8 @@
             "performance": "Measures speed and responsiveness",
             "aiMonitoring": "Monitors AI interactions for quality",
             "sessionReplay": "Records sessions (only with explicit consent)",
-            "noPii": "Does not collect personally identifiable data",
-            "euServers": "Data remains on European servers",
+            "noPii": "Receives only technical error data: IP addresses are removed and it does not receive the content of conversations",
+            "euServers": "Data is stored in the United States, protected by Sentry's data processing agreement and the EU Standard Contractual Clauses",
             "improvement": "Helps improve global reliability"
           },
           "noTracking": "MirrorBuddy does not use advertising tracking or commercial profiling.",
