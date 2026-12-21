@@ -742,7 +742,7 @@
             "gdprCompliantDesc": "Vercel Analytics und Sentry sind DSGVO-konform und erfordern keine Einwilligung für technische Cookies.",
             "h3Collection": "Erhebung von Analysedaten",
             "p1": "MirrorBuddy verwendet Vercel Analytics, um die Leistung der Website zu überwachen. Vercel Analytics arbeitet serverseitig und installiert keine Tracking-Cookies im Browser des Nutzers.",
-            "p2": "Wir verwenden außerdem Sentry zur Überwachung von Fehlern und Performance. Sentry erfasst nur technische Daten (Stack-Traces, Leistungskennzahlen) ohne personenbezogene Informationen.",
+            "p2": "Wir verwenden außerdem Sentry zur Überwachung von Fehlern und Performance. Sentry erhält technische Daten (Stack-Traces, Leistungskennzahlen), eine pseudonyme Nutzerkennung und den Tariftyp: IP-Adressen werden entfernt und die Daten werden in den USA gespeichert, mit der Auftragsverarbeitungsvereinbarung von Sentry und den EU-Standardvertragsklauseln (GDPR Art. 46).",
             "readMore": "Weitere Informationen finden Sie in der Datenschutzdokumentation von Vercel Analytics und Sentry.",
             "serverSide": "Serverseitig",
             "serverSideDesc": "Die Analysedaten werden serverseitig erfasst, ohne Cookies oder Tracking-Skripte in Ihrem Browser zu installieren.",
@@ -987,7 +987,8 @@
             "vercel": "Hosting und globales CDN - EU-Sitz, SOC 2 Type II zertifiziert",
             "supabase": "Verwaltete PostgreSQL-Datenbank - EU-Sitz, ISO 27001 zertifiziert",
             "resend": "Transaktions-E-Mail-Dienst - EU-Sitz, mit GDPR-konformem DPA",
-            "azure": "KI-Konversationsverarbeitung - Sitz in den USA, aber mit SCC und OneTrust-konform"
+            "azure": "KI-Konversationsverarbeitung - Sitz in den USA, aber mit SCC und OneTrust-konform",
+            "sentry": "Fehler- und Performance-Überwachung - Sitz in den USA mit Auftragsverarbeitungsvereinbarung und SCC"
           },
           "gdprObligations": "Alle Unterauftragsverarbeiter haben DPA-Verträge unterzeichnet, die mit GDPR Art. 28 und 32 konform sind. Sie können eine Kopie unserer DPAs anfordern, indem Sie an info@fightthestroke.org schreiben."
         },
@@ -1062,8 +1063,8 @@
             "performance": "Leistungsüberwachung",
             "aiMonitoring": "KI-Überwachung",
             "sessionReplay": "Session Replay",
-            "noPii": "Keine PII",
-            "euServers": "EU-Server",
+            "noPii": "Minimale Daten",
+            "euServers": "Daten in den USA",
             "improvement": "Serviceverbesserung"
           },
           "sentryFeatures": {
@@ -1071,12 +1072,12 @@
             "performance": "Misst Geschwindigkeit und Reaktionsfähigkeit",
             "aiMonitoring": "Überwacht KI-Interaktionen für Qualität",
             "sessionReplay": "Zeichnet Sitzungen auf (nur mit ausdrücklicher Einwilligung)",
-            "noPii": "Erfasst keine identifizierbaren personenbezogenen Daten",
-            "euServers": "Daten verbleiben auf europäischen Servern",
+            "noPii": "Erhält technische Fehlerdaten, eine pseudonyme Nutzerkennung und den Tariftyp; IP-Adressen werden entfernt und der Inhalt von Gesprächen wird nicht übermittelt",
+            "euServers": "Die Daten werden in den USA gespeichert, geschützt durch die Auftragsverarbeitungsvereinbarung von Sentry und die EU-Standardvertragsklauseln",
             "improvement": "Hilft, die Gesamtzuverlässigkeit zu verbessern"
           },
           "noTracking": "MirrorBuddy verwendet kein Werbe-Tracking oder kommerzielle Profilerstellung.",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Fehler- und Performance-Überwachung):"
         },
         "section12": {
           "title": "Google Drive und Integrationen",
@@ -1158,7 +1159,7 @@
           "closing": "Wir schätzen Ihr Vertrauen in den Schutz Ihrer Privatsphäre und stehen Ihnen für alle Fragen zur Verfügung.",
           "contactEmailAriaLabel": "Sende eine E-Mail an info@fightthestroke.org für Fragen zur Datenschutzrichtlinie",
           "vercelAnalytics": "Vercel Analytics",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Fehler- und Performance-Überwachung):"
         },
         "section16": {
           "title": "16. Künstliche Intelligenz-Systeme und Benutzerrechte",
