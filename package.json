@@ -241,7 +241,7 @@
     "react-dom": "19.2.3",
     "recharts": "^3.6.0",
     "resend": "^6.9.1",
-    "sanitize-html": "2.18.1",
+    "sanitize-html": "2.18.2",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
     "stripe": "^20.4.1",
