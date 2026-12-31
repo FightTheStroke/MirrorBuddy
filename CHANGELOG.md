@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.45.8] - 2026-12-21
+## [0.45.8] - 2026-12-31
 
-- No user-facing changes recorded.
+- Privacy: error reports no longer include the visitor's internet address, which one hosting header still carried despite the 0.45.4 note. Only a short list of harmless request headers is now sent with an error report, and two expected rejections (an unauthorised health check and a mind map request without a login) no longer raise warnings.
+- Privacy: session recording in the error-reporting tool is switched off; the privacy notice promised it only with explicit consent, and no recordings had been stored.
+- Privacy: the privacy notice now says what error reporting really does: Sentry stores error reports in the United States under its data processing agreement and the EU standard contractual clauses, and they include a pseudonymous user identifier and the plan type. The earlier text wrongly said they stayed on European servers and contained no personal data.
+- Security: updated third-party components (HTML sanitizing, charts, markdown preview, database and build tools) to versions that fix the known security advisories.
 
 ## [0.45.7] - 2026-12-17
 

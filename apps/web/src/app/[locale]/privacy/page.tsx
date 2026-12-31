@@ -8,7 +8,7 @@ import { PrivacyContentExtended } from './content-extended';
 import { PrivacyContentAI } from './content-ai';
 
 export const PRIVACY_VERSION = '1.4';
-const LAST_UPDATED = '24 Gennaio 2026';
+const LAST_UPDATED = '21 Dicembre 2026';
 
 export default function PrivacyPage() {
   const t = useTranslations('compliance.legal.privacy.page');

@@ -987,7 +987,8 @@
             "vercel": "Hébergement et CDN mondial - basé dans l'UE, certifié SOC 2 Type II",
             "supabase": "Base de données PostgreSQL gérée - basée dans l'UE, certifiée ISO 27001",
             "resend": "Service d'email transactionnel - basé dans l'UE, avec DPA conforme GDPR",
-            "azure": "Traitement de l'IA conversationnelle - basé aux États-Unis mais avec SCC et OneTrust conformes"
+            "azure": "Traitement de l'IA conversationnelle - basé aux États-Unis mais avec SCC et OneTrust conformes",
+            "sentry": "Surveillance des erreurs et des performances - basé aux États-Unis avec accord de traitement des données et SCC"
           },
           "gdprObligations": "Tous les sous-traitants ont signé des contrats DPA conformes aux art. 28 et 32 du GDPR. Vous pouvez demander une copie de nos DPA en écrivant à info@fightthestroke.org."
         },
@@ -1062,8 +1063,8 @@
             "performance": "Surveillance des performances",
             "aiMonitoring": "Surveillance de l'IA",
             "sessionReplay": "Relecture de session",
-            "noPii": "Aucune PII",
-            "euServers": "Serveurs UE",
+            "noPii": "Données minimales",
+            "euServers": "Données aux États-Unis",
             "improvement": "Amélioration du service"
           },
           "sentryFeatures": {
@@ -1071,12 +1072,12 @@
             "performance": "Mesure la vitesse et la réactivité",
             "aiMonitoring": "Surveille les interactions d'IA pour la qualité",
             "sessionReplay": "Enregistre les sessions (uniquement avec consentement explicite)",
-            "noPii": "Ne collecte pas de données personnelles identifiables",
-            "euServers": "Les données restent sur les serveurs européens",
+            "noPii": "Reçoit des données techniques sur les erreurs, un identifiant utilisateur pseudonyme et le type de formule ; les adresses IP sont supprimées et il ne reçoit pas le contenu des conversations",
+            "euServers": "Les données sont conservées aux États-Unis, protégées par l'accord de traitement des données de Sentry et par les clauses contractuelles types de l'UE",
             "improvement": "Aide à améliorer la fiabilité globale"
           },
           "noTracking": "MirrorBuddy n'utilise pas de suivi publicitaire ou de profilage commercial.",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Surveillance des erreurs et des performances) :"
         },
         "section12": {
           "title": "Google Drive et intégrations",
@@ -1158,7 +1159,7 @@
           "closing": "Nous apprécions votre confiance dans la protection de votre confidentialité et restons à votre disposition pour toute question.",
           "contactEmailAriaLabel": "Envoyez un e-mail à info@fightthestroke.org pour toute question sur la politique de confidentialité",
           "vercelAnalytics": "Vercel Analytics",
-          "sentryTitle": "Sentry (Monitoraggio Errori e Performance):"
+          "sentryTitle": "Sentry (Surveillance des erreurs et des performances) :"
         },
         "section16": {
           "title": "16. Systèmes d'intelligence artificielle et droits de l'utilisateur",
