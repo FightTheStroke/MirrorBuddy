@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Security: updated third-party components (HTML sanitizing, charts, markdown preview, database and build tools) to versions that fix the known security advisories.
+
 ## [0.45.7] - 2026-12-17
 
 - No user-facing changes recorded.
