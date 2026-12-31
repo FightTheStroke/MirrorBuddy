@@ -4,7 +4,7 @@ import messages from '../messages/it/admin.json';
 
 const text = messages.admin.policyWrite;
 test.beforeEach(({}, info) => {
-  test.skip(!info.project.metadata.policyAcceptance, 'Requires dedicated local acceptance harness');
+  test.skip(!info.project.metadata.policyAcceptance, 'Needs a Playwright config setting metadata.policyAcceptance (origin, control, observer services); none in this repo');
 });
 
 async function openPanel(browser: Browser, policy: PolicyAcceptance, id: string) {

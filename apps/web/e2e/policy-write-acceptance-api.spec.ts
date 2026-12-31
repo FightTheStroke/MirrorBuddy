@@ -2,7 +2,7 @@ import { test, expect } from './fixtures/policy-acceptance-fixtures';
 import { z } from 'zod';
 
 test.beforeEach(({}, info) => {
-  test.skip(!info.config.metadata.policyAcceptance, 'Dedicated isolated acceptance only');
+  test.skip(!info.config.metadata.policyAcceptance, 'Needs a Playwright config setting metadata.policyAcceptance (origin, control, observer services); none in this repo');
 });
 
 test('C1 every policy mutation branch confirms concrete state and attributed audit', async ({

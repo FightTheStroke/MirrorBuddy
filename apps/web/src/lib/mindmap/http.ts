@@ -40,10 +40,10 @@ export async function authorizeMindmap(
   if (auth.authenticated) {
     access = { owner: { kind: 'user', userId: auth.userId }, session: auth.session };
   } else {
-    if (!allowTrial) throw new ApiError('Authentication required', 401);
+    if (!allowTrial) throw new AuthenticationError('AUTH_ABSENT');
     const cookieStore = await cookies();
     const visitorId = validateVisitorId(cookieStore.get(VISITOR_COOKIE_NAME)?.value);
-    if (!visitorId) throw new ApiError('Authentication required', 401);
+    if (!visitorId) throw new AuthenticationError('AUTH_ABSENT');
     if (!hasTrialConsent(cookieStore.get(TRIAL_CONSENT_COOKIE)?.value))
       throw new ApiError('Trial privacy consent required', 403);
     access = { owner: { kind: 'trial', visitorId } };
