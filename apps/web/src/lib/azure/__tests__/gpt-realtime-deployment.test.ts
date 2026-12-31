@@ -1,88 +1,26 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { execSync } from 'child_process';
+import { describe, it, expect } from 'vitest';
+import { findDeployment, isAzureAccountReadable } from './azure-cli';
 
-function isAzureResourceAvailable(): boolean {
-  try {
-    const result = execSync(
-      'az cognitiveservices account show --name gpt-realtime-staging --resource-group roberdan-3954-resource 2>&1',
-      { encoding: 'utf-8', stdio: 'pipe' },
-    );
-    return !result.includes('ResourceGroupNotFound') && !result.includes('ResourceNotFound');
-  } catch {
-    return false;
-  }
-}
+// Needs an `az login` that can read mirrorbuddy-aoai-swc; the CI job
+// .github/workflows/azure-deployment-checks.yml provides it and fails if this skips.
+const describeAzure = isAzureAccountReadable() ? describe : describe.skip;
 
-const describeAzure = isAzureResourceAvailable() ? describe : describe.skip;
-
-describeAzure('Azure GPT-Realtime-1.5 Deployment (Staging) — needs Azure credentials', () => {
-  const RESOURCE_GROUP = 'roberdan-3954-resource';
-  const DEPLOYMENT_NAME = 'gpt-realtime-2026-02-23';
-  const ACCOUNT_NAME = 'gpt-realtime-staging';
-  const REGION = 'swedencentral';
-  const MODEL_VERSION = '2026-02-23';
-
-  beforeEach(() => {
-    try {
-      execSync('az version', { stdio: 'pipe' });
-    } catch {
-      throw new Error('Azure CLI not installed');
-    }
+describeAzure('Azure production voice deployments (ADR 0183) — needs Azure credentials', () => {
+  it('realtime deployment gpt-realtime-2.1 serves the same model on the EU data zone', () => {
+    const d = findDeployment('gpt-realtime-2.1');
+    expect(d?.properties?.model?.name).toBe('gpt-realtime-2.1');
+    expect(d?.sku?.name).toBe('DataZoneStandard');
   });
 
-  it('deployment exists in Azure', () => {
-    try {
-      const output = execSync(
-        `az cognitiveservices account deployment show --name ${ACCOUNT_NAME} --deployment-name ${DEPLOYMENT_NAME} --resource-group ${RESOURCE_GROUP} 2>/dev/null || echo "NOT_FOUND"`,
-        { encoding: 'utf-8' },
-      );
-      expect(output).not.toContain('NOT_FOUND');
-    } catch {
-      expect.fail('Deployment does not exist');
-    }
+  it('live transcription deployment gpt-4o-transcribe exists on the EU data zone', () => {
+    const d = findDeployment('gpt-4o-transcribe');
+    expect(d?.properties?.model?.name).toBe('gpt-4o-transcribe');
+    expect(d?.sku?.name).toBe('DataZoneStandard');
   });
 
-  it('model version is 2026-02-23', () => {
-    const output = execSync(
-      `az cognitiveservices account deployment show --name ${ACCOUNT_NAME} --deployment-name ${DEPLOYMENT_NAME} --resource-group ${RESOURCE_GROUP} 2>/dev/null || echo '{}'`,
-      { encoding: 'utf-8' },
-    );
-    const deployment = JSON.parse(output);
-    if (deployment.properties) {
-      expect(deployment.properties.model?.version).toBe(MODEL_VERSION);
-    }
-  });
-
-  it('region is swedencentral', () => {
-    const output = execSync(
-      `az cognitiveservices account list --resource-group ${RESOURCE_GROUP} --query "[?name=='${ACCOUNT_NAME}'].location" --output tsv 2>/dev/null || echo ""`,
-      { encoding: 'utf-8' },
-    ).trim();
-    expect(output.toLowerCase()).toContain(REGION.toLowerCase());
-  });
-
-  it('deployment is accessible', () => {
-    try {
-      const output = execSync(
-        `az cognitiveservices account deployment show --name ${ACCOUNT_NAME} --deployment-name ${DEPLOYMENT_NAME} --resource-group ${RESOURCE_GROUP} 2>&1`,
-        { encoding: 'utf-8' },
-      );
-      const deployment = JSON.parse(output);
-      expect(deployment).toBeDefined();
-      expect(deployment.id).toBeTruthy();
-    } catch {
-      expect.fail('Deployment is not accessible');
-    }
-  });
-
-  it('SKU is GlobalStandard', () => {
-    const output = execSync(
-      `az cognitiveservices account deployment show --name ${ACCOUNT_NAME} --deployment-name ${DEPLOYMENT_NAME} --resource-group ${RESOURCE_GROUP} 2>/dev/null || echo '{}'`,
-      { encoding: 'utf-8' },
-    );
-    const deployment = JSON.parse(output);
-    if (deployment.sku) {
-      expect(deployment.sku.name).toBe('GlobalStandard');
-    }
+  it('whisper transcription deployment gpt-realtime-whisper exists', () => {
+    const d = findDeployment('gpt-realtime-whisper');
+    expect(d?.properties?.model?.name).toBe('gpt-realtime-whisper');
+    expect(d?.sku?.name).toBe('GlobalStandard');
   });
 });
