@@ -4,7 +4,7 @@
 #   ./scripts/azure/create-ci-readonly-identity.sh            # dry run: prints the plan, calls nothing
 #   ./scripts/azure/create-ci-readonly-identity.sh --apply    # needs `az login` with rights to create
 #                                                             # app registrations and role assignments
-# Options: --subscription <id> --resource-group <name> --repo <owner/name> --branch <name> --name <app>
+# Options: --subscription <id> --resource-group <name> --account <name> --repo <owner/name> --branch <name> --name <app>
 #          --tenant <id>   expected tenant (default: FightTheStroke); --apply refuses any other tenant
 #
 # Targets the production AI resource (ADR 0183): mirrorbuddy-aoai-swc in rg-mirrorbuddy-ai.
@@ -17,6 +17,7 @@ APPLY=0
 SUBSCRIPTION="906ca84a-6733-4eb0-904e-c7a2fd67ef72"
 EXPECTED_TENANT="86206bb7-a364-4ae5-ade6-e773578ea4dc"
 RESOURCE_GROUP="rg-mirrorbuddy-ai"
+ACCOUNT="mirrorbuddy-aoai-swc"
 REPO="FightTheStroke/MirrorBuddy"
 BRANCH="main"
 APP_NAME="mirrorbuddy-ci-azure-readonly"
@@ -27,6 +28,7 @@ while [ $# -gt 0 ]; do
     --apply) APPLY=1 ;;
     --subscription) SUBSCRIPTION="$2"; shift ;;
     --resource-group) RESOURCE_GROUP="$2"; shift ;;
+    --account) ACCOUNT="$2"; shift ;;
     --repo) REPO="$2"; shift ;;
     --branch) BRANCH="$2"; shift ;;
     --name) APP_NAME="$2"; shift ;;
@@ -65,10 +67,11 @@ DRY RUN (no Azure call is made). With --apply this would:
        issuer   https://token.actions.githubusercontent.com
        subject  ${SUBJECT}
        audience api://AzureADTokenExchange
-  5. create the custom role '${ROLE_NAME}' scoped to the resource group, with only:
+  5. create the custom role '${ROLE_NAME}' (assignable within the resource group), with only:
        Microsoft.CognitiveServices/accounts/read
        Microsoft.CognitiveServices/accounts/deployments/read
-  6. assign that role to the service principal at the resource-group scope only
+  6. assign that role to the service principal on the AI account '${ACCOUNT}' only
+     (not on the resource group: it also holds a key vault)
   7. print the three values and the exact 'gh variable set' commands
 Re-run with --apply to execute.
 PLAN
@@ -85,9 +88,11 @@ if [ "$TENANT" != "$EXPECTED_TENANT" ]; then
   echo "Refusing: logged-in tenant is ${TENANT}, expected ${EXPECTED_TENANT}. Nothing was created." >&2
   exit 1
 fi
-SCOPE="/subscriptions/${SUBSCRIPTION}/resourceGroups/${RESOURCE_GROUP}"
+ROLE_SCOPE="/subscriptions/${SUBSCRIPTION}/resourceGroups/${RESOURCE_GROUP}"
 az group show --name "$RESOURCE_GROUP" --query id -o tsv >/dev/null \
   || { echo "Resource group ${RESOURCE_GROUP} not found in subscription ${SUBSCRIPTION}" >&2; exit 1; }
+SCOPE=$(az cognitiveservices account show --name "$ACCOUNT" --resource-group "$RESOURCE_GROUP" --query id -o tsv) \
+  || { echo "AI account ${ACCOUNT} not found in ${RESOURCE_GROUP}" >&2; exit 1; }
 
 APP_ID=$(az ad app list --display-name "$APP_NAME" --query "[0].appId" -o tsv)
 if [ -z "$APP_ID" ]; then
@@ -107,13 +112,19 @@ if [ -z "$EXISTING_FED" ]; then
   echo "Created federated credential for ${SUBJECT}"
 fi
 
-if [ -z "$(az role definition list --name "$ROLE_NAME" --scope "$SCOPE" --query "[0].name" -o tsv)" ]; then
-  az role definition create --role-definition "$(role_json "$SCOPE")" >/dev/null
+if [ -z "$(az role definition list --name "$ROLE_NAME" --scope "$ROLE_SCOPE" --query "[0].name" -o tsv)" ]; then
+  az role definition create --role-definition "$(role_json "$ROLE_SCOPE")" >/dev/null
   echo "Created custom role ${ROLE_NAME}"
 fi
 
 if [ -z "$(az role assignment list --assignee "$SP_ID" --role "$ROLE_NAME" --scope "$SCOPE" --query "[0].id" -o tsv)" ]; then
-  az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal --role "$ROLE_NAME" --scope "$SCOPE" >/dev/null
+  # A new role definition or service principal can take a minute to replicate.
+  for attempt in 1 2 3 4 5 6; do
+    if az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
+      --role "$ROLE_NAME" --scope "$SCOPE" >/dev/null 2>&1; then break; fi
+    [ "$attempt" -eq 6 ] && { echo "Role assignment failed after retries" >&2; exit 1; }
+    sleep 20
+  done
   echo "Assigned ${ROLE_NAME} on ${SCOPE}"
 fi
 
