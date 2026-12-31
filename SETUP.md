@@ -443,10 +443,17 @@ registrations and role assignments on subscription `906ca84a-6733-4eb0-904e-c7a2
 The identity can only read the AI account `mirrorbuddy-aoai-swc` and its deployments: a custom
 role with two read actions, assigned on that account only, because the resource group also holds
 a key vault. Only a workflow run on `main` can use it, and no secret is stored anywhere.
-Remove it with `az ad app delete --id <AZURE_CI_CLIENT_ID>` (this also deletes its service
-principal and role assignment), then `az role definition delete --name "MirrorBuddy CI Cognitive
-Services Reader" --scope /subscriptions/906ca84a-6733-4eb0-904e-c7a2fd67ef72/resourceGroups/rg-mirrorbuddy-ai`
-and `gh variable delete` for the three variables.
+Remove it in this order (role assignments are not deleted with the app; they would be left
+behind as an unknown identity):
+
+```bash
+az role assignment delete --assignee <AZURE_CI_CLIENT_ID> \
+  --scope /subscriptions/906ca84a-6733-4eb0-904e-c7a2fd67ef72/resourceGroups/rg-mirrorbuddy-ai/providers/Microsoft.CognitiveServices/accounts/mirrorbuddy-aoai-swc
+az ad app delete --id <AZURE_CI_CLIENT_ID>   # also removes its service principal and federated credential
+az role definition delete --name "MirrorBuddy CI Cognitive Services Reader" \
+  --scope /subscriptions/906ca84a-6733-4eb0-904e-c7a2fd67ef72/resourceGroups/rg-mirrorbuddy-ai
+gh variable delete AZURE_CI_CLIENT_ID; gh variable delete AZURE_CI_TENANT_ID; gh variable delete AZURE_CI_SUBSCRIPTION_ID
+```
 
 ---
 
