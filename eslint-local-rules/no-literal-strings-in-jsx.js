@@ -24,6 +24,7 @@ const DEFAULT_ALLOWED = [
   'Google',
   'GitHub',
   'Vercel',
+  'Sentry',
   'Europe',
 ];
 
