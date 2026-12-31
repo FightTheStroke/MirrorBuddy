@@ -73,17 +73,8 @@ if (dsn) {
       /^https:\/\/www\.mirrorbuddy\.org/,
     ],
 
-    // Replay for debugging production issues
-    replaysOnErrorSampleRate: 1.0,
-    replaysSessionSampleRate: 0.1,
-
     // Comprehensive integrations for maximum error capture
     integrations: [
-      // Session replay for debugging
-      Sentry.replayIntegration({
-        maskAllText: true,
-        blockAllMedia: true,
-      }),
       // Capture raw browser console warnings/errors from app code and 3rd-party libs.
       // Duplicates emitted by our structured logger are filtered in beforeSend.
       Sentry.captureConsoleIntegration({
