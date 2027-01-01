@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Safety: when a student writes that they would rather not be here, the tutor now answers with support and a helpline instead of a refusal, in all five languages, and the event is recorded for the adults who oversee safety.
+
 ## [0.45.8] - 2026-12-31
 
 - Privacy: error reports no longer include the visitor's internet address, which one hosting header still carried despite the 0.45.4 note. Only a short list of harmless request headers is now sent with an error report, and two expected rejections (an unauthorised health check and a mind map request without a login) no longer raise warnings.
