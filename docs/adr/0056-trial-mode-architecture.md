@@ -54,7 +54,7 @@ We implement trial mode with the following architecture:
 - GDPR consent required before trial activation
 - Privacy policy explicitly states trial data retention: 30 days
 - No cross-device tracking
-- IP hash uses sha256(IP + salt), salt rotated monthly
+- IP hash uses sha256(IP + salt); the planned monthly salt rotation has never run (ADR 0098 §5, status 2027-01-01)
 
 ## Consequences
 

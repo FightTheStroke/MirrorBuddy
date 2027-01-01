@@ -87,10 +87,10 @@ jobs:
               echo "$NEW_MODELS" | while IFS= read -r m; do
                 tag=""
                 case "$m" in
-                  *realtime*|*audio*) tag=" **[VOICE]**" ;;
+                  *realtime*|*audio*|gpt-live*) tag=" **[VOICE]**" ;;
                   *tts*) tag=" **[TTS]**" ;;
                   *transcribe*|*whisper*) tag=" **[STT]**" ;;
-                  gpt-5*|gpt-4.*|gpt-4o*) tag=" **[CHAT]**" ;;
+                  gpt-6*|gpt-5*|gpt-4.*|gpt-4o*) tag=" **[CHAT]**" ;;
                   o1*|o3*|o4*) tag=" **[REASONING]**" ;;
                 esac
                 echo "- \`${m}\`${tag}"
