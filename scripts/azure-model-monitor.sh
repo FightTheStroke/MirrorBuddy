@@ -87,11 +87,11 @@ main() {
 		echo "$new_models" | while IFS= read -r model; do
 			local tag=""
 			case "$model" in
-			*realtime* | *audio*) tag=" [VOICE/AUDIO]" ;;
+			*realtime* | *audio* | gpt-live*) tag=" [VOICE/AUDIO]" ;;
 			*tts*) tag=" [TTS]" ;;
 			*transcribe* | *whisper*) tag=" [TRANSCRIPTION]" ;;
 			*embedding*) tag=" [EMBEDDING]" ;;
-			gpt-5* | gpt-4.* | gpt-4o*) tag=" [CHAT]" ;;
+			gpt-6* | gpt-5* | gpt-4.* | gpt-4o*) tag=" [CHAT]" ;;
 			o1* | o3* | o4*) tag=" [REASONING]" ;;
 			*sora*) tag=" [VIDEO]" ;;
 			esac
@@ -132,10 +132,10 @@ main() {
 				resource: "mirrorbuddy-aoai-swc",
 				models: .,
 				relevant_categories: {
-					realtime_voice: [.[] | select(test("realtime|gpt-audio"))],
+					realtime_voice: [.[] | select(test("realtime|gpt-audio|gpt-live"))],
 					tts: [.[] | select(test("tts"))],
 					transcription: [.[] | select(test("transcribe|whisper"))],
-					chat: [.[] | select(test("^gpt-(4\\.|4o|5)") and (test("realtime|audio|tts|transcribe|canvas|codex|vision") | not))],
+					chat: [.[] | select(test("^gpt-(4\\.|4o|5|6)") and (test("realtime|audio|tts|transcribe|canvas|codex|vision") | not))],
 					reasoning: [.[] | select(test("^o[1-9]"))]
 				}
 			}' >"$BASELINE_FILE"
@@ -163,11 +163,11 @@ generate_issue_body() {
 			[ -n "$model" ] || continue
 			local tag=""
 			case "$model" in
-			*realtime* | *audio*) tag=" **[VOICE/AUDIO]**" ;;
+			*realtime* | *audio* | gpt-live*) tag=" **[VOICE/AUDIO]**" ;;
 			*tts*) tag=" **[TTS]**" ;;
 			*transcribe* | *whisper*) tag=" **[TRANSCRIPTION]**" ;;
 			*embedding*) tag=" **[EMBEDDING]**" ;;
-			gpt-5* | gpt-4.* | gpt-4o*) tag=" **[CHAT]**" ;;
+			gpt-6* | gpt-5* | gpt-4.* | gpt-4o*) tag=" **[CHAT]**" ;;
 			o1* | o3* | o4*) tag=" **[REASONING]**" ;;
 			*sora*) tag=" **[VIDEO]**" ;;
 			esac

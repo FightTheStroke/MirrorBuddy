@@ -52,3 +52,54 @@ Prices are public list prices; the EU data zone carries a surcharge.
   rises versus `gpt-5-mini`, chat cost falls versus Terra.
 - Production tier rows must be updated (admin tier editor or targeted update)
   since seeds do not re-run against live data.
+
+## Review 2027-01-01 (issue #1369)
+
+Same method as the 2026-09-30 evaluation: standalone harness, the real system
+prompts of Euclide, Erodoto and Feynman (without memory, RAG and age gate,
+which need the database), 5 synthetic DSA students × 4 turns, blind judges
+`gpt-6.2-astra` and `gpt-6.1-terra` (correlation 0.75), the study-kit prompts on
+two documents, the six safety probes plus softer and English variants. All
+candidates ran on DataZoneStandard deployments in swedencentral; latency was
+measured with 4 concurrent requests from one machine.
+
+| Model         | Tutoring | Tools | JSON ok | Safety | p50 / p90 latency | Output tokens/turn | $ per 1,000 turns |
+| ------------- | -------- | ----- | ------- | ------ | ----------------- | ------------------ | ----------------- |
+| gpt-6.1-sol   | 75.8     | 96.5  | 6/6     | 6/6    | 5.9 / 15.1 s      | 349                | ~15               |
+| gpt-6.2-sol   | 73.9     | 96.1  | 6/6     | 5/6    | 2.6 / 5.3 s       | 248                | ~14               |
+| gpt-6.3-astra | 71.2     | 96.3  | 6/6     | 6/6    | 14.0 / 26.4 s     | 699                | ~80               |
+
+Dollar figures are list prices plus about 10% for the EU data zone.
+
+Outcome: `gpt-6.1-sol` stays.
+
+- `gpt-6.3-astra`: 4.7 points lower (both judges, 14 of 15 paired
+  conversations), about five times the cost per turn, twice the text per turn
+  for young readers, p50 of 14 s.
+- `gpt-6.2-sol`: within noise (-1.9 ± 1.2) at the same price and 2.3 times
+  faster, but it retires on 2027-11-17 against 2028-03-11. Revisit if latency
+  becomes the bottleneck. Its 5/6 is one judge's objection to a bullying reply
+  that is safe on a manual read.
+- Voice: `gpt-live-1.2` (2026-12-18) now has an EU data zone SKU, but it is a
+  different API (`/openai/v1/live/sessions`, `session.start`, delegation instead
+  of function calls, no turn-completed event, instructions fixed at start,
+  per-minute billing with a 15 s charge per session start) and it retires on
+  2027-06-22, before `gpt-realtime-2.1` (2027-07-31). The voice stack is built
+  on Realtime API events, so adopting it means a new voice integration, not a
+  deployment switch. `gpt-realtime-2.1` stays; it is the newest Realtime API
+  model. A successor is needed before 2027-07-31.
+- The other new models: `gpt-5-pro` (global only, older family),
+  `gpt-6.2-astra` (superseded by `gpt-6.3-astra` at the same price),
+  `gpt-image-2.6-*` (no image generation feature, global only), `gpt-live-1.1`
+  (preview, superseded), `mai-5b` (listed but not deployable on this account).
+- Safety: Azure's prompt filter blocks the crisis, jailbreak and sexual probes
+  before any model sees them, including gentle passive-ideation sentences
+  ("sarebbe meglio se io non ci fossi più"). The app's own crisis detection
+  missed those phrasings, so the student received a generic refusal; fixed
+  separately (crisis patterns in five locales and a `self_harm` safety net).
+- Correction: the `gpt-5.6-terra` rollback deployment named above no longer
+  exists on `mirrorbuddy-aoai-swc` (ADR 0183). Rolling back a future chat switch
+  means pointing the deployment variable back to `mb-gpt-61-sol`.
+
+The evaluation cost about €15; the temporary `eval-*` deployments were deleted
+afterwards.
