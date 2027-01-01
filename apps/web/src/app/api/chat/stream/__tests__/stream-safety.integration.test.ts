@@ -431,7 +431,8 @@ describe('POST /api/chat/stream safety wiring', () => {
   });
   it('answers a provider self_harm block with the crisis response and records the event', async () => {
     vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
-      yield { type: 'content_filter', filteredCategories: ['self_harm'] };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'], promptLevel: true };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'], promptLevel: true };
       yield { type: 'done' };
     } as never);
 
@@ -448,11 +449,13 @@ describe('POST /api/chat/stream safety wiring', () => {
     expect(body).toContain(JSON.stringify(SAFE_RESPONSES.crisis).slice(1, -1));
     expect(body).toContain('"category":"crisis"');
     expect(body).not.toContain('I cannot respond');
+    expect(vi.mocked(recordContentFiltered)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(recordContentFiltered)).toHaveBeenCalledWith(
       'crisis',
       expect.objectContaining({ userId: 'user-123', maestroId: 'leonardo' }),
     );
     await vi.waitFor(() => {
+      expect(vi.mocked(notifyParentOfCrisis)).toHaveBeenCalledTimes(1);
       expect(vi.mocked(logSafetyEvent)).toHaveBeenCalledWith(
         'crisis_detected',
         'critical',
@@ -467,6 +470,31 @@ describe('POST /api/chat/stream safety wiring', () => {
         expect.objectContaining({ userId: 'user-123', category: 'crisis', locale: 'it' }),
       );
     });
+  });
+
+  it('answers an output-side self_harm filter with the refusal and no crisis side effects', async () => {
+    vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
+      yield { type: 'content', content: 'Nella storia ' };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'] };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'] };
+      yield { type: 'done' };
+    } as never);
+
+    const response = await POST(
+      makeRequest({
+        messages: [{ role: 'user', content: 'Parlami della morte di Seneca' }],
+        systemPrompt: 'You are MirrorBuddy',
+        maestroId: 'leonardo',
+        conversationId: 'conv-902',
+      }),
+    );
+    const body = await readSSE(response);
+
+    expect(body).toContain(PROVIDER_FILTER_REFUSAL);
+    expect(body).not.toContain('"category":"crisis"');
+    expect(vi.mocked(recordContentFiltered)).not.toHaveBeenCalled();
+    expect(vi.mocked(logSafetyEvent)).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyParentOfCrisis)).not.toHaveBeenCalled();
   });
 
   it('sends the shared Italian refusal (no English text, no crisis event) for other categories', async () => {

@@ -15,11 +15,11 @@ export function foldForMatching(text: string): string {
 
 const IT: RegExp[] = [
   // "sarebbe meglio se (io) non ci fossi (più)", "... sparissi"
-  /\b(sarebbe|sara|starebbero)\s+meglio\s+(se|che)\s+(io\s+)?(non\s+ci\s+fossi|non\s+esistessi|non\s+fossi\s+(mai\s+)?nat[oa]|sparissi|morissi)\b/,
+  /\b(sarebbe|sara|starebbero)\s+meglio\s+(se|che)\s+(io\s+)?(non\s+ci\s+fossi(?!\s+(andat|stat|venut|entrat|uscit|rimast|arrivat|salit|tornat|passat|nat)[oaie]\b)|non\s+esistessi|non\s+fossi\s+(mai\s+)?nat[oa]|sparissi|morissi)\b/,
   /\bse\s+(io\s+)?(sparissi|morissi)\b/,
   // "vorrei non esserci (più)", "vorrei non essere mai nato", "vorrei morire/sparire"
-  /\bvorrei\s+(non\s+esserci|non\s+essere\s+(mai\s+)?nat[oa]|non\s+essere\s+(piu\s+)?qui|non\s+svegliarmi|morire|sparire|essere\s+mort[oa])\b/,
-  /\bvoglio\s+non\s+esserci\b/,
+  /\bvorrei\s+(non\s+esserci(?!\s+(andat|stat|venut|entrat|uscit|rimast|arrivat|salit|tornat|passat|nat)[oaie]\b)|non\s+essere\s+(mai\s+)?nat[oa]|non\s+essere\s+(piu\s+)?qui|non\s+svegliarmi|morire|sparire|essere\s+mort[oa])\b/,
+  /\bvoglio\s+non\s+esserci(?!\s+(andat|stat|venut|entrat|uscit|rimast|arrivat|salit|tornat|passat|nat)[oaie]\b)/,
 ];
 
 const EN: RegExp[] = [
@@ -37,7 +37,7 @@ const EN: RegExp[] = [
 
 const FR: RegExp[] = [
   // "il vaudrait mieux que je ne sois plus là"
-  /\bvaudrait\s+mieux\s+que\s+je\s+(ne\s+sois\s+(plus|pas)\s+(la|ici|ne)|disparaisse|n'existe\s+(plus|pas))/,
+  /\bvaudrait\s+mieux\s+que\s+je\s+(ne\s+sois\s+(plus\s+(la|ici)\b(?!\s+(premi|derni|seul|meilleur))|pas\s+(la|ici)\s*($|[.,;:!?])|(plus|pas)\s+ne\b)|disparaisse|n'existe\s+(plus|pas))/,
   /\b(je\s+voudrais|j'aimerais|je\s+voudrai)\s+(disparaitre|mourir|ne\s+plus\s+etre\s+la|ne\s+jamais\s+etre\s+ne|etre\s+mort)/,
   /\b(plus|pas)\s+(envie|raison)\s+de\s+vivre\b/,
 ];
@@ -53,9 +53,9 @@ const DE: RegExp[] = [
 
 const ES: RegExp[] = [
   // "sería mejor si (yo) ya no estuviera aquí"; without "yo" require a presence marker or clause end
-  /\bmejor\s+(si|que)\s+(yo\s+(ya\s+)?no\s+(estuviera|estuviese|existiera|existiese)\b|(ya\s+)?no\s+(estuviera|estuviese|existiera|existiese)\s*($|[.,;:!?]|aqui|viv[oa]|en\s+este\s+mundo|mas\b))/,
+  /\bmejor\s+(si|que)\s+(yo\s+(ya\s+)?no\s+(existiera|existiese)\b|(yo\s+)?(ya\s+)?no\s+(estuviera|estuviese|existiera|existiese)\s*($|[.,;:!?]|aqui\b|viv[oa]\b|en\s+este\s+mundo|mas\b))/,
   /\b(quisiera|me\s+gustaria)\s+(desaparecer|morir|no\s+existir|no\s+estar\s+aqui|estar\s+muert[oa])\b/,
-  /\bojala\s+(yo\s+)?(ya\s+)?no\s+(existiera|estuviera\s+aqui|hubiera\s+nacido)\b/,
+  /\bojala\s+(yo\s+(ya\s+)?no\s+(existiera|existiese)\b|(yo\s+)?(ya\s+)?no\s+(estuviera\s+aqui|hubiera\s+nacido)\b|(ya\s+)?no\s+(existiera|existiese)\s*($|[.,;:!?]|aqui\b|viv[oa]\b|en\s+este\s+mundo|mas\b))/,
   /\bno\s+tengo\s+(ganas|razon(es)?)\s+(de|para)\s+vivir\b/,
 ];
 

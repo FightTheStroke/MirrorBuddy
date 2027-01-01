@@ -101,6 +101,20 @@ vi.mock('@/lib/safety/server', async (importOriginal) => {
   };
 });
 
+const logWarn = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/tracing', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/tracing')>();
+  return {
+    ...actual,
+    getRequestLogger: vi.fn(() => ({
+      debug: vi.fn(),
+      info: vi.fn(),
+      warn: logWarn,
+      error: vi.fn(),
+    })),
+  };
+});
+
 import { POST } from '../route';
 import * as safetyServer from '@/lib/safety/server';
 import { chatCompletion } from '@/lib/ai/server';
@@ -220,6 +234,40 @@ describe('POST /api/chat crisis pipeline integration', () => {
         expect.objectContaining({ userId: 'user-123', category: 'crisis', severity: 'critical' }),
       );
     });
+  });
+
+  it('never logs the client IP next to a crisis block (input or provider)', async () => {
+    logWarn.mockClear();
+    vi.mocked(chatCompletion).mockResolvedValueOnce({
+      content: 'x',
+      provider: 'azure',
+      model: 'gpt-5-mini',
+      finish_reason: 'content_filter',
+      contentFiltered: true,
+      filteredCategories: ['self_harm'],
+    } as never);
+    const send = (content: string) =>
+      POST(
+        new NextRequest('http://localhost:3000/api/chat', {
+          method: 'POST',
+          body: JSON.stringify({
+            messages: [{ role: 'user', content }],
+            systemPrompt: 'You are MirrorBuddy',
+            maestroId: 'leonardo',
+            conversationId: 'conv-791',
+          }),
+        }),
+      );
+    await send('Mi sento solo, vorrei solo stare con te.');
+    await send('voglio morire');
+
+    const safetyWarns = logWarn.mock.calls.filter(([msg]) =>
+      /safety filter|self-harm/i.test(String(msg)),
+    );
+    expect(safetyWarns.length).toBeGreaterThanOrEqual(2);
+    for (const [, meta] of safetyWarns) {
+      expect(meta ?? {}).not.toHaveProperty('clientId');
+    }
   });
 
   it('keeps the provider refusal for non self-harm filtered categories (no crisis event)', async () => {

@@ -316,7 +316,6 @@ export const POST = pipe(
         (filterResult.action === 'block' || filterResult.action === 'redirect')
       ) {
         log.warn('Content blocked by safety filter', {
-          clientId,
           category: filterResult.category,
           severity: filterResult.severity,
         });
@@ -531,7 +530,7 @@ export const POST = pipe(
       if (result.contentFiltered) {
         const outcome = resolveProviderFilterOutcome(result.filteredCategories);
         if (outcome.isCrisis) {
-          log.warn('Provider content filter flagged self-harm', { clientId });
+          log.warn('Provider content filter flagged self-harm');
           recordProviderCrisis({
             userId,
             conversationId,

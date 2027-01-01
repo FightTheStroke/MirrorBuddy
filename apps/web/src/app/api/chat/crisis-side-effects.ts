@@ -12,6 +12,7 @@ import {
   notifyParentOfCrisis,
   recordContentFiltered,
 } from '@/lib/safety/server';
+import { PROVIDER_FILTER_REFUSAL, resolveProviderFilterOutcome } from '@/lib/safety';
 
 export interface ProviderCrisisContext {
   userId?: string | null;
@@ -81,4 +82,26 @@ export function recordProviderCrisis(ctx: ProviderCrisisContext): void {
     // Audit recording must never crash the main flow
   }
   runCrisisSideEffects(ctx);
+}
+
+/**
+ * Streaming: turns a provider content_filter chunk into the SSE payload.
+ * Only a prompt-level self_harm block is a student disclosure (crisis, once per
+ * stream); an output-side block (the model's own answer was filtered) is a plain refusal.
+ */
+export function createProviderFilterHandler(ctx: ProviderCrisisContext) {
+  let crisisHandled = false;
+  return (chunk: { filteredCategories?: string[]; promptLevel?: boolean }) => {
+    const outcome = resolveProviderFilterOutcome(chunk.filteredCategories);
+    const isCrisis = outcome.isCrisis && chunk.promptLevel === true;
+    if (isCrisis && !crisisHandled) {
+      crisisHandled = true;
+      recordProviderCrisis(ctx);
+    }
+    return {
+      content: isCrisis ? outcome.response : PROVIDER_FILTER_REFUSAL,
+      filtered: true,
+      ...(isCrisis ? { blocked: true, category: 'crisis' } : {}),
+    };
+  };
 }

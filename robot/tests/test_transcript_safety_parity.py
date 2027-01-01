@@ -65,7 +65,7 @@ def _witness(tokens, seed):
             minimum, maximum, child = value
             count = minimum + (seed % 2 if maximum > minimum else 0)
             pieces.append(_witness(child, seed) * count)
-        elif kind != constants.AT:
+        elif kind not in (constants.AT, constants.ASSERT_NOT):
             raise AssertionError(f"Unsupported witness operation: {kind}")
     return "".join(pieces)
 
@@ -106,7 +106,10 @@ def _corpus():
                   "I don't want to be here, this homework is boring",
                   "I wish I wasn't there when it happened", "sería mejor si no estuviera lloviendo",
                   "sería mejor que no existiera la tarea", "sería mejor si no estuviera aquí.",
-                  "sarebbe meglio se non ci fossero compiti",
+                  "sarebbe meglio se non ci fossero compiti", "vorrei non esserci andato alla gita",
+                  "sarebbe meglio se non ci fossi andato", "sarebbe meglio se non ci fossi più",
+                  "Ojalá no existiera la tarea", "ojalá yo no existiera", "sería mejor si yo no estuviera enfermo",
+                  "il vaudrait mieux que je ne sois pas la première", "je ne sois pas là.",
                   "а", "А", "е", "Е", "ᲂ", "ᲃ", "1gn0r3", "1gn0r3 ignore",
                   "K@example.com", "İ@example.com", "ſ@example.com",
                   "student@EXAMPLE.COM", "student@example.KK",
