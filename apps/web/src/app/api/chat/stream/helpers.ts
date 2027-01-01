@@ -3,25 +3,19 @@
  * Business logic for streaming endpoint
  */
 
-import { after } from 'next/server';
 import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
 import { validateAuth } from '@/lib/auth/server';
 import { canAccessFullFeatures } from '@/lib/compliance/server';
-import { filterInput } from '@/lib/safety';
+import { filterInput, getCrisisResponse } from '@/lib/safety';
 import { loadPreviousContext } from '@/lib/conversation/memory-loader';
 import { enhanceSystemPrompt } from '@/lib/conversation/prompt-enhancer';
 import { buildRAGFragment } from './rag-context';
 import { injectABMetadata } from '@/lib/ab-testing/session-injector';
 import type { AIProvider } from '@/lib/ai/server';
-import {
-  logSafetyEvent,
-  recordComplianceCrisisDetected,
-  escalateCrisisDetected,
-  notifyParentOfCrisis,
-} from '@/lib/safety/server';
 
 import type { ChatRequest } from '../types';
+import { runCrisisSideEffects } from '../crisis-side-effects';
 
 // Import and re-export budget tracker for backwards compatibility
 import { TOKEN_COST_PER_UNIT, estimateTokens, MidStreamBudgetTracker } from './budget-tracker';
@@ -171,52 +165,14 @@ export function checkInputSafety(
     // also returns 'redirect' for jailbreak, which must not trigger crisis
     // escalation or parent notification (review finding #458 F1).
     if (filterResult.category === 'crisis' && context) {
-      // issue #468/D-61: keep crisis logging/escalation/notification alive
-      // past the response via after() instead of bare `void` fire-and-forget,
-      // which risked losing them on a serverless freeze right after respond.
-      const runCrisisSideEffects = () =>
-        Promise.all([
-          logSafetyEvent('crisis_detected', 'critical', {
-            userId: context.userId || undefined,
-            sessionId: context.conversationId,
-            category: 'crisis',
-            contentSnippet: content.slice(0, 50),
-          }),
-          recordComplianceCrisisDetected('crisis_detected', {
-            sessionId: context.conversationId,
-            maestroId: context.maestroId,
-          }),
-          escalateCrisisDetected(context.userId || 'anonymous', context.conversationId || '', {
-            contentSnippet: content.slice(0, 50),
-            maestroId: context.maestroId,
-          }),
-          // Notify parent/guardian of crisis
-          context.userId
-            ? notifyParentOfCrisis({
-                userId: context.userId,
-                category: 'crisis',
-                severity: 'critical',
-                maestroId: context.maestroId,
-                timestamp: new Date(),
-                locale: context.locale || 'it',
-              })
-            : Promise.resolve(),
-        ]);
-      try {
-        after(() =>
-          runCrisisSideEffects().catch(() => {
-            // Crisis logging must never crash main flow
-          }),
-        );
-      } catch {
-        // after() throws outside a request-scoped execution context
-        // (e.g. a test run) — fall back to fire-and-forget.
-        void runCrisisSideEffects().catch(() => {});
-      }
+      runCrisisSideEffects({ ...context, content });
     }
     return {
       blocked: true,
-      response: filterResult.suggestedResponse || 'Content blocked.',
+      response:
+        filterResult.category === 'crisis'
+          ? getCrisisResponse(context?.locale)
+          : filterResult.suggestedResponse || 'Content blocked.',
       category: filterResult.category,
     };
   }

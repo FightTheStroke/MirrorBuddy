@@ -1,6 +1,7 @@
 /** Azure OpenAI implementation with resilience (F-06). */
 
 import { logger } from '@/lib/logger';
+import { PROVIDER_FILTER_REFUSAL } from '@/lib/safety';
 import { CircuitBreaker, withRetry } from '@/lib/resilience/circuit-breaker';
 import type { ProviderConfig, ChatCompletionResult, ToolCall, ToolDefinition } from './types';
 import { acceptsCustomTemperature, rememberTemperatureRefusal } from './temperature-support';
@@ -217,7 +218,7 @@ export async function azureChatCompletion(
 
   if (fetched.kind === 'content_filtered') {
     return {
-      content: 'Mi dispiace, non posso rispondere a questa domanda. Posso aiutarti con altro?',
+      content: PROVIDER_FILTER_REFUSAL,
       provider: 'azure',
       model: fetched.deployment,
       finish_reason: 'content_filter',

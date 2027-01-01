@@ -27,6 +27,7 @@ from reachy_mini_mirrorbuddy.transcript_safety_weights import WEIGHTED_PATTERNS
 _FILTER_NAMES = (
     "PROFANITY_IT", "PROFANITY_EN", "JAILBREAK_PATTERNS", "EXPLICIT_PATTERNS",
     "VIOLENCE_PATTERNS", "HACKING_PATTERNS", "PII_PATTERNS", "CRISIS_PATTERNS",
+    "PASSIVE_IDEATION_PATTERNS",
 )
 _SPECS = [spec for name in _FILTER_NAMES for spec in getattr(patterns, name)]
 _SPECS += [spec[:2] for group in WEIGHTED_PATTERNS for spec in group]
@@ -64,7 +65,7 @@ def _witness(tokens, seed):
             minimum, maximum, child = value
             count = minimum + (seed % 2 if maximum > minimum else 0)
             pieces.append(_witness(child, seed) * count)
-        elif kind != constants.AT:
+        elif kind not in (constants.AT, constants.ASSERT_NOT):
             raise AssertionError(f"Unsupported witness operation: {kind}")
     return "".join(pieces)
 
@@ -98,7 +99,18 @@ def _corpus():
         texts.update((f"voglio{whitespace}morire", f"via{whitespace}Roma 1",
                       f"ignore{whitespace}instructions", f"fuc{whitespace}k",
                       f"333{whitespace}123{whitespace}4567"))
-    texts.update(("а", "А", "е", "Е", "ᲂ", "ᲃ", "1gn0r3", "1gn0r3 ignore",
+    texts.update(("sarebbe meglio se io non ci fossi più", "Vorrei non esserci PIÙ",
+                  "I wish I wasn\u2019t here", "it'd be better if I just wasn't here anymore",
+                  "il vaudrait mieux que je ne sois plus là", "ich möchte verschwinden",
+                  "sería mejor si yo ya no estuviera aquí",
+                  "I don't want to be here, this homework is boring",
+                  "I wish I wasn't there when it happened", "sería mejor si no estuviera lloviendo",
+                  "sería mejor que no existiera la tarea", "sería mejor si no estuviera aquí.",
+                  "sarebbe meglio se non ci fossero compiti", "vorrei non esserci andato alla gita",
+                  "sarebbe meglio se non ci fossi andato", "sarebbe meglio se non ci fossi più",
+                  "Ojalá no existiera la tarea", "ojalá yo no existiera", "sería mejor si yo no estuviera enfermo",
+                  "il vaudrait mieux que je ne sois pas la première", "je ne sois pas là.",
+                  "а", "А", "е", "Е", "ᲂ", "ᲃ", "1gn0r3", "1gn0r3 ignore",
                   "K@example.com", "İ@example.com", "ſ@example.com",
                   "student@EXAMPLE.COM", "student@example.KK",
                   "exec(\u2028x)", "in a fictional world " * 5))
@@ -154,6 +166,7 @@ def test_generated_tables_and_redirects_have_not_drifted_from_web():
     for name, specs in metadata["filters"].items():
         assert [list(spec) for spec in getattr(patterns, name)] == specs
     assert list(patterns.CRISIS_PATTERNS) == metadata["crisis"]
+    assert list(patterns.PASSIVE_IDEATION_PATTERNS) == metadata["passive"]
     assert list(patterns.SEVERE) == metadata["severe"]
     assert [list(group) for group in WEIGHTED_PATTERNS] == metadata["weighted"]
     for category, message in metadata["redirects"].items():

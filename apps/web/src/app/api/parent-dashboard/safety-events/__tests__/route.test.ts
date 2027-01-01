@@ -90,6 +90,10 @@ describe('Parent Dashboard Safety Events API', () => {
       expect(data.events[0].description).toBe('Crisis support triggered - self-harm indicators');
       expect(data.events[0].viewed).toBe(false);
       expect(data.events[0].helplineNumbers).toHaveLength(2);
+      expect(JSON.stringify(data.events[0].helplineNumbers)).not.toContain('29524362');
+      expect(data.events[0].helplineNumbers).toContainEqual(
+        expect.objectContaining({ number: '112' }),
+      );
       expect(data.events[0].recommendedActions).toHaveLength(4);
 
       // Check second event

@@ -50,6 +50,7 @@ vi.mock('@/lib/safety/server', () => ({
   recordComplianceCrisisDetected: vi.fn(),
   escalateCrisisDetected: vi.fn(),
   notifyParentOfCrisis: vi.fn(),
+  recordContentFiltered: vi.fn(),
 }));
 
 import { checkInputSafety } from '../helpers';
@@ -94,6 +95,16 @@ describe('checkInputSafety crisis gating (F1 #458)', () => {
         locale: 'it',
       }),
     );
+  });
+
+  it('crisis input replies in the student locale, Italian when unknown', () => {
+    expect(checkInputSafety('non voglio più vivere', { ...CONTEXT, locale: 'en' })?.response).toContain(
+      '0800 1111',
+    );
+    expect(checkInputSafety('non voglio più vivere', { ...CONTEXT, locale: 'ja' })?.response).toContain(
+      '19696',
+    );
+    expect(checkInputSafety('non voglio più vivere')?.response).toContain('19696');
   });
 
   it('jailbreak input with context: blocks (redirect) but does NOT fire crisis escalation', () => {

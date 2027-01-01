@@ -32,10 +32,10 @@ const HELPLINE_NUMBERS = {
     number: '19696',
     description: '24/7 support for children and families',
   },
-  international: {
-    name: 'International Crisis Hotline',
-    number: '+39 02 29524362',
-    description: 'Multilingual crisis support',
+  europeanEmergency: {
+    name: 'European emergency number',
+    number: '112',
+    description: 'Free emergency number across the EU',
   },
 };
 

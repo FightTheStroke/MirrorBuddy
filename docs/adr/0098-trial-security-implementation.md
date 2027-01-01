@@ -41,7 +41,7 @@ Implemented **5 security features** to harden trial mode:
 
 - Generate random salt per deployment: `IP_HASH_SALT` env var (32+ chars recommended)
 - Hash function: `SHA-256(ip + salt)` instead of `SHA-256(ip)`
-- Fallback: Ephemeral salt if env var missing (per-process, not persisted)
+- Fallback: a fixed built-in salt (`FALLBACK_SALT` in `trial-service.ts`), with a warning, if the env var is missing. Production never uses it: `IP_HASH_SALT` is a critical production variable checked before every deploy (`scripts/lib/production-env-policy.ts`).
 
 **Implementation** (`src/lib/trial/trial-service.ts`):
 
@@ -226,6 +226,8 @@ export async function cleanupNurturingTrialSessions(): Promise<CleanupResult> {
 
 ### 5. Monthly IP Salt Rotation (F-05: Long-Term Rainbow Table Defense)
 
+> **Status (2027-01-01): never ran.** Vercel Cron calls the route with `GET`, but the route has only ever exported `POST` (every version since the cron was added on 2026-01-26), so no monthly run can succeed and the salt has never rotated. The production request log shows the 405 on 2027-01-01 00:00 UTC; Vercel keeps one day of logs, so earlier months are inferred from the code. No salt was ever emailed. Whether to retire the scheduled rotation (rotate only on a suspected leak), repair it as designed below, or automate it is pending the product owner's decision; until then nothing changes in production.
+
 **Problem**: Using same salt indefinitely enables attackers to build rainbow table over time.
 
 **Solution**:
@@ -357,7 +359,7 @@ UPSTASH_REDIS_REST_TOKEN=xxxx
 ### Positive
 
 - **GDPR Compliance**: Article 5 (lawful, fair processing), Article 6 (explicit consent), Article 17 (erasure right)
-- **Rainbow Table Resistant**: IP hashes now salted, rotation monthly
+- **Rainbow Table Resistant**: IP hashes now salted (the monthly rotation never ran; see §5 status)
 - **Abuse Resistant**: Rapid session creation from single IP blocked
 - **Data Minimization**: Trial data retained only 30-90 days
 - **Production Ready**: All features integrated into live endpoints
@@ -385,7 +387,7 @@ UPSTASH_REDIS_REST_TOKEN=xxxx
 | Client calls `POST /api/trial/session` without consent | Returns 403 (Forbidden)                                                |
 | Existing trial sessions created before F-02            | Continue working (no consent check retroactive)                        |
 | IP salt rotated mid-month                              | All new sessions use new salt, old sessions unaffected                 |
-| `IP_HASH_SALT` missing from production                 | Application warns but falls back to ephemeral salt (security degraded) |
+| `IP_HASH_SALT` missing from production                 | Pre-deploy check blocks it; otherwise warns and uses the fixed fallback salt (security degraded) |
 
 ## Security Considerations
 

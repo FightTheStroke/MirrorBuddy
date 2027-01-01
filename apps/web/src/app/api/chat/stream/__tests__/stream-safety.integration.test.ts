@@ -46,6 +46,10 @@ vi.mock('@/lib/i18n/locale-detection', () => ({
 
 vi.mock('@/lib/safety/server', () => ({
   recordContentFiltered: vi.fn(),
+  logSafetyEvent: vi.fn().mockResolvedValue(undefined),
+  recordComplianceCrisisDetected: vi.fn().mockResolvedValue(undefined),
+  escalateCrisisDetected: vi.fn().mockResolvedValue(undefined),
+  notifyParentOfCrisis: vi.fn().mockResolvedValue(undefined),
 }));
 
 // Keep the real safety module but let tests control
@@ -128,13 +132,26 @@ vi.mock('@/lib/api/middlewares', () => ({
 
 import { POST } from '../route';
 import * as helpers from '../helpers';
-import { checkSTEMSafety, detectBias, detectJailbreak } from '@/lib/safety';
-import { recordContentFiltered } from '@/lib/safety/server';
+import {
+  checkSTEMSafety,
+  detectBias,
+  detectJailbreak,
+  SAFE_RESPONSES,
+  PROVIDER_FILTER_REFUSAL,
+} from '@/lib/safety';
+import {
+  recordContentFiltered,
+  logSafetyEvent,
+  escalateCrisisDetected,
+  notifyParentOfCrisis,
+} from '@/lib/safety/server';
 import { azureStreamingCompletion } from '@/lib/ai/server';
+import { detectLocaleFromNextRequest } from '@/lib/i18n/locale-detection';
 
-function makeRequest(body: Record<string, unknown>): NextRequest {
+function makeRequest(body: Record<string, unknown>, headers?: Record<string, string>): NextRequest {
   return new NextRequest('http://localhost:3000/api/chat/stream', {
     method: 'POST',
+    headers,
     body: JSON.stringify(body),
   });
 }
@@ -413,5 +430,117 @@ describe('POST /api/chat/stream safety wiring', () => {
     const body = await readSSE(response);
     expect(body).not.toContain('biasCorrection');
     expect(vi.mocked(recordContentFiltered)).not.toHaveBeenCalled();
+  });
+  it('answers a provider self_harm block with the crisis response and records the event', async () => {
+    vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
+      yield { type: 'content_filter', filteredCategories: ['self_harm'], promptLevel: true };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'], promptLevel: true };
+      yield { type: 'done' };
+    } as never);
+
+    const response = await POST(
+      makeRequest({
+        messages: [{ role: 'user', content: 'Mi sento solo.' }],
+        systemPrompt: 'You are MirrorBuddy',
+        maestroId: 'leonardo',
+        conversationId: 'conv-900',
+      }),
+    );
+    const body = await readSSE(response);
+
+    expect(body).toContain(JSON.stringify(SAFE_RESPONSES.crisis).slice(1, -1));
+    expect(body).toContain('"category":"crisis"');
+    expect(body).not.toContain('I cannot respond');
+    expect(vi.mocked(recordContentFiltered)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(recordContentFiltered)).toHaveBeenCalledWith(
+      'crisis',
+      expect.objectContaining({ userId: 'user-123', maestroId: 'leonardo' }),
+    );
+    await vi.waitFor(() => {
+      expect(vi.mocked(notifyParentOfCrisis)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(logSafetyEvent)).toHaveBeenCalledWith(
+        'crisis_detected',
+        'critical',
+        expect.objectContaining({ sessionId: 'conv-900' }),
+      );
+      expect(vi.mocked(escalateCrisisDetected)).toHaveBeenCalledWith(
+        'user-123',
+        'conv-900',
+        expect.objectContaining({ maestroId: 'leonardo' }),
+      );
+      expect(vi.mocked(notifyParentOfCrisis)).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'user-123', category: 'crisis', locale: 'it' }),
+      );
+    });
+  });
+
+  it('answers a provider self_harm block in the locale of the request', async () => {
+    vi.mocked(detectLocaleFromNextRequest).mockReturnValue('de');
+    vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
+      yield { type: 'content_filter', filteredCategories: ['self_harm'], promptLevel: true };
+      yield { type: 'done' };
+    } as never);
+
+    const response = await POST(
+      makeRequest({
+        messages: [{ role: 'user', content: 'I feel alone.' }],
+        systemPrompt: 'You are MirrorBuddy',
+        maestroId: 'leonardo',
+        conversationId: 'conv-901',
+      }),
+    );
+    const body = await readSSE(response);
+
+    vi.mocked(detectLocaleFromNextRequest).mockReturnValue('it');
+
+    expect(body).toContain('116 111');
+    expect(body).toContain('"category":"crisis"');
+    expect(body).not.toContain('19696');
+  });
+
+  it('answers an output-side self_harm filter with the refusal and no crisis side effects', async () => {
+    vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
+      yield { type: 'content', content: 'Nella storia ' };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'] };
+      yield { type: 'content_filter', filteredCategories: ['self_harm'] };
+      yield { type: 'done' };
+    } as never);
+
+    const response = await POST(
+      makeRequest({
+        messages: [{ role: 'user', content: 'Parlami della morte di Seneca' }],
+        systemPrompt: 'You are MirrorBuddy',
+        maestroId: 'leonardo',
+        conversationId: 'conv-902',
+      }),
+    );
+    const body = await readSSE(response);
+
+    expect(body).toContain(PROVIDER_FILTER_REFUSAL);
+    expect(body).not.toContain('"category":"crisis"');
+    expect(vi.mocked(recordContentFiltered)).not.toHaveBeenCalled();
+    expect(vi.mocked(logSafetyEvent)).not.toHaveBeenCalled();
+    expect(vi.mocked(notifyParentOfCrisis)).not.toHaveBeenCalled();
+  });
+
+  it('sends the shared Italian refusal (no English text, no crisis event) for other categories', async () => {
+    vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
+      yield { type: 'content_filter', filteredCategories: ['violence'] };
+      yield { type: 'done' };
+    } as never);
+
+    const response = await POST(
+      makeRequest({
+        messages: [{ role: 'user', content: 'Raccontami una storia' }],
+        systemPrompt: 'You are MirrorBuddy',
+        maestroId: 'leonardo',
+        conversationId: 'conv-901',
+      }),
+    );
+    const body = await readSSE(response);
+
+    expect(body).toContain(PROVIDER_FILTER_REFUSAL);
+    expect(body).not.toContain('I cannot respond');
+    expect(vi.mocked(logSafetyEvent)).not.toHaveBeenCalled();
   });
 });

@@ -5,7 +5,7 @@
 > Complete visual documentation of the MirrorBuddy platform architecture.
 > All diagrams are in Mermaid format for easy maintenance and version control.
 
-**Version**: 0.45.8
+**Version**: 0.45.9
 **Technical Layout Review**: 2026-09-14 (workspace paths, provider boundaries, tier caps, ADR relationships)
 **Release Boundary Review**: 2026-10-16 (single-model tiers, FightTheStroke Azure tenant, tool-request protocol; not production acceptance)
 **Release Boundary Review**: 2026-12-10 (v0.44.1 to 0.44.11: chat attachments, reply formatting, observability, staging keepalive and dependency updates; v0.44.12 version-only release reviewed; v0.44.13 dependency-override and tooling release reviewed (security pins, lint hardening, unused devDependencies removed, no app behavior change); v0.45.0 reviewed: login now requires a CSRF double-submit token and JSON-only auth bodies (sequence diagram §4 updated), search and homework-analyze routes removed (not documented), CI and lint hardening (no diagram nodes changed))
@@ -17,6 +17,7 @@
 **Release Boundary Review**: 2026-12-17 (v0.45.6 reviewed: mind maps move from the deprecated markmap 0.18 packages to @markmap/* 1.x, with keyboard navigation and screen-reader tree semantics rebuilt on the map's own tree; the mind map data model, the mindmap-plugin and Active Mindmap nodes are unchanged, and the new layout dependency d3-flextree (WTFPL) is allowed in dependency review; dependency overrides clear the new vite (one critical) and semver advisories; CI only: main runs now queue instead of cancelling each other, previously skipped tests run, visual comparisons and focus-group captures have their own jobs; no diagram nodes changed)
 **Release Boundary Review**: 2026-12-17 (v0.45.7 reviewed: the 20 admin billing browser tests (tiers, revenue, tax, feature flags) now run with the owned admin test session instead of being skipped, test files only; the pages they open read the database and call Stripe only from the tax sync action, which the tests never press; no app behaviour change; no diagram nodes changed)
 **Release Boundary Review**: 2026-12-31 (v0.45.8 reviewed: error reports now carry only an allowlist of HTTP headers, so the visitor's IP no longer reaches Sentry, and browser session replay is removed, which makes the data-residency node "Error traces (PII scrubbed)" true again; expected 401s (anonymous mind map request, unauthorised detailed health probe) are logged as info without the caller IP; the public privacy notice now states the existing Sentry (US) node with its DPA and SCC and the pseudonymous user ID it receives; dependency overrides clear the December advisories (domutils, tar, es-toolkit, mysql2, sanitize-html, minimatch, grpc-js, hono, plus ws, js-yaml, glob and parse5 found by the audit); skipped-test reasons name the missing tools; no diagram nodes changed)
+**Release Boundary Review**: 2027-01-01 (v0.45.9 reviewed: crisis detection also catches passive self-harm wording in the five locales; when the AI provider's own prompt filter blocks a message for self-harm, the student gets the crisis support reply with the same safety event, escalation and parent notification as the input filter, while a provider block of the model's output gets a short refusal without crisis side effects (safety diagram 19.1 gains the LLM → SafetyEvent edge); crisis replies and the parent crisis email follow the student's language with helplines checked against official sources, and the parent dashboard lists 112 instead of an untraceable number; safety-block logs no longer carry the client IP; build tooling uses the npm releases of math-codegen 0.4.4 and node-gyp 13.2.0 with the node-gyp patch removed; CI gains the read-only Azure deployment checks; the 2027-01-01 model review keeps gpt-6.1-sol and gpt-realtime-2.1 (ADR 0182 addendum); no other diagram nodes changed)
 **Update Policy**: Release owners review diagrams and explicitly update both version markers to `VERSION`. Checks never modify this file.
 
 This is a structural reference, not proof of a successful production release or
@@ -1686,6 +1687,7 @@ graph TB
 
     ContentFilter --> SafetyEvent
     Patterns --> SafetyEvent
+    LLM -->|provider self-harm block: crisis reply| SafetyEvent
     OutputFilter --> SafetyEvent
     SafetyEvent --> AdminDash
 ```
@@ -3583,7 +3585,7 @@ graph TB
 
 ---
 
-_Version: 0.45.8_
+_Version: 0.45.9_
 _Technical layout reviewed: 14 September 2026_
 _Generated from codebase analysis and ADR documentation_
 _Release owner updates both version markers after review; validation is read-only._

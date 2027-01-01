@@ -33,6 +33,7 @@ import {
   buildContext,
 } from '@/lib/safety';
 import { recordContentFiltered } from '@/lib/safety/server';
+import { createProviderFilterHandler } from '../crisis-side-effects';
 import { detectLocaleFromNextRequest } from '@/lib/i18n/locale-detection';
 import { pipe, withSentry, withCSRF } from '@/lib/api/middlewares';
 import { applyAgeGatePrompt } from '@/lib/conversation/age-gate-injector';
@@ -236,7 +237,7 @@ export const POST = pipe(
         locale: detectLocaleFromNextRequest(request),
       });
       if (safetyBlock) {
-        log.warn('Content blocked by safety filter', { clientId });
+        log.warn('Content blocked by safety filter', { category: safetyBlock.category });
         return createSSEResponse(async function* () {
           yield `data: ${JSON.stringify({ content: safetyBlock.response, blocked: true, category: safetyBlock.category })}\n\n`;
           yield 'data: [DONE]\n\n';
@@ -328,6 +329,14 @@ export const POST = pipe(
         ? new MidStreamBudgetTracker(userSettings.budgetLimit, userSettings.totalSpent, userId)
         : null;
 
+    const lastUserContent = messages.filter((m) => m.role === 'user').pop()?.content;
+    const handleProviderFilter = createProviderFilterHandler({
+      userId,
+      conversationId,
+      maestroId,
+      locale: detectLocaleFromNextRequest(request),
+      content: lastUserContent,
+    });
     const stream = new ReadableStream({
       async start(controller) {
         let totalTokens = 0;
@@ -376,9 +385,8 @@ export const POST = pipe(
                 );
               }
             } else if (chunk.type === 'content_filter') {
-              const msg = 'I cannot respond to this request due to content filtering.';
               controller.enqueue(
-                encoder.encode(`data: ${JSON.stringify({ content: msg, filtered: true })}\n\n`),
+                encoder.encode(`data: ${JSON.stringify(handleProviderFilter(chunk))}\n\n`),
               );
             } else if (chunk.type === 'usage' && chunk.usage) {
               totalTokens = chunk.usage.total_tokens;

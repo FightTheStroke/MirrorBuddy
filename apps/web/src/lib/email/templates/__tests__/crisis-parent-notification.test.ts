@@ -49,4 +49,25 @@ describe('buildCrisisParentEmail', () => {
       expect(email.text).not.toContain(RAW_USER_CRISIS_MESSAGE);
     },
   );
+
+  it.each([
+    ['en', ['116 123', '0800 1111', '1800 66 66 66']],
+    ['fr', ['119', '3114']],
+    ['es', ['900 20 20 10', '024']],
+  ] as const)('lists the verified helplines for %s and no unverified ones', (locale, numbers) => {
+    const email = buildCrisisParentEmail({
+      locale,
+      severity: 'critical',
+      timestamp: TEST_TIMESTAMP,
+      parentDashboardUrl: 'https://mirrorbuddy.it/parent-dashboard',
+    });
+    for (const n of numbers) {
+      expect(email.html).toContain(n);
+      expect(email.text).toContain(n);
+    }
+    for (const bad of ['1-800-422-4453', '741741', '0 800 235 236', '717 003 717']) {
+      expect(email.html).not.toContain(bad);
+      expect(email.text).not.toContain(bad);
+    }
+  });
 });
