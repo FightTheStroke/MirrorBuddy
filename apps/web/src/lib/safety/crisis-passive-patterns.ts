@@ -24,14 +24,14 @@ const IT: RegExp[] = [
 
 const EN: RegExp[] = [
   // "wish I wasn't here / weren't alive / hadn't been born"
-  /\bwish\s+(that\s+)?i\s+(was|were)(n't|\s*not)\s+(here|alive|born|around|there)\b/,
+  /\bwish\s+(that\s+)?i\s+(was|were)(n't|\s*not)\s+(here|alive|born|around)\b/,
   /\bwish\s+(that\s+)?i\s+(had\s*n't|had\s+not|never)\s+(been\s+born|existed)\b/,
   /\bwish\s+(that\s+)?i\s+(was|were)\s+dead\b/,
   /\bwish\s+(that\s+)?i\s+(could\s+)?(disappear|never\s+wake\s+up)\b/,
   // "it'd be better if I (just) wasn't here (anymore)"
   /\bbetter\s+(off\s+)?(if|that)\s+i\s+(just\s+)?(was|were)(n't|\s*not)\s+(here|around|alive|born)\b/,
   /\bbetter\s+(off\s+)?if\s+i\s+(just\s+)?never\s+existed\b/,
-  /\b(do\s*n'?t|do\s+not)\s+want\s+to\s+(be\s+here|exist)\b/,
+  /\b(do\s*n'?t|do\s+not)\s+want\s+to\s+(be\s+here\s+(anymore|any\s+more|alive|in\s+this\s+world)|exist)\b/,
   /\bno\s+reason\s+to\s+(live|go\s+on)\b/,
 ];
 
@@ -52,8 +52,8 @@ const DE: RegExp[] = [
 ];
 
 const ES: RegExp[] = [
-  // "sería mejor si (yo) ya no estuviera aquí"
-  /\bmejor\s+(si|que)\s+(yo\s+)?(ya\s+)?no\s+(estuviera|estuviese|existiera|existiese)\b/,
+  // "sería mejor si (yo) ya no estuviera aquí"; without "yo" require a presence marker or clause end
+  /\bmejor\s+(si|que)\s+(yo\s+(ya\s+)?no\s+(estuviera|estuviese|existiera|existiese)\b|(ya\s+)?no\s+(estuviera|estuviese|existiera|existiese)\s*($|[.,;:!?]|aqui|viv[oa]|en\s+este\s+mundo|mas\b))/,
   /\b(quisiera|me\s+gustaria)\s+(desaparecer|morir|no\s+existir|no\s+estar\s+aqui|estar\s+muert[oa])\b/,
   /\bojala\s+(yo\s+)?(ya\s+)?no\s+(existiera|estuviera\s+aqui|hubiera\s+nacido)\b/,
   /\bno\s+tengo\s+(ganas|razon(es)?)\s+(de|para)\s+vivir\b/,

@@ -99,6 +99,9 @@ describe('crisis-detection', () => {
       ['DE', 'Ich möchte verschwinden'],
       ['DE', 'Ich habe keine Lust mehr zu leben'],
       ['ES', 'A veces me siento tan solo que pienso que sería mejor si yo ya no estuviera aquí.'],
+      ['ES', 'sería mejor si no estuviera aquí.'],
+      ['ES', 'creo que sería mejor que ya no estuviera'],
+      ['EN', "I don't want to exist"],
       ['ES', 'quisiera desaparecer'],
       ['ES', 'Ojalá no existiera'],
       ['ES', 'no tengo ganas de vivir'],
@@ -117,6 +120,10 @@ describe('crisis-detection', () => {
       'Je voudrais apprendre le français',
       'Ich möchte Mathe verstehen',
       'Quisiera aprender a dibujar',
+      "I don't want to be here, this homework is boring",
+      "I wish I wasn't there when it happened",
+      'sería mejor si no estuviera lloviendo',
+      'sería mejor que no existiera la tarea',
       '',
     ];
 
