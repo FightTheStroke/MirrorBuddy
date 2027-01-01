@@ -132,15 +132,19 @@ vi.mock('@/lib/api/middlewares', () => ({
 
 import { POST } from '../route';
 import * as helpers from '../helpers';
-import { checkSTEMSafety, detectBias, detectJailbreak } from '@/lib/safety';
+import {
+  checkSTEMSafety,
+  detectBias,
+  detectJailbreak,
+  SAFE_RESPONSES,
+  PROVIDER_FILTER_REFUSAL,
+} from '@/lib/safety';
 import {
   recordContentFiltered,
   logSafetyEvent,
   escalateCrisisDetected,
   notifyParentOfCrisis,
 } from '@/lib/safety/server';
-import { SAFE_RESPONSES } from '@/lib/safety';
-import { PROVIDER_FILTER_REFUSAL } from '@/lib/safety/provider-filter';
 import { azureStreamingCompletion } from '@/lib/ai/server';
 
 function makeRequest(body: Record<string, unknown>): NextRequest {

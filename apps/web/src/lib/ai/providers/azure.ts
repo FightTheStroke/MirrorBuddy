@@ -1,7 +1,7 @@
 /** Azure OpenAI implementation with resilience (F-06). */
 
 import { logger } from '@/lib/logger';
-import { PROVIDER_FILTER_REFUSAL } from '@/lib/safety/provider-filter';
+import { PROVIDER_FILTER_REFUSAL } from '@/lib/safety';
 import { CircuitBreaker, withRetry } from '@/lib/resilience/circuit-breaker';
 import type { ProviderConfig, ChatCompletionResult, ToolCall, ToolDefinition } from './types';
 import { acceptsCustomTemperature, rememberTemperatureRefusal } from './temperature-support';
