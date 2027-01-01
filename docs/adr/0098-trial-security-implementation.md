@@ -226,7 +226,7 @@ export async function cleanupNurturingTrialSessions(): Promise<CleanupResult> {
 
 ### 5. Monthly IP Salt Rotation (F-05: Long-Term Rainbow Table Defense)
 
-> **Status (2027-01-01): never ran.** Vercel Cron calls the route with `GET`, but it only exports `POST`, so every monthly run since 2026-01-26 returned 405 and the salt has never rotated (production request log, 2027-01-01 00:00 UTC). No salt was ever emailed. Whether to retire the scheduled rotation (rotate only on a suspected leak), repair it as designed below, or automate it is pending the product owner's decision; until then nothing changes in production.
+> **Status (2027-01-01): never ran.** Vercel Cron calls the route with `GET`, but the route has only ever exported `POST` (every version since the cron was added on 2026-01-26), so no monthly run can succeed and the salt has never rotated. The production request log shows the 405 on 2027-01-01 00:00 UTC; Vercel keeps one day of logs, so earlier months are inferred from the code. No salt was ever emailed. Whether to retire the scheduled rotation (rotate only on a suspected leak), repair it as designed below, or automate it is pending the product owner's decision; until then nothing changes in production.
 
 **Problem**: Using same salt indefinitely enables attackers to build rainbow table over time.
 
