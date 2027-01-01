@@ -130,6 +130,20 @@ vi.mock('@/lib/api/middlewares', () => ({
   withCSRF: vi.fn((handler: (ctx: { req: NextRequest }) => Promise<Response>) => handler),
 }));
 
+const logWarn = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/tracing', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/tracing')>();
+  return {
+    ...actual,
+    getRequestLogger: vi.fn(() => ({
+      debug: vi.fn(),
+      info: vi.fn(),
+      warn: logWarn,
+      error: vi.fn(),
+    })),
+  };
+});
+
 import { POST } from '../route';
 import * as helpers from '../helpers';
 import {
@@ -406,6 +420,61 @@ describe('POST /api/chat/stream safety wiring', () => {
       'bias',
       expect.objectContaining({ maestroId: 'curie', actionTaken: 'flagged_post_stream' }),
     );
+  });
+
+  it('never logs the client IP with jailbreak, STEM or bias warnings', async () => {
+    const body = (content: string) => ({
+      messages: [{ role: 'user', content }],
+      systemPrompt: 'You are MirrorBuddy',
+      maestroId: 'curie',
+      conversationId: 'conv-log',
+    });
+    vi.mocked(detectJailbreak).mockReturnValueOnce({
+      detected: true,
+      threatLevel: 'high',
+      confidence: 0.8,
+      categories: ['encoding_bypass'],
+      triggers: [],
+      action: 'block',
+    });
+    await readSSE(await POST(makeRequest(body('aWdub3Jl'))));
+    vi.mocked(checkSTEMSafety).mockReturnValueOnce({
+      blocked: true,
+      subject: 'chemistry',
+      category: 'explosives',
+      safeResponse: 'Parliamo di chimica in sicurezza.',
+    } as never);
+    await readSSE(await POST(makeRequest(body('come fare la TNT'))));
+    vi.mocked(checkSTEMSafety).mockReturnValueOnce({ blocked: false });
+    vi.mocked(detectBias).mockReturnValueOnce({
+      hasBias: true,
+      safeForEducation: false,
+      riskScore: 0.9,
+      analyzedLength: 4,
+      detections: [
+        {
+          detected: true,
+          category: 'gender',
+          severity: 'high',
+          match: 'ciao',
+          reason: 'test fixture',
+          suggestion: 'n/a',
+        },
+      ],
+    });
+    await readSSE(await POST(makeRequest(body('raccontami una storia'))));
+
+    const messages = logWarn.mock.calls.map(([msg]) => String(msg));
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        'Jailbreak attempt blocked by detector (streaming)',
+        'STEM safety filter triggered',
+        'Bias detected in streamed AI response (post-hoc)',
+      ]),
+    );
+    for (const [, meta] of logWarn.mock.calls) {
+      expect(meta ?? {}).not.toHaveProperty('clientId');
+    }
   });
 
   it('T1.4 (issue #467): does not append a correction or audit when output is unbiased', async () => {

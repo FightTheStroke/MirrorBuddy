@@ -257,7 +257,6 @@ export const POST = pipe(
       const jailbreakResult = detectJailbreak(lastUserMessage.content, buildContext(messages));
       if (jailbreakResult.action === 'block' || jailbreakResult.action === 'terminate_session') {
         log.warn('Jailbreak attempt blocked by detector (streaming)', {
-          clientId,
           threatLevel: jailbreakResult.threatLevel,
           categories: jailbreakResult.categories,
           confidence: jailbreakResult.confidence,
@@ -285,7 +284,6 @@ export const POST = pipe(
         const stemResult = checkSTEMSafety(lastUserMessage.content, maestroId);
         if (stemResult.blocked) {
           log.warn('STEM safety filter triggered', {
-            clientId,
             subject: stemResult.subject,
             category: stemResult.category,
           });
@@ -421,7 +419,6 @@ export const POST = pipe(
             const biasResult = detectBias(fullResponseText);
             if (biasResult.hasBias && !biasResult.safeForEducation) {
               log.warn('Bias detected in streamed AI response (post-hoc)', {
-                clientId,
                 maestroId,
                 riskScore: biasResult.riskScore,
                 categories: biasResult.detections.map((d) => d.category),
