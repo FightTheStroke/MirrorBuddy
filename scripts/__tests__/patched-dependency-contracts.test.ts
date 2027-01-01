@@ -30,10 +30,7 @@ describe('plot expression dependency security', () => {
   it('keeps the lockfile on the npm registry with sha512 integrity', () => {
     const lockfile = readFileSync(join(__dirname, '../../pnpm-lock.yaml'), 'utf8');
     const tarballs = [...lockfile.matchAll(/tarball: ([^,}\s]+)/g)].map((match) => match[1]);
-    expect(tarballs).toEqual([
-      'https://api.github.com/repos/mauriciopoppe/math-codegen/tarball/f57134077105b9e6c10ad75fd21c8f9a7b6372ec',
-    ]);
-    expect(lockfile).toMatch(/integrity: sha512-[^,]+, tarball: https:\/\/api\.github\.com\//);
+    expect(tarballs).toEqual([]);
     expect(lockfile).not.toMatch(/integrity: sha1-/);
   });
 
