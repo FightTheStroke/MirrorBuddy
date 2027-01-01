@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Safety: when a student writes, in any of the five languages, that they would rather not be here, the tutor now recognises it and answers with the crisis support message instead of a refusal, and the same safety alerts as for other crisis messages reach the adults who oversee safety.
 - Safety: the crisis support message is now in the student's language, with helplines checked against official sources for the UK, Ireland, France, Switzerland, Germany, Austria and Spain; the email to parents no longer lists US numbers.
-- Privacy: safety-filter log lines no longer include the visitor's internet address.
+- Privacy: the log lines written when the content filter blocks a message, or when the AI provider blocks it for self-harm, no longer include the visitor's internet address.
 
 ## [0.45.8] - 2026-12-31
 
