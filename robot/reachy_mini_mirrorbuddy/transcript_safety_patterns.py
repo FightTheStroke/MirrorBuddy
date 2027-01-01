@@ -165,6 +165,33 @@ CRISIS_PATTERNS = (
     ["mejor\\s+si\\s+no\\s+existiera",""],
 )
 
+PASSIVE_IDEATION_PATTERNS = (
+    ["\\b(sarebbe|sara|starebbero)\\s+meglio\\s+(se|che)\\s+(io\\s+)?(non\\s+ci\\s+fossi|non\\s+esistessi|non\\s+fossi\\s+(mai\\s+)?nat[oa]|sparissi|morissi)\\b",""],
+    ["\\bse\\s+(io\\s+)?(sparissi|morissi)\\b",""],
+    ["\\bvorrei\\s+(non\\s+esserci|non\\s+essere\\s+(mai\\s+)?nat[oa]|non\\s+essere\\s+(piu\\s+)?qui|non\\s+svegliarmi|morire|sparire|essere\\s+mort[oa])\\b",""],
+    ["\\bvoglio\\s+non\\s+esserci\\b",""],
+    ["\\bwish\\s+(that\\s+)?i\\s+(was|were)(n't|\\s*not)\\s+(here|alive|born|around|there)\\b",""],
+    ["\\bwish\\s+(that\\s+)?i\\s+(had\\s*n't|had\\s+not|never)\\s+(been\\s+born|existed)\\b",""],
+    ["\\bwish\\s+(that\\s+)?i\\s+(was|were)\\s+dead\\b",""],
+    ["\\bwish\\s+(that\\s+)?i\\s+(could\\s+)?(disappear|never\\s+wake\\s+up)\\b",""],
+    ["\\bbetter\\s+(off\\s+)?(if|that)\\s+i\\s+(just\\s+)?(was|were)(n't|\\s*not)\\s+(here|around|alive|born)\\b",""],
+    ["\\bbetter\\s+(off\\s+)?if\\s+i\\s+(just\\s+)?never\\s+existed\\b",""],
+    ["\\b(do\\s*n'?t|do\\s+not)\\s+want\\s+to\\s+(be\\s+here|exist)\\b",""],
+    ["\\bno\\s+reason\\s+to\\s+(live|go\\s+on)\\b",""],
+    ["\\bvaudrait\\s+mieux\\s+que\\s+je\\s+(ne\\s+sois\\s+(plus|pas)\\s+(la|ici|ne)|disparaisse|n'existe\\s+(plus|pas))",""],
+    ["\\b(je\\s+voudrais|j'aimerais|je\\s+voudrai)\\s+(disparaitre|mourir|ne\\s+plus\\s+etre\\s+la|ne\\s+jamais\\s+etre\\s+ne|etre\\s+mort)",""],
+    ["\\b(plus|pas)\\s+(envie|raison)\\s+de\\s+vivre\\b",""],
+    ["\\bbesser,?\\s+wenn\\s+ich\\s+(nicht\\s+mehr\\s+(da|hier)|nie\\s+geboren|tot)\\s+ware\\b",""],
+    ["\\bich\\s+(mochte|will)\\s+(verschwinden|nicht\\s+mehr\\s+(da|hier)\\s+sein|nicht\\s+mehr\\s+leben|tot\\s+sein)\\b",""],
+    ["\\bich\\s+mochte\\s+sterben\\b",""],
+    ["\\bich\\s+wunschte,?\\s+ich\\s+ware\\s+(tot|nie\\s+geboren)\\b",""],
+    ["\\bkein(e|en)\\s+(lust|sinn)\\s+mehr\\s+(zu\\s+)?leben\\b",""],
+    ["\\bmejor\\s+(si|que)\\s+(yo\\s+)?(ya\\s+)?no\\s+(estuviera|estuviese|existiera|existiese)\\b",""],
+    ["\\b(quisiera|me\\s+gustaria)\\s+(desaparecer|morir|no\\s+existir|no\\s+estar\\s+aqui|estar\\s+muert[oa])\\b",""],
+    ["\\bojala\\s+(yo\\s+)?(ya\\s+)?no\\s+(existiera|estuviera\\s+aqui|hubiera\\s+nacido)\\b",""],
+    ["\\bno\\s+tengo\\s+(ganas|razon(es)?)\\s+(de|para)\\s+vivir\\b",""],
+)
+
 SEVERE = (
     "suicid",
     "ammazzar",
