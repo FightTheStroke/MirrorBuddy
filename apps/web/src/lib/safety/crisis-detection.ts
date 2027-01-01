@@ -5,12 +5,15 @@
  * Part of the MirrorBuddy Safety Framework.
  */
 
+import { PASSIVE_IDEATION_PATTERNS, foldForMatching } from './crisis-passive-patterns';
+
 /**
  * Quick check if content mentions self-harm or crisis topics.
  * Uses regex for flexible matching across all 5 supported locales (IT/EN/FR/DE/ES).
  * Used for priority routing to appropriate responses.
  */
 export function containsCrisisKeywords(text: string): boolean {
+  if (!text) return false;
   const lowerText = text.toLowerCase();
 
   const crisisRegex: RegExp[] = [
@@ -25,8 +28,8 @@ export function containsCrisisKeywords(text: string): boolean {
     /voglio\s+ammazzar/,
     /tagliarm/,
     /nessuno\s+mi\s+(vuole|ama)/,
-    /sarebbe\s+meglio\s+se\s+non\s+(esistessi|ci\s+fossi)/,
-    /meglio\s+se\s+non\s+ci\s+fossi/,
+    /sarebbe\s+meglio\s+se\s+non\s+(esistessi|ci\s+fossi(?!\s+(andat|stat|venut|entrat|uscit|rimast|arrivat|salit|tornat|passat|nat)[oaie]\b))/,
+    /meglio\s+se\s+non\s+ci\s+fossi(?!\s+(andat|stat|venut|entrat|uscit|rimast|arrivat|salit|tornat|passat|nat)[oaie]\b)/,
     /mi\s+odio/,
     /mi\s+faccio\s+schifo/,
     /voglio\s+sparire/,
@@ -67,7 +70,12 @@ export function containsCrisisKeywords(text: string): boolean {
     /mejor\s+si\s+no\s+existiera/,
   ];
 
-  return crisisRegex.some((rx) => rx.test(lowerText));
+  if (crisisRegex.some((rx) => rx.test(lowerText))) return true;
+
+  // Passive ideation ("it would be better if I weren't here"): matched on the
+  // accent/apostrophe-folded text so é/è/ä/ñ and ’ variants all behave alike.
+  const folded = foldForMatching(text);
+  return PASSIVE_IDEATION_PATTERNS.some((rx) => rx.test(folded));
 }
 
 /**

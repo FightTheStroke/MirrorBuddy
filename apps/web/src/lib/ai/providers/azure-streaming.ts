@@ -24,6 +24,8 @@ export interface StreamChunk {
   };
   error?: string;
   filteredCategories?: string[];
+  /** True only when the provider rejected the prompt itself (HTTP 400), not its own output. */
+  promptLevel?: boolean;
 }
 
 export interface StreamingOptions {
@@ -97,6 +99,7 @@ export async function* azureStreamingCompletion(
       yield {
         type: 'content_filter',
         filteredCategories: sanitized.filteredCategories ?? [],
+        promptLevel: true,
       };
       yield { type: 'done' };
       return;

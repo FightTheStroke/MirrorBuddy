@@ -41,6 +41,12 @@ export {
 export { SAFE_RESPONSES } from './content-filter-patterns';
 
 export {
+  PROVIDER_FILTER_REFUSAL,
+  resolveProviderFilterOutcome,
+  type ProviderFilterOutcome,
+} from './provider-filter';
+
+export {
   sanitizeOutput,
   needsSanitization,
   validateOutput,

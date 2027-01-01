@@ -47,7 +47,11 @@ const weightedNames = [
 ];
 const filters = load(safety + 'content-filter-patterns.ts', [...filterNames, 'SAFE_RESPONSES']);
 const { IT_CONTENT_PATTERNS } = load(safety + 'safety-patterns.ts', ['IT_CONTENT_PATTERNS']);
-const crisis = load(safety + 'crisis-detection.ts', ['containsCrisisKeywords']);
+const passive = load(safety + 'crisis-passive-patterns.ts', [
+  'PASSIVE_IDEATION_PATTERNS',
+  'foldForMatching',
+]);
+const crisis = load(safety + 'crisis-detection.ts', ['containsCrisisKeywords'], passive);
 const weighted = load(safety + 'jailbreak-detector/patterns.ts', weightedNames);
 const utils = load(safety + 'jailbreak-detector/utils.ts', [
   'detectEncoding',
@@ -95,6 +99,7 @@ if (process.argv.includes('--generate')) {
   let content = header;
   for (const name of filterNames) content += rows(name, filters[name].map(spec));
   content += rows('CRISIS_PATTERNS', crisisPatterns.map(spec));
+  content += rows('PASSIVE_IDEATION_PATTERNS', passive.PASSIVE_IDEATION_PATTERNS.map(spec));
   content += rows('SEVERE', IT_CONTENT_PATTERNS.severe);
   writeFileSync(
     resolve(root, 'robot/reachy_mini_mirrorbuddy/transcript_safety_patterns.py'),
@@ -121,6 +126,7 @@ if (process.argv.includes('--generate')) {
     JSON.stringify({
       content: filterNames.map((name) => [name, filters[name].length]),
       crisis: crisisPatterns.length,
+      passive: passive.PASSIVE_IDEATION_PATTERNS.length,
       severe: IT_CONTENT_PATTERNS.severe.length,
       weighted: weightedNames.map((name) => [name, weighted[name].length]),
     }),
@@ -130,6 +136,7 @@ if (process.argv.includes('--generate')) {
     JSON.stringify({
       filters: Object.fromEntries(filterNames.map((name) => [name, filters[name].map(spec)])),
       crisis: crisisPatterns.map(spec),
+      passive: passive.PASSIVE_IDEATION_PATTERNS.map(spec),
       severe: IT_CONTENT_PATTERNS.severe,
       weighted: weightedNames.map((name) =>
         weighted[name].map(({ pattern, weight }) => [...spec(pattern), weight]),

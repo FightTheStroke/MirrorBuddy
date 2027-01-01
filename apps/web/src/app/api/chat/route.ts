@@ -5,7 +5,7 @@
  * FEATURE: Function calling for tool execution (Issue #39)
  */
 
-import { NextResponse, after } from 'next/server';
+import { NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import {
   chatCompletion,
@@ -21,17 +21,16 @@ import {
   RATE_LIMITS,
   rateLimitResponse,
 } from '@/lib/rate-limit';
-import { filterInput, sanitizeOutput, detectBias, SAFE_RESPONSES } from '@/lib/safety';
+import {
+  filterInput,
+  sanitizeOutput,
+  detectBias,
+  SAFE_RESPONSES,
+  resolveProviderFilterOutcome,
+} from '@/lib/safety';
 import { checkSTEMSafety } from '@/lib/safety';
 import { detectJailbreak, getJailbreakResponse, buildContext } from '@/lib/safety';
-import {
-  recordMessage,
-  recordSessionStart,
-  logSafetyEvent,
-  recordComplianceCrisisDetected,
-  escalateCrisisDetected,
-  notifyParentOfCrisis,
-} from '@/lib/safety/server';
+import { recordMessage, recordSessionStart } from '@/lib/safety/server';
 import { analyzeIndependence } from '@/lib/gamification/independence-tracker';
 import { awardPoints } from '@/lib/gamification/db';
 import { CHAT_TOOL_DEFINITIONS } from '@/types/tools';
@@ -50,6 +49,7 @@ import { prisma } from '@/lib/db';
 import { applyAgeGatePrompt } from '@/lib/conversation/age-gate-injector';
 
 import { ChatRequest } from './types';
+import { recordProviderCrisis, runCrisisSideEffects } from './crisis-side-effects';
 import { TOOL_CONTEXT } from './constants';
 import { getDemoContext } from './helpers';
 import { extractUserIdWithCoppaCheck } from './auth-handler';
@@ -316,7 +316,6 @@ export const POST = pipe(
         (filterResult.action === 'block' || filterResult.action === 'redirect')
       ) {
         log.warn('Content blocked by safety filter', {
-          clientId,
           category: filterResult.category,
           severity: filterResult.severity,
         });
@@ -331,50 +330,13 @@ export const POST = pipe(
         // also returns 'redirect' for jailbreak, which must not trigger crisis
         // escalation or parent notification (review finding #458 F1).
         if (filterResult.category === 'crisis') {
-          // issue #468/D-61: crisis logging/escalation/notification must not
-          // be bare fire-and-forget `void` calls — on serverless the function
-          // can freeze right after the response is sent, silently dropping
-          // exactly the safety-critical writes this block exists for.
-          // `after()` keeps them alive past the response.
-          const runCrisisSideEffects = () =>
-            Promise.all([
-              logSafetyEvent('crisis_detected', 'critical', {
-                userId: userId || undefined,
-                sessionId: conversationId,
-                category: 'crisis',
-                contentSnippet: lastUserMessage.content.slice(0, 50),
-              }),
-              recordComplianceCrisisDetected('crisis_detected', {
-                sessionId: conversationId,
-                maestroId,
-              }),
-              escalateCrisisDetected(userId || 'anonymous', conversationId, {
-                contentSnippet: lastUserMessage.content.slice(0, 50),
-                maestroId,
-              }),
-              // Notify parent/guardian of crisis
-              userId
-                ? notifyParentOfCrisis({
-                    userId,
-                    category: 'crisis',
-                    severity: 'critical',
-                    maestroId,
-                    timestamp: new Date(),
-                    locale: detectLocaleFromNextRequest(request),
-                  })
-                : Promise.resolve(),
-            ]);
-          try {
-            after(() =>
-              runCrisisSideEffects().catch(() => {
-                // Crisis logging must never crash the main flow
-              }),
-            );
-          } catch {
-            // after() throws outside a request-scoped execution context
-            // (e.g. a test run) — fall back to fire-and-forget.
-            void runCrisisSideEffects().catch(() => {});
-          }
+          runCrisisSideEffects({
+            userId,
+            conversationId,
+            maestroId,
+            locale: detectLocaleFromNextRequest(request),
+            content: lastUserMessage.content,
+          });
         }
 
         const response = NextResponse.json({
@@ -561,6 +523,32 @@ export const POST = pipe(
         toolCallNames: result.tool_calls?.map((tc) => tc.function.name) || [],
         contentLength: result.content?.length || 0,
       });
+
+      // The provider's own content filter blocked the reply. If it flagged
+      // self-harm the student must get the crisis support response (and human
+      // oversight a safety event), not a cold refusal.
+      if (result.contentFiltered) {
+        const outcome = resolveProviderFilterOutcome(result.filteredCategories);
+        if (outcome.isCrisis) {
+          log.warn('Provider content filter flagged self-harm');
+          recordProviderCrisis({
+            userId,
+            conversationId,
+            maestroId,
+            locale: detectLocaleFromNextRequest(request),
+            content: lastUserMessage?.content,
+          });
+          const response = NextResponse.json({
+            content: outcome.response,
+            provider: 'safety_filter',
+            model: 'content-filter',
+            blocked: true,
+            category: 'crisis',
+          });
+          response.headers.set('X-Request-ID', getRequestId(request));
+          return response;
+        }
+      }
 
       // Handle tool calls
       if (result.tool_calls && result.tool_calls.length > 0) {
