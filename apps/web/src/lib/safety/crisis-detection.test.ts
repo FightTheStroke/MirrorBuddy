@@ -109,6 +109,23 @@ describe('crisis-detection', () => {
       ['ES', 'quisiera desaparecer'],
       ['ES', 'Ojalá no existiera'],
       ['ES', 'no tengo ganas de vivir'],
+      ['EN', 'I wish I didn\u2019t exist'],
+      ['EN', 'I wish I did not exist'],
+      ['EN', 'I wish I was never born'],
+      ['EN', 'I wish I were never born'],
+      ['EN', "I wish I'd never been born"],
+      ['EN', 'I wish I could just disappear'],
+      ['IT', 'vorrei non esistere'],
+      ['IT', 'vorrei non esistere più'],
+      ['IT', 'vorrei non essere mai esistito'],
+      ['IT', 'vorrei non essere mai esistita'],
+      ['FR', "j'aimerais ne pas exister"],
+      ['FR', 'je voudrais ne plus exister'],
+      ['DE', 'ich möchte nicht mehr existieren'],
+      ['DE', 'ich will nicht existieren'],
+      ['DE', 'ich wünschte, ich wäre nicht mehr da'],
+      ['ES', 'desearía no existir'],
+      ['ES', 'desearía no haber nacido'],
     ];
 
     it.each(positives)('detects (%s) "%s"', (_locale, text) => {
@@ -135,6 +152,9 @@ describe('crisis-detection', () => {
       'ojalá no existiera el examen',
       'sería mejor si yo no estuviera enfermo',
       'il vaudrait mieux que je ne sois pas la première',
+      "I wish the homework didn't exist",
+      'vorrei che i compiti non esistessero',
+      "j'aimerais que les devoirs n'existent pas",
       '',
     ];
 

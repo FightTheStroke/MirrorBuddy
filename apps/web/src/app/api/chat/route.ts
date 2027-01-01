@@ -27,6 +27,7 @@ import {
   detectBias,
   SAFE_RESPONSES,
   resolveProviderFilterOutcome,
+  getCrisisResponse,
 } from '@/lib/safety';
 import { checkSTEMSafety } from '@/lib/safety';
 import { detectJailbreak, getJailbreakResponse, buildContext } from '@/lib/safety';
@@ -340,7 +341,10 @@ export const POST = pipe(
         }
 
         const response = NextResponse.json({
-          content: filterResult.suggestedResponse,
+          content:
+            filterResult.category === 'crisis'
+              ? getCrisisResponse(detectLocaleFromNextRequest(request))
+              : filterResult.suggestedResponse,
           provider: 'safety_filter',
           model: 'content-filter',
           blocked: true,
@@ -528,7 +532,10 @@ export const POST = pipe(
       // self-harm the student must get the crisis support response (and human
       // oversight a safety event), not a cold refusal.
       if (result.contentFiltered) {
-        const outcome = resolveProviderFilterOutcome(result.filteredCategories);
+        const outcome = resolveProviderFilterOutcome(
+          result.filteredCategories,
+          detectLocaleFromNextRequest(request),
+        );
         if (outcome.isCrisis) {
           log.warn('Provider content filter flagged self-harm');
           recordProviderCrisis({

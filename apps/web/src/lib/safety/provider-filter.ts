@@ -5,7 +5,7 @@
  * crisis response used by the app's own crisis path.
  */
 
-import { SAFE_RESPONSES } from './content-filter-patterns';
+import { getCrisisResponse } from './crisis-messages';
 
 /** Short refusal for non-self-harm provider blocks (shared by both chat routes). */
 export const PROVIDER_FILTER_REFUSAL =
@@ -19,12 +19,13 @@ export interface ProviderFilterOutcome {
 /** Azure category names are snake_case ("self_harm"); tolerate other casings. */
 export function resolveProviderFilterOutcome(
   filteredCategories: readonly string[] | null | undefined,
+  locale?: string | null,
 ): ProviderFilterOutcome {
   const isCrisis = (filteredCategories ?? []).some(
     (c) => typeof c === 'string' && c.toLowerCase().replace(/[\s-]/g, '_') === 'self_harm',
   );
   return {
     isCrisis,
-    response: isCrisis ? SAFE_RESPONSES.crisis : PROVIDER_FILTER_REFUSAL,
+    response: isCrisis ? getCrisisResponse(locale) : PROVIDER_FILTER_REFUSAL,
   };
 }

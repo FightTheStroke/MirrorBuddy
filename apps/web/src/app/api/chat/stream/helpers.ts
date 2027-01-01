@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { logger } from '@/lib/logger';
 import { validateAuth } from '@/lib/auth/server';
 import { canAccessFullFeatures } from '@/lib/compliance/server';
-import { filterInput } from '@/lib/safety';
+import { filterInput, getCrisisResponse } from '@/lib/safety';
 import { loadPreviousContext } from '@/lib/conversation/memory-loader';
 import { enhanceSystemPrompt } from '@/lib/conversation/prompt-enhancer';
 import { buildRAGFragment } from './rag-context';
@@ -169,7 +169,10 @@ export function checkInputSafety(
     }
     return {
       blocked: true,
-      response: filterResult.suggestedResponse || 'Content blocked.',
+      response:
+        filterResult.category === 'crisis'
+          ? getCrisisResponse(context?.locale)
+          : filterResult.suggestedResponse || 'Content blocked.',
       category: filterResult.category,
     };
   }
