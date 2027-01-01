@@ -72,6 +72,8 @@ Wrong pattern causes all images to 307 redirect to `/it/*.png` -> 404.
 | trial-nurturing  | 0 9 \* \* \*   | CRON_SECRET |
 | rotate-ip-salt   | 0 0 1 \* \*    | CRON_SECRET |
 
+`rotate-ip-salt` has never run: the route accepts only `POST` while Vercel Cron sends `GET` (405). Decision pending, see ADR 0098 §5.
+
 ## Build Command
 
 ```bash

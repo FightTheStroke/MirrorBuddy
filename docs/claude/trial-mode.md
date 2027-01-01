@@ -26,7 +26,7 @@
 ## Session Tracking
 
 - Visitor identified by httpOnly cookie (`mirrorbuddy-visitor-id`) + salted IP hash
-- IP hashing: `SHA-256(ip + IP_HASH_SALT)` -- salt rotated monthly via cron
+- IP hashing: `SHA-256(ip + IP_HASH_SALT)` -- the monthly rotation cron has never run (GET → 405; ADR 0098 §5 status)
 - Cookie clearing alone does not reset limits (IP hash persists server-side)
 - Global budget cap: EUR 100/month across all trials (Redis-backed)
 
@@ -74,11 +74,11 @@ former `<TrialConsentGate>` component was replaced by the app-wide
 | `src/lib/trial/anti-abuse.ts`              | Abuse scoring and blocking    |
 | `src/lib/trial/trial-cleanup.ts`           | 30/90-day retention cleanup   |
 | `src/app/api/trial/session/route.ts`       | Session API (consent + abuse) |
-| `src/app/api/cron/rotate-ip-salt/route.ts` | Monthly salt rotation         |
+| `src/app/api/cron/rotate-ip-salt/route.ts` | Salt rotation (never ran)     |
 
 ## Env Vars
 
-`IP_HASH_SALT` (32+ chars, rotate monthly), `CRON_SECRET`, `RESEND_API_KEY`
+`IP_HASH_SALT` (32+ chars; monthly rotation never ran, see ADR 0098 §5), `CRON_SECRET`, `RESEND_API_KEY`
 
 ## See Also
 

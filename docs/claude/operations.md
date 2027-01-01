@@ -156,6 +156,8 @@ named-query and driver-code diagnostics rather than guessing a query rewrite.
 
 All cron jobs require `Authorization: Bearer {CRON_SECRET}` header.
 
+`rotate-ip-salt` has never run: the route accepts only `POST` while Vercel Cron sends `GET` (405). Decision pending, see ADR 0098 §5.
+
 **Test locally**: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/{job}`
 
 ## Service Limits Dashboard
