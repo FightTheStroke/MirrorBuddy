@@ -137,12 +137,34 @@ vi.mock('@/lib/safety', async (importOriginal) => {
     ...actual,
     detectJailbreak: vi.fn(),
     detectBias: vi.fn(),
+    checkSTEMSafety: vi.fn(actual.checkSTEMSafety),
+    sanitizeOutput: vi.fn(actual.sanitizeOutput),
+  };
+});
+
+const logWarn = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/tracing', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/tracing')>();
+  return {
+    ...actual,
+    getRequestLogger: vi.fn(() => ({
+      debug: vi.fn(),
+      info: vi.fn(),
+      warn: logWarn,
+      error: vi.fn(),
+    })),
   };
 });
 
 import { POST } from '../route';
 import { chatCompletion } from '@/lib/ai/server';
-import { detectJailbreak, detectBias, type JailbreakDetection } from '@/lib/safety';
+import {
+  detectJailbreak,
+  detectBias,
+  checkSTEMSafety,
+  sanitizeOutput,
+  type JailbreakDetection,
+} from '@/lib/safety';
 import { recordContentFiltered } from '@/lib/safety/server';
 import { listConversationAttachments } from '@/lib/conversation/attachments/server';
 import { buildAllContexts } from '../context-builders';
@@ -217,6 +239,50 @@ describe('POST /api/chat jailbreak input gate (T1.5)', () => {
       'jailbreak',
       expect.objectContaining({ actionTaken: 'blocked', maestroId: 'leonardo' }),
     );
+  });
+
+  it('never logs the client IP with jailbreak, STEM, sanitizer or bias warnings', async () => {
+    vi.mocked(detectJailbreak).mockReturnValueOnce({
+      ...NO_JAILBREAK,
+      detected: true,
+      threatLevel: 'high',
+      action: 'block',
+    });
+    await POST(makeRequest(BENIGN_BODY));
+    vi.mocked(checkSTEMSafety).mockReturnValueOnce({
+      blocked: true,
+      subject: 'chemistry',
+      category: 'explosives',
+      safeResponse: 'Parliamo di chimica in sicurezza.',
+    } as never);
+    await POST(makeRequest(BENIGN_BODY));
+    vi.mocked(sanitizeOutput).mockReturnValueOnce({
+      text: 'Le frazioni rappresentano parti di un intero.',
+      modified: true,
+      issuesFound: 1,
+      categories: ['pii'],
+    } as never);
+    vi.mocked(detectBias).mockReturnValueOnce({
+      ...SAFE_OUTPUT_BIAS,
+      hasBias: true,
+      riskScore: 0.9,
+      detections: [{ category: 'gender' }],
+      safeForEducation: false,
+    } as never);
+    await POST(makeRequest(BENIGN_BODY));
+
+    const messages = logWarn.mock.calls.map(([msg]) => String(msg));
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        'Jailbreak attempt blocked by detector',
+        'STEM safety filter triggered',
+        'Output sanitized',
+        'Bias detected in AI response',
+      ]),
+    );
+    for (const [, meta] of logWarn.mock.calls) {
+      expect(meta ?? {}).not.toHaveProperty('clientId');
+    }
   });
 
   it('blocks a critical (terminate_session) jailbreak', async () => {
