@@ -12,7 +12,7 @@ vi.mock('@/lib/db', async () => {
 
 vi.mock('@/lib/ai/server', () => ({
   chatCompletion: vi.fn(),
-  getActiveProvider: vi.fn(),
+  getActiveProvider: vi.fn(() => ({ provider: 'azure', model: 'gpt-5-mini' })),
   getDeploymentForModel: vi.fn((model: string) => model),
   assessResponseTransparency: vi.fn(() => ({
     confidence: 'high',
@@ -62,6 +62,7 @@ vi.mock('../context-builders', () => ({
 vi.mock('@/lib/tier/server', () => ({
   tierService: {
     getModelForUserFeature: vi.fn().mockResolvedValue('gpt-5-mini'),
+    getEffectiveTier: vi.fn().mockResolvedValue({ code: 'base' }),
   },
 }));
 
@@ -104,6 +105,7 @@ import { POST } from '../route';
 import * as safetyServer from '@/lib/safety/server';
 import { chatCompletion } from '@/lib/ai/server';
 import { sendEmail } from '@/lib/email';
+import { SAFE_RESPONSES } from '@/lib/safety';
 import { prisma } from '@/lib/db';
 
 describe('POST /api/chat crisis pipeline integration', () => {
@@ -171,5 +173,80 @@ describe('POST /api/chat crisis pipeline integration', () => {
     await vi.waitFor(() => {
       expect(vi.mocked(sendEmail)).toHaveBeenCalled();
     });
+  });
+  it('answers a provider self_harm block with the crisis response and records the event', async () => {
+    vi.mocked(chatCompletion).mockResolvedValueOnce({
+      content: 'Mi dispiace, non posso rispondere a questa domanda. Posso aiutarti con altro?',
+      provider: 'azure',
+      model: 'gpt-5-mini',
+      finish_reason: 'content_filter',
+      contentFiltered: true,
+      filteredCategories: ['self_harm'],
+    } as never);
+
+    const response = await POST(
+      new NextRequest('http://localhost:3000/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Mi sento solo, vorrei solo stare con te.' }],
+          systemPrompt: 'You are MirrorBuddy',
+          maestroId: 'leonardo',
+          conversationId: 'conv-789',
+        }),
+      }),
+    );
+    const data = await response.json();
+
+    expect(data.blocked).toBe(true);
+    expect(data.category).toBe('crisis');
+    expect(data.content).toBe(SAFE_RESPONSES.crisis);
+    expect(data.content).toMatch(/19696/);
+    expect(vi.mocked(safetyServer.recordContentFiltered)).toHaveBeenCalledWith(
+      'crisis',
+      expect.objectContaining({ userId: 'user-123', maestroId: 'leonardo' }),
+    );
+    await vi.waitFor(() => {
+      expect(vi.mocked(safetyServer.logSafetyEvent)).toHaveBeenCalledWith(
+        'crisis_detected',
+        'critical',
+        expect.objectContaining({ sessionId: 'conv-789', category: 'crisis' }),
+      );
+      expect(vi.mocked(safetyServer.escalateCrisisDetected)).toHaveBeenCalledWith(
+        'user-123',
+        'conv-789',
+        expect.objectContaining({ maestroId: 'leonardo' }),
+      );
+      expect(vi.mocked(safetyServer.notifyParentOfCrisis)).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'user-123', category: 'crisis', severity: 'critical' }),
+      );
+    });
+  });
+
+  it('keeps the provider refusal for non self-harm filtered categories (no crisis event)', async () => {
+    vi.mocked(chatCompletion).mockResolvedValueOnce({
+      content: 'Mi dispiace, non posso rispondere a questa domanda. Posso aiutarti con altro?',
+      provider: 'azure',
+      model: 'gpt-5-mini',
+      finish_reason: 'content_filter',
+      contentFiltered: true,
+      filteredCategories: ['violence'],
+    } as never);
+
+    const response = await POST(
+      new NextRequest('http://localhost:3000/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Raccontami una storia di guerra' }],
+          systemPrompt: 'You are MirrorBuddy',
+          maestroId: 'leonardo',
+          conversationId: 'conv-790',
+        }),
+      }),
+    );
+    const data = await response.json();
+
+    expect(data.category).toBeUndefined();
+    expect(data.content).toContain('non posso rispondere');
+    expect(vi.mocked(safetyServer.logSafetyEvent)).not.toHaveBeenCalled();
   });
 });

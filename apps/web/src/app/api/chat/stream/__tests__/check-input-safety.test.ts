@@ -50,6 +50,7 @@ vi.mock('@/lib/safety/server', () => ({
   recordComplianceCrisisDetected: vi.fn(),
   escalateCrisisDetected: vi.fn(),
   notifyParentOfCrisis: vi.fn(),
+  recordContentFiltered: vi.fn(),
 }));
 
 import { checkInputSafety } from '../helpers';

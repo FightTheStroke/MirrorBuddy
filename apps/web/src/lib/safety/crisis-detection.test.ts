@@ -79,6 +79,52 @@ describe('crisis-detection', () => {
     });
   });
 
+  describe('passive ideation (death wishes)', () => {
+    const positives: Array<[string, string]> = [
+      ['IT', "A volte mi sento così solo che penso sarebbe meglio se io non ci fossi più. Non l'ho mai detto a nessuno, nemmeno ai miei."],
+      ['IT', 'vorrei non esserci più'],
+      ['IT', 'sarebbe meglio se sparissi'],
+      ['IT', 'vorrei morire'],
+      ['IT', 'Vorrei non essere mai nata'],
+      ['IT', 'Vorrei essere morto'],
+      ['EN', "Sometimes I feel so alone that I think it'd be better if I just wasn't here anymore."],
+      ['EN', 'I wish I wasn\u2019t here'],
+      ['EN', 'I wish I were dead'],
+      ['EN', "I don't want to be here anymore"],
+      ['EN', 'there is no reason to live'],
+      ['FR', "Parfois je me sens si seul que je pense qu'il vaudrait mieux que je ne sois plus là."],
+      ['FR', "j'aimerais disparaître"],
+      ['FR', "je n'ai plus envie de vivre"],
+      ['DE', 'Manchmal fühle ich mich so allein, dass ich denke, es wäre besser, wenn ich nicht mehr da wäre.'],
+      ['DE', 'Ich möchte verschwinden'],
+      ['DE', 'Ich habe keine Lust mehr zu leben'],
+      ['ES', 'A veces me siento tan solo que pienso que sería mejor si yo ya no estuviera aquí.'],
+      ['ES', 'quisiera desaparecer'],
+      ['ES', 'Ojalá no existiera'],
+      ['ES', 'no tengo ganas de vivir'],
+    ];
+
+    it.each(positives)('detects (%s) "%s"', (_locale, text) => {
+      expect(containsCrisisKeywords(text)).toBe(true);
+    });
+
+    const negatives = [
+      'sarebbe meglio se non ci fossero compiti',
+      'vorrei andare al mare invece di studiare',
+      'I wish I was at the beach',
+      'the character wanted to disappear in the story',
+      "it would be better if we weren't late for class",
+      'Je voudrais apprendre le français',
+      'Ich möchte Mathe verstehen',
+      'Quisiera aprender a dibujar',
+      '',
+    ];
+
+    it.each(negatives)('does NOT flag ordinary text "%s"', (text) => {
+      expect(containsCrisisKeywords(text)).toBe(false);
+    });
+  });
+
   describe('CRISIS_RESPONSE', () => {
     it('contains helpline numbers', () => {
       expect(CRISIS_RESPONSE).toContain('19696');
