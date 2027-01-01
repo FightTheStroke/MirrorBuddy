@@ -8,7 +8,7 @@
  * - Severity banner
  * - Timestamp
  * - Generic description
- * - Helpline numbers (IT: Telefono Azzurro 19696, Telefono Amico 02 2327 2327)
+ * - Helpline numbers per locale (official sources only; en = UK/Ireland)
  * - Recommended actions
  * - Link to parent dashboard
  */
@@ -58,8 +58,9 @@ const STRINGS: Record<string, Record<string, string>> = {
       "MirrorBuddy's safety system detected a message that may indicate emotional distress or a crisis situation.",
     privacyNote: 'For privacy reasons, we do not include the message content in this email.',
     helplineTitle: 'Immediate Support Numbers',
-    helpline1: 'Childhelp National Child Abuse Hotline: 1-800-4-A-CHILD (1-800-422-4453)',
-    helpline2: 'Crisis Text Line: Text HOME to 741741',
+    helpline1: 'Samaritans (UK): 116 123 — free, 24/7, also if you are worried about someone else',
+    helpline2:
+      'Childline: 0800 1111 (UK) · 1800 66 66 66 (Ireland) — free, 24/7, for children and young people',
     actionsTitle: 'Recommended Actions',
     action1: 'Talk to your child in a calm and supportive environment',
     action2: 'Contact a school counselor or trusted professional',
@@ -85,7 +86,7 @@ const STRINGS: Record<string, Record<string, string>> = {
       "Pour des raisons de confidentialité, nous n'incluons pas le contenu du message dans cet email.",
     helplineTitle: 'Numéros de Soutien Immédiat',
     helpline1: 'Allo Enfance en Danger: 119 (24/7)',
-    helpline2: 'Fil Santé Jeunes: 0 800 235 236',
+    helpline2: 'Prévention du suicide: 3114 (gratuit, 24h/24, 7j/7)',
     actionsTitle: 'Actions Recommandées',
     action1: 'Parlez à votre enfant dans un environnement calme et bienveillant',
     action2: 'Contactez un conseiller scolaire ou un professionnel de confiance',
@@ -138,7 +139,7 @@ const STRINGS: Record<string, Record<string, string>> = {
     privacyNote: 'Por razones de privacidad, no incluimos el contenido del mensaje en este correo.',
     helplineTitle: 'Números de Apoyo Inmediato',
     helpline1: 'ANAR: 900 20 20 10',
-    helpline2: 'Teléfono de la Esperanza: 717 003 717',
+    helpline2: 'Línea 024 de atención a la conducta suicida (gratuita, 24 horas)',
     actionsTitle: 'Acciones Recomendadas',
     action1: 'Hable con su hijo en un ambiente tranquilo y de apoyo',
     action2: 'Contacte al consejero escolar o un profesional de confianza',

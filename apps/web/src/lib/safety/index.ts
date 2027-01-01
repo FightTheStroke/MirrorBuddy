@@ -39,6 +39,7 @@ export {
 } from './content-filter-core';
 
 export { SAFE_RESPONSES } from './content-filter-patterns';
+export { getCrisisResponse } from './crisis-messages';
 
 export {
   PROVIDER_FILTER_REFUSAL,

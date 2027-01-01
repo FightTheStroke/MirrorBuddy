@@ -7,7 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Safety: when a student writes, in any of the five languages, that they would rather not be here, the tutor now recognises it and answers with the crisis support message (for now in Italian, with the Italian helpline) instead of a refusal, and the same safety alerts as for other crisis messages reach the adults who oversee safety.
+- Safety: when a student writes, in any of the five languages, that they would rather not be here, the tutor now recognises it and answers with the crisis support message instead of a refusal, and the same safety alerts as for other crisis messages reach the adults who oversee safety.
+- Safety: the crisis support message is now in the student's language, with helplines checked against official sources for the UK, Ireland, France, Switzerland, Germany, Austria and Spain; the email to parents no longer lists US numbers.
 
 ## [0.45.8] - 2026-12-31
 

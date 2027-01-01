@@ -92,7 +92,7 @@ export function recordProviderCrisis(ctx: ProviderCrisisContext): void {
 export function createProviderFilterHandler(ctx: ProviderCrisisContext) {
   let crisisHandled = false;
   return (chunk: { filteredCategories?: string[]; promptLevel?: boolean }) => {
-    const outcome = resolveProviderFilterOutcome(chunk.filteredCategories);
+    const outcome = resolveProviderFilterOutcome(chunk.filteredCategories, ctx.locale);
     const isCrisis = outcome.isCrisis && chunk.promptLevel === true;
     if (isCrisis && !crisisHandled) {
       crisisHandled = true;

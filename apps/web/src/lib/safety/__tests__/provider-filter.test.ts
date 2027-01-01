@@ -25,4 +25,10 @@ describe('resolveProviderFilterOutcome', () => {
     expect(outcome.isCrisis).toBe(false);
     expect(outcome.response).toBe(PROVIDER_FILTER_REFUSAL);
   });
+
+  it('answers self_harm blocks in the student locale', () => {
+    expect(resolveProviderFilterOutcome(['self_harm'], 'en').response).toContain('0800 1111');
+    expect(resolveProviderFilterOutcome(['self_harm'], 'es').response).toContain('024');
+    expect(resolveProviderFilterOutcome(['self_harm']).response).toBe(SAFE_RESPONSES.crisis);
+  });
 });

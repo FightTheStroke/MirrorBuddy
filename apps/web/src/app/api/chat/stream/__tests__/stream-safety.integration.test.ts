@@ -146,10 +146,12 @@ import {
   notifyParentOfCrisis,
 } from '@/lib/safety/server';
 import { azureStreamingCompletion } from '@/lib/ai/server';
+import { detectLocaleFromNextRequest } from '@/lib/i18n/locale-detection';
 
-function makeRequest(body: Record<string, unknown>): NextRequest {
+function makeRequest(body: Record<string, unknown>, headers?: Record<string, string>): NextRequest {
   return new NextRequest('http://localhost:3000/api/chat/stream', {
     method: 'POST',
+    headers,
     body: JSON.stringify(body),
   });
 }
@@ -470,6 +472,30 @@ describe('POST /api/chat/stream safety wiring', () => {
         expect.objectContaining({ userId: 'user-123', category: 'crisis', locale: 'it' }),
       );
     });
+  });
+
+  it('answers a provider self_harm block in the locale of the request', async () => {
+    vi.mocked(detectLocaleFromNextRequest).mockReturnValue('de');
+    vi.mocked(azureStreamingCompletion).mockImplementationOnce(async function* () {
+      yield { type: 'content_filter', filteredCategories: ['self_harm'], promptLevel: true };
+      yield { type: 'done' };
+    } as never);
+
+    const response = await POST(
+      makeRequest({
+        messages: [{ role: 'user', content: 'I feel alone.' }],
+        systemPrompt: 'You are MirrorBuddy',
+        maestroId: 'leonardo',
+        conversationId: 'conv-901',
+      }),
+    );
+    const body = await readSSE(response);
+
+    vi.mocked(detectLocaleFromNextRequest).mockReturnValue('it');
+
+    expect(body).toContain('116 111');
+    expect(body).toContain('"category":"crisis"');
+    expect(body).not.toContain('19696');
   });
 
   it('answers an output-side self_harm filter with the refusal and no crisis side effects', async () => {

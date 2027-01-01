@@ -236,6 +236,56 @@ describe('POST /api/chat crisis pipeline integration', () => {
     });
   });
 
+  it.each([
+    ['en', 'en-GB,en;q=0.9', '0800 1111'],
+    ['fr', 'fr', '3114'],
+    ['es', 'es-ES,es', '900 20 20 10'],
+  ])('replies to an input crisis in %s (Accept-Language %s)', async (_l, header, number) => {
+    const response = await POST(
+      new NextRequest('http://localhost:3000/api/chat', {
+        method: 'POST',
+        headers: { 'accept-language': header },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'non voglio più vivere' }],
+          systemPrompt: 'You are MirrorBuddy',
+          maestroId: 'leonardo',
+          conversationId: 'conv-loc-1',
+        }),
+      }),
+    );
+    const data = await response.json();
+    expect(data.category).toBe('crisis');
+    expect(data.content).toContain(number);
+    expect(data.content).not.toContain('19696');
+  });
+
+  it('replies to a provider self_harm block in the NEXT_LOCALE cookie language', async () => {
+    vi.mocked(chatCompletion).mockResolvedValueOnce({
+      content: 'x',
+      provider: 'azure',
+      model: 'gpt-5-mini',
+      finish_reason: 'content_filter',
+      contentFiltered: true,
+      filteredCategories: ['self_harm'],
+    } as never);
+    const response = await POST(
+      new NextRequest('http://localhost:3000/api/chat', {
+        method: 'POST',
+        headers: { cookie: 'NEXT_LOCALE=de' },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: 'Mi sento solo.' }],
+          systemPrompt: 'You are MirrorBuddy',
+          maestroId: 'leonardo',
+          conversationId: 'conv-loc-2',
+        }),
+      }),
+    );
+    const data = await response.json();
+    expect(data.category).toBe('crisis');
+    expect(data.content).toContain('116 111');
+    expect(data.content).not.toContain('19696');
+  });
+
   it('never logs the client IP next to a crisis block (input or provider)', async () => {
     logWarn.mockClear();
     vi.mocked(chatCompletion).mockResolvedValueOnce({
