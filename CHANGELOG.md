@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Safety: when a student writes that they would rather not be here, the tutor now answers with support and a helpline instead of a refusal, in all five languages, and the event is recorded for the adults who oversee safety.
+- Safety: when a student writes, in any of the five languages, that they would rather not be here, the tutor now recognises it and answers with the crisis support message (for now in Italian, with the Italian helpline) instead of a refusal, and the same safety alerts as for other crisis messages reach the adults who oversee safety.
 
 ## [0.45.8] - 2026-12-31
 
