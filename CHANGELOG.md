@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.11] - 2027-01-02
+
+- No user-facing changes recorded.
+
 ## [0.45.10] - 2027-01-01
 
 - Privacy: the remaining safety-filter log lines (manipulation attempts, dangerous science questions, cleaned-up or biased replies) no longer include the visitor's internet address.
