@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Voice: the welcome narration now uses a newer speech model, because the previous one is retired on 20 January. The new model is told to read the text exactly as written, so it speaks the sentence instead of answering it.
+- Voice: the welcome narration now uses a newer speech model, because the previous one is retired on 20 January. The new model is told to read the text exactly as written, so it speaks the sentence instead of answering it. The last welcome sentence no longer says the child's name aloud, so no personal data reaches this model, which Azure only offers outside the EU data zone.
 
 ## [0.45.10] - 2027-01-01
 

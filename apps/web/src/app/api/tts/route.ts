@@ -193,7 +193,7 @@ async function generateOpenAITTS(text: string, voice: TTSVoice): Promise<ArrayBu
  * Generate speech from text using OpenAI TTS.
  * Returns audio/mpeg stream.
  */
-type TTSResidency = 'azure-eu' | 'openai-global';
+type TTSResidency = 'azure-eu' | 'azure-global' | 'openai-global';
 
 interface TTSOutcome {
   audio: ArrayBuffer;
@@ -205,6 +205,7 @@ interface TTSOutcome {
 }
 
 function residencyOf(provider: Exclude<TTSProviderType, null>): TTSResidency {
+  if (provider === 'azure-audio-1.5') return 'azure-global'; // Azure offers it only as GlobalStandard
   return provider === 'openai' ? 'openai-global' : 'azure-eu';
 }
 
@@ -240,9 +241,8 @@ async function generateSpeechWithFallback(
   const served = (servedBy: Exclude<TTSProviderType, null>, audio: ArrayBuffer): TTSOutcome => {
     const residency = residencyOf(servedBy);
     if (servedBy !== provider) {
-      const leftTheEu = residency === 'openai-global' && residencyOf(provider) === 'azure-eu';
-      logger[leftTheEu ? 'error' : 'warn'](
-        leftTheEu
+      logger[servedBy === 'openai' ? 'error' : 'warn'](
+        servedBy === 'openai'
           ? '[TTS] fell back OUT of the EU: text was sent to api.openai.com'
           : '[TTS] fell back to a different Azure deployment',
         { requested: provider, servedBy, residency },

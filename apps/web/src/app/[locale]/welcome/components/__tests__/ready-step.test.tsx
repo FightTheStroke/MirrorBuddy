@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   updateProfile: vi.fn(),
   push: vi.fn(),
+  tts: vi.fn(),
 }));
 vi.mock('@/lib/auth', () => ({
   csrfFetch: mocks.csrf,
@@ -27,10 +28,12 @@ vi.mock('@/lib/stores', () => ({
 }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('@/lib/hooks/use-onboarding-tts', () => ({
-  useOnboardingTTS: () => ({ isPlaying: false, stop: vi.fn() }),
-  ONBOARDING_SCRIPTS: { ready: () => 'Ready' },
-}));
+vi.mock('@/lib/hooks/use-onboarding-tts', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/hooks/use-onboarding-tts')>(
+    '@/lib/hooks/use-onboarding-tts',
+  );
+  return { useOnboardingTTS: mocks.tts, ONBOARDING_SCRIPTS: actual.ONBOARDING_SCRIPTS };
+});
 vi.mock('@/lib/stores/onboarding-store', () => ({
   useOnboardingStore: vi.fn(),
 }));
@@ -38,6 +41,7 @@ vi.mock('@/lib/stores/onboarding-store', () => ({
 const complete = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.tts.mockReturnValue({ isPlaying: false, stop: vi.fn() });
   mocks.csrf.mockResolvedValue(Response.json({ success: true }));
   mocks.refresh.mockResolvedValue(undefined);
   vi.mocked(useOnboardingStore).mockReturnValue({
@@ -50,6 +54,20 @@ beforeEach(() => {
   });
 });
 afterEach(cleanup);
+
+describe('ReadyStep narration', () => {
+  it('never sends the student name to the speech model', () => {
+    vi.mocked(useOnboardingStore).mockReturnValue({
+      ...useOnboardingStore(),
+      data: { name: 'Giulietta', age: 15, schoolLevel: 'superiore' },
+    });
+    render(<ReadyStep />);
+
+    const narrated = String(mocks.tts.mock.calls[0]?.[0]?.text);
+    expect(narrated.length).toBeGreaterThan(0);
+    expect(narrated).not.toContain('Giulietta');
+  });
+});
 
 describe('ReadyStep persistence', () => {
   it('persists the declared age before acknowledging completion or navigating', async () => {

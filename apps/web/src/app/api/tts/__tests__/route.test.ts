@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Buffer } from 'buffer';
-import { POST } from '../route';
+import { GET, POST } from '../route';
 import type { FeatureFlagCheckResult, KnownFeatureFlag } from '@/lib/feature-flags/types';
 import { isFeatureEnabled } from '@/lib/feature-flags/feature-flags-service';
 
@@ -144,8 +144,17 @@ describe('/api/tts POST - provider selection', () => {
     });
 
     expect(response.status).toBe(200);
+    expect(response.headers.get('X-TTS-Data-Residency')).toBe('azure-global');
     const buffer = new Uint8Array(await response.arrayBuffer());
     expect(Array.from(buffer)).toEqual(Array.from(audioBytes));
+  });
+
+  it('GET reports azure-global when gpt-audio-1.5 is configured', async () => {
+    setTtsAudio15Flag(true);
+
+    const body = await (await GET(createRequest({}) as any)).json();
+
+    expect(body.residency).toBe('azure-global');
   });
 
   it('falls back to tts-hd when gpt-audio-1.5 fails at runtime (#216)', async () => {

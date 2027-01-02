@@ -21,10 +21,10 @@ export function ReadyStep(_props: ReadyStepProps) {
   const t = useTranslations('welcome.ready');
   const { data, isReplayMode, isVoiceMuted, setVoiceMuted } = useOnboardingStore();
 
-  // Auto-speak Melissa's ready message (personalized with name)
+  // Auto-speak Melissa's ready message (not personalized: no name goes to the global speech model)
   const { isPlaying, stop } = useOnboardingTTS({
     autoSpeak: !isVoiceMuted,
-    text: ONBOARDING_SCRIPTS.ready(data.name),
+    text: ONBOARDING_SCRIPTS.ready,
     delay: 500,
   });
 
