@@ -45,7 +45,9 @@ describe('openSessionWithEuSpeech', () => {
   it('flags language-teacher subjects so Speech is skipped', async () => {
     session.decideEuSpeech.mockResolvedValue(null);
     await openSessionWithEuSpeech(Promise.resolve(token), ctx({ subject: 'english' }));
-    expect(session.decideEuSpeech).toHaveBeenCalledWith(expect.anything(), { languageTeacher: true });
+    expect(session.decideEuSpeech).toHaveBeenCalledWith(expect.anything(), {
+      languageTeacher: true,
+    });
   });
 
   it('starts Speech on the shared stream after the config when a token was obtained', async () => {
@@ -56,7 +58,9 @@ describe('openSessionWithEuSpeech', () => {
     expect(session.startEuSpeech).toHaveBeenCalledWith(
       expect.objectContaining({ token, stream, locale: 'it' }),
     );
-    const { onFallback } = session.startEuSpeech.mock.calls[0][0] as { onFallback: () => void };
+    const { onFallback } = (
+      session.startEuSpeech.mock.calls as unknown as [[{ onFallback: () => void }]]
+    )[0][0];
     onFallback();
     expect(c.sendSessionConfig).toHaveBeenCalledTimes(2);
   });
