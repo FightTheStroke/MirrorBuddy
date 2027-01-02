@@ -6,11 +6,18 @@
  * from leaving every refusal-only voice check green.
  */
 
-import { test, expect, type APIRequestContext } from './fixtures';
+import {
+  test,
+  authenticatedTest,
+  expect,
+  hasProdTestAuthCookie,
+  type APIRequestContext,
+} from './fixtures';
 import { connectVoiceThroughRelay } from './voice-realtime-probe';
 
 const TOKEN_START_BUDGET_MS = 15_000;
 const WEBRTC_HANDSHAKE_BUDGET_MS = 10_000;
+const MIN_NARRATION_BYTES = 1_000;
 
 async function obtainCsrfToken(request: APIRequestContext): Promise<string | undefined> {
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -126,5 +133,38 @@ test.describe('PROD-SMOKE: Voice & Realtime', () => {
     expect(res.status()).toBe(200);
     const body = await res.json();
     expect(body.version).toBeTruthy();
+  });
+});
+
+authenticatedTest.describe('PROD-SMOKE: Welcome narration', () => {
+  authenticatedTest.describe.configure({ retries: 0 });
+  authenticatedTest.skip(!hasProdTestAuthCookie, 'Production test auth cookie is not available');
+
+  authenticatedTest('TTS speaks a fixed app sentence with gpt-audio-1.5', async ({ page }) => {
+    const request = page.context().request;
+    const csrfToken = await obtainCsrfToken(request);
+    if (!csrfToken) throw new Error('no CSRF token was issued');
+
+    const res = await request.post('/api/tts', {
+      headers: { 'X-CSRF-Token': csrfToken },
+      data: { text: 'Ciao! Benvenuto in MirrorBuddy.', voice: 'shimmer' },
+      timeout: 30_000,
+    });
+
+    expect(
+      res.status(),
+      `the welcome narration is silent for students (HTTP ${res.status()}). Likely causes: ` +
+        'AZURE_OPENAI_AUDIO_DEPLOYMENT is missing or wrong, the gpt-audio deployment is down, ' +
+        'or the tts_audio_15 flag is off.',
+    ).toBe(200);
+    expect(res.headers()['content-type']).toContain('audio/mpeg');
+    expect((await res.body()).length, 'the narration audio is empty or truncated').toBeGreaterThan(
+      MIN_NARRATION_BYTES,
+    );
+    expect(
+      res.headers()['x-tts-provider'],
+      'the narration fell back to another provider; tts-hd retires on 2027-01-20',
+    ).toBe('azure-audio-1.5');
+    expect(res.headers()['x-tts-data-residency']).toBe('azure-global');
   });
 });
