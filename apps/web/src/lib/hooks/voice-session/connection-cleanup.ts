@@ -7,6 +7,7 @@
 
 import { useCallback } from 'react';
 import { clientLogger as logger } from '@/lib/logger/client';
+import { stopEuSpeech } from '@/lib/voice/eu-speech/eu-speech-session';
 import type { ConnectionRefs } from './connection-types';
 
 /**
@@ -19,6 +20,8 @@ export function useDisconnect(
 ) {
   return useCallback(() => {
     logger.debug('[VoiceSession] Disconnecting...');
+
+    stopEuSpeech();
 
     // Cancel input level monitoring animation frame
     if (refs.animationFrameRef.current) {

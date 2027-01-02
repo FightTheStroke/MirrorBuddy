@@ -93,6 +93,10 @@ export async function startEuSpeech(deps: StartDeps): Promise<void> {
   if (mode === 'pending') mode = 'active';
 }
 
+export function markEuSpeechFailed(): void {
+  mode = 'failed';
+}
+
 export function feedAssistantEvent(event: Record<string, unknown>): void {
   if (!echo) return;
   const type = event.type;

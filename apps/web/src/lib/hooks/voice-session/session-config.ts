@@ -23,6 +23,7 @@ import {
 import { getAdaptiveVadConfig, formatVadConfigForLogging } from './adaptive-vad';
 import { normalizeVoiceLocale } from './voice-locale';
 import { isFeatureEnabled } from '@/lib/feature-flags/client';
+import { isEuSpeechTranscriptionActive } from '@/lib/voice/eu-speech/eu-speech-session';
 
 export { useSendGreeting } from './send-greeting';
 
@@ -172,6 +173,8 @@ export function useSendSessionConfig(
             ...withPrompt(TRANSCRIPTION_PROMPTS[userLanguage] || TRANSCRIPTION_PROMPTS.it),
           }),
     };
+    // EU Speech (browser) owns the student's transcription: realtime must not also transcribe.
+    const realtimeTranscription = isEuSpeechTranscriptionActive() ? {} : null;
     const turnDetectionConfig = {
       type: 'server_vad' as const,
       threshold: vadConfig.threshold,
@@ -198,7 +201,7 @@ export function useSendSessionConfig(
                   noise_reduction: {
                     type: options.noiseReductionType || vadConfig.noise_reduction,
                   },
-                  transcription: transcriptionConfig,
+                  ...(realtimeTranscription ?? { transcription: transcriptionConfig }),
                   turn_detection: turnDetectionConfig,
                 },
               },
@@ -209,7 +212,7 @@ export function useSendSessionConfig(
               input_audio_noise_reduction: {
                 type: options.noiseReductionType || vadConfig.noise_reduction,
               },
-              input_audio_transcription: transcriptionConfig,
+              ...(realtimeTranscription ?? { input_audio_transcription: transcriptionConfig }),
               turn_detection: turnDetectionConfig,
             }),
       },
