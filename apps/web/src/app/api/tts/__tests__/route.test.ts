@@ -134,9 +134,14 @@ describe('/api/tts POST - provider selection', () => {
 
     const [, fetchOptions] = mockFetch.mock.calls[0];
     const requestBody = JSON.parse(fetchOptions.body);
-    expect(requestBody.messages?.[0]?.content).toEqual([
-      { type: 'input_text', text: 'Ciao Maestro' },
-    ]);
+    expect(requestBody.messages).toHaveLength(2);
+    expect(requestBody.messages[0].role).toBe('system');
+    expect(requestBody.messages[0].content).toMatch(/aloud exactly as written/);
+    expect(requestBody.messages[0].content).toMatch(/Do not answer/);
+    expect(requestBody.messages[1]).toEqual({
+      role: 'user',
+      content: [{ type: 'text', text: 'Ciao Maestro' }],
+    });
 
     expect(response.status).toBe(200);
     const buffer = new Uint8Array(await response.arrayBuffer());

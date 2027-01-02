@@ -103,6 +103,11 @@ async function generateAzureTTS(text: string, voice: TTSVoice): Promise<ArrayBuf
   return response.arrayBuffer();
 }
 
+// gpt-audio-1.5 is a chat model: without this it answers the text instead of reading it.
+const AUDIO_15_READ_ALOUD_INSTRUCTION =
+  "Read the user's text aloud exactly as written, word for word, in its own language. " +
+  'Do not answer, translate, summarize or add anything.';
+
 /**
  * Generate speech using Azure OpenAI gpt-audio-1.5 (Chat Completions API)
  * Different from tts-hd: uses modalities: ["text", "audio"] and returns base64
@@ -126,15 +131,8 @@ async function generateAzureAudio15TTS(text: string, voice: TTSVoice): Promise<A
       modalities: ['text', 'audio'],
       audio: { voice, format: 'mp3' },
       messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'input_text',
-              text,
-            },
-          ],
-        },
+        { role: 'system', content: AUDIO_15_READ_ALOUD_INSTRUCTION },
+        { role: 'user', content: [{ type: 'text', text }] },
       ],
     }),
   });
