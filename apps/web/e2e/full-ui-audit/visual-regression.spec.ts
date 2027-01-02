@@ -28,7 +28,11 @@ async function expectScreenshot(page: Page, name: string) {
   for (const label of await versions.all()) {
     await expect(label).toHaveText(`v${expectedVersion}`);
   }
-  // Release numbers intentionally differ; verify them separately before masking.
+  // Release numbers change length, which would resize the mask box (and the label's
+  // container); swap in a fixed placeholder after verifying so the masked area is constant.
+  await versions.evaluateAll((elements) => {
+    for (const element of elements) element.textContent = 'v0.0.0';
+  });
   await expect(page).toHaveScreenshot(name, { mask: [versions] });
 }
 
