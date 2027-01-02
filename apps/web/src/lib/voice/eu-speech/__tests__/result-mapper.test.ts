@@ -11,7 +11,7 @@ const recognized = (text: string) => ({
 
 describe('createResultMapper', () => {
   it('maps a final result to the realtime user-transcript event', () => {
-    const map = createResultMapper({ isAssistantSpeaking: () => false });
+    const map = createResultMapper({ isEcho: () => false });
     expect(map.final(recognized('Ciao maestro'))).toEqual({
       type: 'conversation.item.input_audio_transcription.completed',
       item_id: 'eu-speech-1',
@@ -22,34 +22,23 @@ describe('createResultMapper', () => {
   });
 
   it('keeps the crisis text intact so existing detection fires', () => {
-    const map = createResultMapper({ isAssistantSpeaking: () => false });
+    const map = createResultMapper({ isEcho: () => false });
     const ev = map.final(recognized('A volte penso che sarebbe meglio se io non ci fossi più.'));
     expect(containsCrisisKeywords(String(ev?.transcript))).toBe(true);
   });
 
   it('ignores no-match, cancelled and empty results', () => {
-    const map = createResultMapper({ isAssistantSpeaking: () => false });
+    const map = createResultMapper({ isEcho: () => false });
     expect(map.final({ reason: 'NoMatch', text: '', offsetTicks: 0 })).toBeNull();
     expect(map.final({ reason: 'Canceled', text: 'x', offsetTicks: 0 })).toBeNull();
     expect(map.final(recognized('   '))).toBeNull();
     expect(map.final(recognized(undefined as unknown as string))).toBeNull();
   });
 
-  it('drops results heard while the tutor is speaking (echo)', () => {
-    let speaking = true;
-    const map = createResultMapper({ isAssistantSpeaking: () => speaking });
+  it('drops results the echo filter flags and keeps the rest', () => {
+    const map = createResultMapper({ isEcho: (t) => t === 'Eco del tutor' });
     expect(map.final(recognized('Eco del tutor'))).toBeNull();
-    speaking = false;
     expect(map.final(recognized('Risposta vera'))).not.toBeNull();
-  });
-
-  it('maps interim results to a delta event without advancing the item id', () => {
-    const map = createResultMapper({ isAssistantSpeaking: () => false });
-    expect(map.interim('Ciao ma')).toMatchObject({
-      type: 'conversation.item.input_audio_transcription.delta',
-      delta: 'Ciao ma',
-    });
-    expect(map.interim('')).toBeNull();
   });
 });
 

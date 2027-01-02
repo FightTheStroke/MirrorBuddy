@@ -17,14 +17,9 @@ export interface UserTranscriptEvent extends Record<string, unknown> {
   transcript: string;
 }
 
-export interface UserTranscriptDeltaEvent extends Record<string, unknown> {
-  type: 'conversation.item.input_audio_transcription.delta';
-  delta: string;
-}
-
 export interface ResultMapperOptions {
-  /** True while the tutor's audio is playing: anything heard then is treated as echo. */
-  isAssistantSpeaking: () => boolean;
+  /** True when the recognized text is the tutor's own voice picked up by the microphone. */
+  isEcho: (text: string) => boolean;
 }
 
 export function createResultMapper(options: ResultMapperOptions) {
@@ -33,7 +28,7 @@ export function createResultMapper(options: ResultMapperOptions) {
     final(result: SpeechResultLike): UserTranscriptEvent | null {
       if (result.reason !== 'RecognizedSpeech') return null;
       const transcript = typeof result.text === 'string' ? result.text.trim() : '';
-      if (!transcript || options.isAssistantSpeaking()) return null;
+      if (!transcript || options.isEcho(transcript)) return null;
       counter += 1;
       return {
         type: 'conversation.item.input_audio_transcription.completed',
@@ -41,11 +36,6 @@ export function createResultMapper(options: ResultMapperOptions) {
         content_index: 0,
         transcript,
       };
-    },
-    interim(text: string | null | undefined): UserTranscriptDeltaEvent | null {
-      const delta = typeof text === 'string' ? text.trim() : '';
-      if (!delta || options.isAssistantSpeaking()) return null;
-      return { type: 'conversation.item.input_audio_transcription.delta', delta };
     },
   };
 }
