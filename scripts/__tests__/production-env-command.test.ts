@@ -101,6 +101,7 @@ describe('existing publication and deployment wiring', () => {
     ]);
     const registered = [...(registry ?? '').matchAll(/"([A-Z0-9_]+)"/g)].map((match) => match[1]);
     expect(registered.filter((name) => !known.has(name))).toEqual([]);
+    expect(registered).not.toContain('AZURE_OPENAI_TTS_DEPLOYMENT');
   });
 
   it('retains earlier local phases and requires authenticated metadata in both cloud gates', () => {
