@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const csrfFetch = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/auth/csrf-client', () => ({ csrfFetch }));
+vi.mock('@/lib/auth', () => ({ csrfFetch }));
 
 import { fetchSpeechToken, SpeechDisabledError, resetSpeechTokenClient } from '../token-client';
 

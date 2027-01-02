@@ -1,4 +1,4 @@
-import { csrfFetch } from '@/lib/auth/csrf-client';
+import { csrfFetch } from '@/lib/auth';
 
 export interface SpeechToken {
   token: string;

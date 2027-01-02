@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { containsCrisisKeywords } from '@/lib/safety/crisis-detection';
+import { containsCrisisKeywords } from '@/lib/safety';
 import { createResultMapper } from '../result-mapper';
 import { speechLocaleFor, phraseHintsFor } from '../locale';
 
