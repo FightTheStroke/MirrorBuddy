@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Buffer } from 'buffer';
-import { POST } from '../route';
+import { GET, POST } from '../route';
 import type { FeatureFlagCheckResult, KnownFeatureFlag } from '@/lib/feature-flags/types';
 import { isFeatureEnabled } from '@/lib/feature-flags/feature-flags-service';
 
@@ -134,13 +134,27 @@ describe('/api/tts POST - provider selection', () => {
 
     const [, fetchOptions] = mockFetch.mock.calls[0];
     const requestBody = JSON.parse(fetchOptions.body);
-    expect(requestBody.messages?.[0]?.content).toEqual([
-      { type: 'input_text', text: 'Ciao Maestro' },
-    ]);
+    expect(requestBody.messages).toHaveLength(2);
+    expect(requestBody.messages[0].role).toBe('system');
+    expect(requestBody.messages[0].content).toMatch(/aloud exactly as written/);
+    expect(requestBody.messages[0].content).toMatch(/Do not answer/);
+    expect(requestBody.messages[1]).toEqual({
+      role: 'user',
+      content: [{ type: 'text', text: 'Ciao Maestro' }],
+    });
 
     expect(response.status).toBe(200);
+    expect(response.headers.get('X-TTS-Data-Residency')).toBe('azure-global');
     const buffer = new Uint8Array(await response.arrayBuffer());
     expect(Array.from(buffer)).toEqual(Array.from(audioBytes));
+  });
+
+  it('GET reports azure-global when gpt-audio-1.5 is configured', async () => {
+    setTtsAudio15Flag(true);
+
+    const body = await (await GET(createRequest({}) as any)).json();
+
+    expect(body.residency).toBe('azure-global');
   });
 
   it('falls back to tts-hd when gpt-audio-1.5 fails at runtime (#216)', async () => {

@@ -97,7 +97,7 @@
 
 **Underlying Model**: Azure OpenAI GPT-5-mini (primary), GPT-5.2-edu (education tier), GPT-5.2-chat (pro tier) — trained on diverse web and academic corpus
 
-**Voice Models**: GPT-Realtime-1.5 (v2026-02-23, live voice via WebRTC), GPT-Audio-1.5 (v2026-02-23, TTS via Chat Completions API). Deployed in Sweden Central (GDPR-compliant). See ADR 0159.
+**Voice Models**: GPT-Realtime-1.5 (v2026-02-23, live voice via WebRTC), GPT-Audio-1.5 (v2026-02-23, TTS via Chat Completions API). GPT-Realtime-1.5 is deployed in Sweden Central (GDPR-compliant); GPT-Audio-1.5 is a Global deployment on the Sweden Central resource, used for the fixed onboarding narration only, with no personal data. See ADR 0159 and ADR 0183.
 
 **MirrorBuddy Enhancement**:
 

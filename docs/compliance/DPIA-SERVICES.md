@@ -52,6 +52,8 @@ Supabase poses minimal risk to data subjects. All data remains within EU jurisdi
 | **Sub-Processors** | Microsoft Azure infrastructure (EU regions only) |
 | **Residual Risk** | 🟢 **NEGLIGIBLE** - EU-only processing, no data retention, enterprise-grade security |
 
+**Exception (2027-01-02):** the fixed onboarding narration is synthesized by `gpt-audio-1.5`, which Azure offers only as a Global deployment (no EU data zone). No personal data is sent (the narration no longer includes the student's name); processing of that fixed text may occur outside the EU. `/api/tts` reports this as `X-TTS-Data-Residency: azure-global`.
+
 ### Assessment
 
 Azure OpenAI configured for EU-only deployment eliminates international transfer risk. Data processed entirely within GDPR jurisdiction (West Europe for chat, Sweden Central for voice). Zero-day retention policy means no conversation data persisted by Microsoft. All AI processing occurs in real-time without storage. Enterprise-grade security includes TLS 1.3 encryption, Azure Private Link isolation, and Microsoft Entra ID authentication.

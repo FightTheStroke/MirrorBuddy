@@ -47,6 +47,12 @@ closed because that tenant did not exist. It now exists and is used.
    `gpt-audio-1.5` is not provisioned: without `AZURE_OPENAI_AUDIO_DEPLOYMENT`
    the TTS route uses `tts-hd`.
 
+   Update 2027-01-02: `tts`/`tts-hd` retire on 2027-01-20. Deployment
+   `gpt-audio-15` (`gpt-audio-1.5` 2026-02-23, GlobalStandard: no EU data zone
+   exists) now serves `/api/tts` for the fixed onboarding narration only, which
+   carries no personal data. Responses report `X-TTS-Data-Residency:
+   azure-global`; `tts-hd` stays the fallback until retirement.
+
 2. **Secrets.** Key Vault `kv-mirrorbuddy-fts` (RBAC, purge protection) in the
    same group replaces `kv-virtualbpm-prod` for MirrorBuddy. The February 2026
    `.env` backup was copied as `mirrorbuddy-env-backup-2026-02-15-historical`

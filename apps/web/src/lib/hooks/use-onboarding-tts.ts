@@ -193,7 +193,7 @@ Ogni professore che incontrerai è un esperto che ti guiderà con passione.`,
 Sono personaggi storici incredibili, ognuno esperto nella sua materia.
 Puoi scegliere chi vuoi in base a cosa stai studiando. Ti aiuteranno a capire tutto in modo semplice e divertente!`,
 
-  ready: (name: string) =>
-    `Fantastico ${name}! Sei pronto per iniziare questa avventura!
+  // Fixed text on purpose: the speech model is a global (non-EU) deployment, so no name is sent.
+  ready: `Fantastico! Sei pronto per iniziare questa avventura!
 Ricorda: io sono sempre qui se hai bisogno. Adesso vai a esplorare, e buon divertimento!`,
 };

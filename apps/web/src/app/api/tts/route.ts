@@ -103,6 +103,11 @@ async function generateAzureTTS(text: string, voice: TTSVoice): Promise<ArrayBuf
   return response.arrayBuffer();
 }
 
+// gpt-audio-1.5 is a chat model: without this it answers the text instead of reading it.
+const AUDIO_15_READ_ALOUD_INSTRUCTION =
+  "Read the user's text aloud exactly as written, word for word, in its own language. " +
+  'Do not answer, translate, summarize or add anything.';
+
 /**
  * Generate speech using Azure OpenAI gpt-audio-1.5 (Chat Completions API)
  * Different from tts-hd: uses modalities: ["text", "audio"] and returns base64
@@ -126,15 +131,8 @@ async function generateAzureAudio15TTS(text: string, voice: TTSVoice): Promise<A
       modalities: ['text', 'audio'],
       audio: { voice, format: 'mp3' },
       messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'input_text',
-              text,
-            },
-          ],
-        },
+        { role: 'system', content: AUDIO_15_READ_ALOUD_INSTRUCTION },
+        { role: 'user', content: [{ type: 'text', text }] },
       ],
     }),
   });
@@ -195,7 +193,7 @@ async function generateOpenAITTS(text: string, voice: TTSVoice): Promise<ArrayBu
  * Generate speech from text using OpenAI TTS.
  * Returns audio/mpeg stream.
  */
-type TTSResidency = 'azure-eu' | 'openai-global';
+type TTSResidency = 'azure-eu' | 'azure-global' | 'openai-global';
 
 interface TTSOutcome {
   audio: ArrayBuffer;
@@ -207,6 +205,7 @@ interface TTSOutcome {
 }
 
 function residencyOf(provider: Exclude<TTSProviderType, null>): TTSResidency {
+  if (provider === 'azure-audio-1.5') return 'azure-global'; // Azure offers it only as GlobalStandard
   return provider === 'openai' ? 'openai-global' : 'azure-eu';
 }
 
@@ -242,9 +241,8 @@ async function generateSpeechWithFallback(
   const served = (servedBy: Exclude<TTSProviderType, null>, audio: ArrayBuffer): TTSOutcome => {
     const residency = residencyOf(servedBy);
     if (servedBy !== provider) {
-      const leftTheEu = residency === 'openai-global' && residencyOf(provider) === 'azure-eu';
-      logger[leftTheEu ? 'error' : 'warn'](
-        leftTheEu
+      logger[servedBy === 'openai' ? 'error' : 'warn'](
+        servedBy === 'openai'
           ? '[TTS] fell back OUT of the EU: text was sent to api.openai.com'
           : '[TTS] fell back to a different Azure deployment',
         { requested: provider, servedBy, residency },
