@@ -13,6 +13,9 @@ import { createWebRTCConnection } from './webrtc-connection';
 import { handleWebRTCTrack } from './webrtc-handlers';
 import type { ConnectionRefs } from './connection-types';
 import { getHeartbeatIntervalWithJitter } from './constants';
+import { useSettingsStore, useVoiceSessionStore } from '@/lib/stores';
+import { preflightEuSpeech, feedAssistantEvent } from '@/lib/voice/eu-speech/eu-speech-session';
+import { openSessionWithEuSpeech } from './eu-speech-wiring';
 import { isWebRTCSupported } from './webrtc-support';
 import { getDeviceInfo, getWebRTCCapabilities } from './voice-error-logger';
 import { logVoiceDiagnosticsReport } from './voice-diagnostics';
@@ -167,6 +170,8 @@ async function connectWebRTC(
   getCachedToken?: () => Promise<string | null>,
 ): Promise<void> {
   logger.debug('[VoiceSession] Using WebRTC transport');
+  const euPreflight = preflightEuSpeech();
+  euPreflight.catch(() => undefined);
 
   const result = await createWebRTCConnection({
     maestro,
@@ -196,6 +201,7 @@ async function connectWebRTC(
       options.onError?.(error);
     },
     onDataChannelMessage: (event) => {
+      feedAssistantEvent(event);
       if (refs.handleServerEventRef.current) {
         refs.handleServerEventRef.current(event);
       } else {
@@ -207,11 +213,15 @@ async function connectWebRTC(
     onDataChannelOpen: () => {
       logger.debug('[VoiceSession] WebRTC data channel open');
       refs.voiceDataChannelOpenTimeRef.current = performance.now();
-      // Send session config now that data channel is ready
-      if (refs.sendSessionConfigRef.current) {
-        logger.debug('[VoiceSession] Sending session config via data channel');
-        refs.sendSessionConfigRef.current();
-      }
+      // Session config is sent after the EU Speech decision (flag off => immediately)
+      void openSessionWithEuSpeech(euPreflight, {
+        subject: maestro.subject,
+        locale: useSettingsStore.getState().appearance?.language,
+        getStream: () => refs.mediaStreamRef.current,
+        sendSessionConfig: () => refs.sendSessionConfigRef.current?.(),
+        dispatch: (e) => refs.handleServerEventRef.current?.(e),
+        isAssistantSpeaking: () => useVoiceSessionStore.getState().isSpeaking,
+      });
     },
     onTrack: (event) => handleWebRTCTrack(event, refs),
     registerCancel: (cancel) => {

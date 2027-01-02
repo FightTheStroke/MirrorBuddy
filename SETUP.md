@@ -128,6 +128,10 @@ AZURE_OPENAI_REALTIME_TRANSCRIPTION_DEPLOYMENT=gpt-4o-transcribe
 # Required when the Azure deployment name differs from the literal "gpt-4o-transcribe",
 # because session.audio.input.transcription.model is set in browser code.
 NEXT_PUBLIC_AZURE_REALTIME_TRANSCRIPTION_DEPLOYMENT=gpt-4o-transcribe
+
+# Optional: EU-resident live captions (Azure AI Speech), flag voice_eu_speech_transcription (OFF).
+# AZURE_SPEECH_KEY=            # server-only secret
+# AZURE_SPEECH_REGION=swedencentral
 # AZURE_OPENAI_REALTIME_TRANSLATE_DEPLOYMENT=gpt-realtime-translate  # blocked: Azure /realtime/translations endpoint not yet rolled out
 
 # RAG Embeddings (optional - enables semantic search)

@@ -168,6 +168,9 @@ function validateOptionalEnvVars(): void {
     { name: 'AZURE_OPENAI_REALTIME_DEPLOYMENT_V2', category: 'Voice v2' },
     { name: 'AZURE_OPENAI_REALTIME_TRANSCRIPTION_DEPLOYMENT', category: 'Voice v2' },
     { name: 'AZURE_OPENAI_REALTIME_TRANSLATE_DEPLOYMENT', category: 'Voice v2' },
+    // EU-resident live captions (flag voice_eu_speech_transcription, OFF by default)
+    { name: 'AZURE_SPEECH_KEY', category: 'Voice captions' },
+    { name: 'AZURE_SPEECH_REGION', category: 'Voice captions' },
     // ADR 0169 — Azure voice 2026-07 wave (optional - behind feature flag)
     { name: 'AZURE_OPENAI_REALTIME_DEPLOYMENT_V21', category: 'Voice v2.1' },
     { name: 'AZURE_OPENAI_REALTIME_DEPLOYMENT_V21_MINI', category: 'Voice v2.1' },

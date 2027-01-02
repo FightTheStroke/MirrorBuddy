@@ -26,6 +26,7 @@ export type KnownFeatureFlag =
   | 'voice_realtime_2' // Real-time voice API (2.0 preview — ADR 0165)
   | 'voice_realtime_21' // Real-time voice API (2.1 — ADR 0169, Cedar voice + noise robustness)
   | 'voice_realtime_whisper_transcription' // gpt-4o-transcribe (EU DataZone) as input.transcription.model (ADR 0165)
+  | 'voice_eu_speech_transcription' // Azure AI Speech (EU) live captions instead of realtime transcription (phase 1, OFF)
   | 'voice_realtime_translate' // gpt-realtime-translate S2S (degraded: Azure endpoint pending — ADR 0165)
   | 'rag_enabled' // RAG retrieval
   | 'flashcards' // FSRS flashcards

@@ -51,6 +51,7 @@ describe('KnownFeatureFlag type', () => {
       'voice_realtime_21',
       'voice_realtime_whisper_transcription',
       'voice_realtime_translate',
+      'voice_eu_speech_transcription',
     ];
     expect(knownFlags).toContain('voice_realtime_15');
     expect(knownFlags).toContain('tts_audio_15');
@@ -58,6 +59,7 @@ describe('KnownFeatureFlag type', () => {
     expect(knownFlags).toContain('voice_realtime_21');
     expect(knownFlags).toContain('voice_realtime_whisper_transcription');
     expect(knownFlags).toContain('voice_realtime_translate');
-    expect(knownFlags.length).toBe(22);
+    expect(knownFlags).toContain('voice_eu_speech_transcription');
+    expect(knownFlags.length).toBe(23);
   });
 });
