@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   criticalProductionEnv,
+  documentedOptionalEnv,
   validateProductionMetadata,
   validateProductionValues,
 } from '../lib/production-env-policy';
@@ -22,6 +23,13 @@ describe('production metadata, not value validation', () => {
     expect(criticalProductionEnv.some(({ name }) => name === 'DEFAULT_CHAT_MODEL')).toBe(false);
     expect(criticalProductionEnv.some(({ name }) => name === 'STRIPE_SECRET_KEY')).toBe(false);
     expect(criticalProductionEnv.some(({ name }) => name.endsWith('_V21'))).toBe(false);
+  });
+
+  it('keeps the retired tts-hd deployment optional', () => {
+    expect(criticalProductionEnv.some(({ name }) => name === 'AZURE_OPENAI_TTS_DEPLOYMENT')).toBe(
+      false,
+    );
+    expect(documentedOptionalEnv).toContain('AZURE_OPENAI_TTS_DEPLOYMENT');
   });
 
   it.each([undefined, null, '', {}, { envs: [] }, { envs: null }, { envs: [{}] }])(
@@ -64,7 +72,7 @@ describe('production metadata, not value validation', () => {
 describe('already-injected production values', () => {
   it('requires exactly the existing critical policy and leaves optional names optional', () => {
     expect(validateProductionValues(values())).toEqual([]);
-    expect(criticalProductionEnv).toHaveLength(36);
+    expect(criticalProductionEnv).toHaveLength(35);
   });
 
   it.each([null, undefined, {}, { SESSION_SECRET: null }])(

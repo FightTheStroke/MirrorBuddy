@@ -169,7 +169,7 @@ Create accounts and have credentials ready:
      - `AZURE_OPENAI_REALTIME_DEPLOYMENT_V15=gpt-realtime-15` _(voice v1.5, behind feature flag)_
      - `AZURE_OPENAI_AUDIO_DEPLOYMENT=gpt-audio-15` _(TTS v1.5, behind feature flag)_
      - `AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small`
-     - `AZURE_OPENAI_TTS_DEPLOYMENT=tts-hd-deployment`
+     - `AZURE_OPENAI_TTS_DEPLOYMENT=tts-hd-deployment` _(optional fallback; Azure retires tts-hd on 2027-01-20)_
 
 ---
 

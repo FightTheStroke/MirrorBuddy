@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Deploys no longer require the old speech model's setting, which Azure retires on 20 January.
+
 ## [0.45.10] - 2027-01-01
 
 - Privacy: the remaining safety-filter log lines (manipulation attempts, dangerous science questions, cleaned-up or biased replies) no longer include the visitor's internet address.
