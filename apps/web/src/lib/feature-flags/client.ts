@@ -53,6 +53,14 @@ const DEFAULT_FLAGS: Record<KnownFeatureFlag, Omit<FeatureFlag, 'id' | 'updatedA
     enabledPercentage: 100,
     killSwitch: false,
   },
+  voice_eu_speech_transcription: {
+    name: 'EU Speech Transcription',
+    description:
+      'Live captions and safety transcripts from Azure AI Speech in an EU region, replacing gpt-4o-transcribe (retired 2027-02-26). OFF until staging sign-off.',
+    status: 'disabled',
+    enabledPercentage: 0,
+    killSwitch: false,
+  },
   voice_realtime_translate: {
     name: 'Realtime Translate (Pending Azure)',
     description: 'ADR 0165: gpt-realtime-translate S2S. Awaiting Azure endpoint rollout.',

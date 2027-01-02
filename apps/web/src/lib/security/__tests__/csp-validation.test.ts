@@ -229,6 +229,12 @@ describe('buildCSPHeader Runtime Behavior', () => {
     expect(csp).toContain('wss://*.openai.azure.com');
   });
 
+  it('allows the EU Azure AI Speech endpoints for browser live captions', () => {
+    const csp = buildCSPHeader('test-nonce');
+    expect(csp).toContain('wss://*.stt.speech.microsoft.com');
+    expect(csp).toContain('https://*.api.cognitive.microsoft.com');
+  });
+
   it('should always include other required domains regardless of flag', async () => {
     await setFlagStatus('voice_ga_protocol', 'enabled');
     const csp = buildCSPHeader('test-nonce');

@@ -237,6 +237,10 @@ export function buildCSPHeader(nonce: string): string {
     ...(useGAProtocol.enabled
       ? []
       : ['https://*.realtimeapi-preview.ai.azure.com', 'wss://*.realtimeapi-preview.ai.azure.com']),
+    // Azure AI Speech (EU live captions): token/STT over WebSocket and REST
+    'wss://*.stt.speech.microsoft.com',
+    'https://*.stt.speech.microsoft.com',
+    'https://*.api.cognitive.microsoft.com',
     // Supabase (database, realtime)
     'https://*.supabase.co',
     'wss://*.supabase.co',
