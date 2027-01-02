@@ -19,7 +19,13 @@ vi.mock('@/lib/rate-limit', () => ({
   rateLimitResponse: () => new Response('{}', { status: 429 }),
 }));
 vi.mock('@/lib/logger', () => ({
-  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+  logger: {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    debug: vi.fn(),
+    child: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }),
+  },
 }));
 vi.mock('@/lib/tracing', () => ({
   getRequestId: () => 'req-1',
